@@ -1132,7 +1132,7 @@ function doSearch(q) { const box = $('#sres'); q = norm(q.trim()); if (q.length 
 let backTo = '';
 const APP = 'main';
 const APPURL = { main: 'https://duodessence.github.io/plateforme-formation/', vis: 'https://claude.ai/artifact/86Ua28m8CgxtMKkzq2tsDr' };
-const ownerOf = h => (h === 'visuels' || h.startsWith('v-')) ? 'vis' : 'main';
+const ownerOf = h => 'main'; // formation et visuels sont dans la même appli
 function openOther(url, o) { let w = null; try { w = window.open(url, '_blank', 'noopener'); } catch (err) {} 
   const box = document.createElement('div'); box.className = 'lnkbox';
   const nom = o === 'vis' ? 'l’appli Visuels' : 'l’appli Duo d’Essence';
