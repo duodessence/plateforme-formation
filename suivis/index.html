@@ -562,8 +562,8 @@ const TYPES = {
     statuts:["Nouveau client","Commande en cours","Commande livrée","À relancer","Client fidèle"],
     sorties:["Devient partenaire","Plus intéressé(e)"]},
   partenaire:{label:"Partenaires", un:"partenaire", ic:"🤝", defaut:"Démarrage",
-    statuts:["Démarrage","En formation","Active","À accompagner","En pause","Inactive","A arrêté"],
-    sorties:[]},
+    statuts:["Démarrage","En formation","Active","À accompagner","En pause","Inactive"],
+    sorties:["A arrêté"]},
 };
 /* Quand on choisit ces statuts, la fiche se range toute seule ailleurs */
 const DEPLACE = {
@@ -573,6 +573,7 @@ const DEPLACE = {
   "Pas intéressé(e)":      {archive:true, msg:"est rangé(e) dans les archives"},
   "2 relances":            {archive:true, msg:"(2 relances sans réponse) est rangé(e) dans les archives"},
   "Plus intéressé(e)":     {archive:true, msg:"est rangé(e) dans les archives"},
+  "A arrêté":              {archive:true, msg:"est rangé(e) dans les archives"},
 };
 const NOMS_CONV = {E:"Moi", C:"Mon binôme"};
 const GROUPES = ["Groupe WhatsApp","Groupe Messenger","Pas dans un groupe"];
@@ -3366,7 +3367,7 @@ function renderInterne(){
       ${groupes.length?groupes.map(g=>{
         const nbR=g.ps.filter(p=>alertesDe(p).some(a=>a.niv==="rouge")).length;
         const cle=vue+"|"+g.s, ouvert=filtre||(vue==="prospect"&&filtreRapide)||g.ps.some(p=>p.id===editId)?true:!fermes.has(cle);
-        return `<details class="groupe${vue==="partenaire"&&["Inactive","A arrêté"].includes(g.s)?" rouge-g":""}" data-cle="${esc(cle)}" ${ouvert?"open":""} ${vue==="prospect"?`style="--sc:${COULEUR[g.s]||"#2E5A40"}"`:""}>
+        return `<details class="groupe${vue==="partenaire"&&g.s==="Inactive"?" rouge-g":""}" data-cle="${esc(cle)}" ${ouvert?"open":""} ${vue==="prospect"?`style="--sc:${COULEUR[g.s]||"#2E5A40"}"`:""}>
           <summary>${esc(g.s)} <span class="cnt">${g.ps.length}</span>${nbR?`<span class="red">${nbR} à faire</span>`:""}</summary>
           <div class="list">${ouvert?g.ps.map(p=>carte(p)).join(""):""}</div></details>`;
       }).join(""):`<div class="vide">Aucun ${t.un} pour l'instant. Ajoute le premier juste au-dessus 👆</div>`}
