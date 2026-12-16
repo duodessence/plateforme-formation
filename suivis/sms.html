@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Envoyer le SMS – Duo d'Essence</title>
+<style>
+body{margin:0;background:#F8F3E7;color:#22302A;font-family:Lato,system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:18px;box-sizing:border-box}
+.c{background:#FFFDF8;border:1px solid #E6DDC8;border-top:5px solid #C9A24A;border-radius:16px;padding:20px;max-width:460px;width:100%}
+h1{font-family:Georgia,serif;color:#1F3D2B;font-size:21px;margin:0 0 6px}
+p{margin:0 0 12px;color:#6E7A72}
+pre{white-space:pre-wrap;font:inherit;background:#F8F3E7;border-radius:10px;padding:10px;margin:0 0 14px}
+a.b,button{display:block;width:100%;box-sizing:border-box;text-align:center;font:inherit;font-weight:700;font-size:17px;border:0;border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer;text-decoration:none}
+a.b{background:#1F3D2B;color:#F8F3E7}
+button{background:transparent;color:#1F3D2B;border:1px solid #E6DDC8}
+small{color:#6E7A72}
+</style></head><body>
+<div class="c">
+  <h1>✉️ SMS pour <span id="qui"></span></h1>
+  <p id="num"></p>
+  <pre id="txt"></pre>
+  <a class="b" id="go">Ouvrir mes Messages</a>
+  <button id="cp">📋 Copier le message</button>
+  <small>Une fois envoyé, reviens dans l'appli et appuie sur « ✓ C'est envoyé ».</small>
+</div>
+<script>
+const q=new URLSearchParams(location.search), n=q.get("n")||"", t=q.get("t")||"", ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+document.getElementById("qui").textContent=q.get("p")||"";
+document.getElementById("num").textContent=n;
+document.getElementById("txt").textContent=t;
+const lien="sms:"+n+(t?(ios?"&":"?")+"body="+encodeURIComponent(t):"");
+const go=document.getElementById("go"); go.href=lien;
+document.getElementById("cp").onclick=e=>{ navigator.clipboard.writeText(t).then(()=>{ e.target.textContent="✓ Copié — colle-le dans tes SMS"; },()=>{}); };
+try{ location.href=lien; }catch(e){}
+</script>
+</body></html>
