@@ -23,5 +23,9 @@ a{display:inline-block;background:#C9A24A;color:#1C3D2B;font-weight:bold;text-de
   <a id="go" href="https://claude.ai/artifact/DtjqgKesuvbRWVFPTz7ZaC">Ouvrir Mes suivis</a>
 </div>
 
+<script>
+// Ouvert depuis l'icône de l'écran d'accueil : on part directement dans l'appli.
+if (location.search.indexOf('go=1')>-1 || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) { location.replace(document.getElementById('go').href); }
+</script>
 </body>
 </html>
