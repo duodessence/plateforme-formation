@@ -513,6 +513,7 @@ details.groupe>summary .cnt{background:var(--sc,var(--vert))}
 .x-g{border-bottom:1px solid #F1EADB;padding:6px 0}.x-g-m{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:2px;max-height:180px;overflow:auto;margin-bottom:8px}
 .pp-vu{background:#FFF6E0;border:2.5px solid #C9A24A;border-radius:14px;padding:12px 14px;box-shadow:0 2px 0 #E3C77E;margin:8px 0;font-size:14px;line-height:1.4}
 .eqo-l{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #F1EADB;font-size:14px}.eqo-l span{color:#6E7A72;flex:1}.eqo-l b{text-align:right;max-width:60%;white-space:pre-wrap}
+.pp-vu-t{font-weight:800;color:#1F3D2B}
 .eqo-s{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C9A24A;font-weight:800;margin:14px 0 6px}
 .ob .ob-c{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 .ob .ob-t{font:700 18px Georgia,serif}.ob .ob-chip{color:#fff;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:800}
@@ -3262,17 +3263,12 @@ function brancherObjectifs(){ const m=$("#main");
   const r=$("#obReg"); if(r) r.onsubmit=e=>{ e.preventDefault(); const O=o27(), d=Object.fromEntries(new FormData(r)); Object.keys(d).forEach(k=>O[k]=Number(d[k])||0); majConfig(); toast("Réglages enregistrés ✓"); objOnglet="stats"; render(); };
 }
 /* ---------- Préparer 2027 + Chaque mois ---------- */
-const AVERT_OBJ=`<div class="pp-vu">👀 <b>Émilie et Cédric peuvent voir ce que tu remplis ici</b>, dans « Préparer 2027 » et « Chaque mois », pour pouvoir t'accompagner et te guider. Tout le reste de ton appli (tes prospects, tes partenaires, tes chiffres) reste privé : personne d'autre que toi ne le voit.</div>`;
 let prepDoc={id:"_prep27",type:"prep",r:{},form:[],cal:{}}, prepSale=false, prepTimer=null, prepMois=null, prepEdit=null;
 const reves=new Map(), partcom=new Map();
 
 let partageTimer=null;
 function partagerObjectifs(){ clearTimeout(partageTimer); partageTimer=setTimeout(()=>{ const F=window.__suivisFB; if(!F||!F.mref) return;
-  const P=[...partcom.values()], m=today().slice(0,7), dansM=d=>!!d&&d.slice(0,7)===m;
-  const obj={ maj:new Date().toISOString(), prenom:(config.reglages&&config.reglages.prenom)||"",
-    r:prepDoc.r||{}, form:prepDoc.form||[], cal:prepDoc.cal||{},
-    reves:[...reves.values()].map(x=>({titre:x.titre||"",date:x.date||"",chiffre:x.chiffre||"",mots:x.mots||"",fait:!!x.fait})),
-    partenaires:{total:P.length, contactesMois:P.filter(p=>dansM(p.contacteLe)).length, evtsMois:P.filter(p=>dansM(p.evtReserveLe)).length, partsMois:P.filter(p=>dansM(p.partenaireLe)).length} };
+  const R=prepDoc.r||{}; const obj={ maj:new Date().toISOString(), type:R.vu_type||"", position:R.vu_pos||"", date:R.vu_date||"" };
   F.mref.update({objectifs:obj}).catch(e=>console.warn("partage objectifs",e)); },1500); }
 function prepSauver(tout){ partagerObjectifs(); prepSale=true; clearTimeout(prepTimer); prepTimer=setTimeout(()=>{ prepSale=false; if(col) col.doc("_prep27").set({...prepDoc,id:"_prep27",type:"prep"}).catch(()=>toast("⚠️ Enregistrement impossible")); else { try{localStorage.setItem("de_prep27",JSON.stringify(prepDoc));}catch(e){} } }, tout?0:700); }
 function prepDocSet(id,o){ setTimeout(partagerObjectifs,0); if(col) return col.doc(id).set(o).catch(()=>toast("⚠️ Enregistrement impossible")); try{ const k=o.type==="reve"?"de_reves":"de_partcom", L=JSON.parse(localStorage.getItem(k)||"{}"); L[id]=o; localStorage.setItem(k,JSON.stringify(L)); }catch(e){} }
@@ -3317,7 +3313,11 @@ const PC_OBJ={contactes:30,evts:8,parts:2};
 const P_MOIS=["2026-12","2027-01","2027-02","2027-03","2027-04","2027-05","2027-06","2027-07","2027-08","2027-09","2027-10","2027-11","2027-12"];
 
 function vuePrep(){
-  let h=`<div class="pp"><div class="pp-vu">👀 <b>Émilie et Cédric peuvent voir ce que tu remplis ici</b>, dans « Préparer 2027 » et « Chaque mois », pour pouvoir t'accompagner et te guider. Tout le reste de ton appli (tes prospects, tes partenaires, tes chiffres) reste privé : personne d'autre que toi ne le voit.</div><p class="small mut" style="margin:6px 0 4px">À remplir tranquillement d'ici fin décembre. Tout s'enregistre au fur et à mesure que tu écris.</p>`;
+  let h=`<div class="pp"><div class="pp-vu"><div class="pp-vu-t">💛 Cette partie, Émilie et Cédric la voient, pour pouvoir t'accompagner et t'aider à atteindre tes objectifs.</div>
+  <div class="pp-2" style="margin-top:6px"><label class="pp-l"><span>Ce que je veux</span><select class="pp-in" data-pk="vu_type"><option value="">À choisir</option>${["Complément de revenu","Plan de carrière"].map(x=>`<option ${PV("vu_type")===x?"selected":""}>${x}</option>`).join("")}</select></label>
+  <label class="pp-l"><span>La position que je vise</span><select class="pp-in" data-pk="vu_pos"><option value="">À choisir</option>${["Partner","Junior Leader","Senior Leader","Team Leader","Améthyste","Onyx","Diamant"].map(x=>`<option ${PV("vu_pos")===x?"selected":""}>${x}</option>`).join("")}</select></label></div>
+  <label class="pp-l"><span>Pour quelle date</span><input class="pp-in" type="date" data-pk="vu_date" value="${esc(PV("vu_date"))}"></label>
+  <div class="small mut" style="margin-top:4px">🔒 Tout le reste de tes objectifs (bilan, rêves, formations…) et de ton appli reste privé.</div></div><p class="small mut" style="margin:6px 0 4px">À remplir tranquillement d'ici fin décembre. Tout s'enregistre au fur et à mesure que tu écris.</p>`;
   const kB=[]; BILAN26.forEach((s,i)=>s[2].forEach((q,j)=>kB.push(`b${i}_${j}`)));
   h+=pBloc("bilan","📝 Mon bilan 2026","Prendre du recul avant de se fixer des objectifs.",kB, BILAN26.map((s,i)=>`<div class="pp-s"><b>${s[0]}</b>${s[1]?`<div class="small mut">${s[1]}</div>`:""}${s[2].map((q,j)=>pTa(`b${i}_${j}`,q)).join("")}</div>`).join(""));
   const k6=OBJ6.map(o=>"o_"+o[0]);
@@ -3345,7 +3345,7 @@ function vuePrep(){
 function pcDansMois(d,m){ return !!d && d.slice(0,7)===m; }
 function vueChaque(){
   const auj=today().slice(0,7); if(!prepMois) prepMois=P_MOIS.includes(auj)?auj:P_MOIS[0]; const m=prepMois;
-  let h=`<div class="pp">${AVERT_OBJ}<div class="pp-mois">${P_MOIS.map(x=>`<button data-pmo="${x}" class="${x===m?"on":""}">${nomMois(x).replace(/ 20(\d\d)/," $1")}</button>`).join("")}</div>`;
+  let h=`<div class="pp"><div class="pp-mois">${P_MOIS.map(x=>`<button data-pmo="${x}" class="${x===m?"on":""}">${nomMois(x).replace(/ 20(\d\d)/," $1")}</button>`).join("")}</div>`;
   /* RDV avec moi-même */
   const kR=RDV5.map((q,i)=>`m_${m}_${i}`), fin=oFinMois(m), jFin=oJours(today(),fin);
   h+=pBloc("rdv",`🪞 Mon rendez-vous avec moi-même – ${nomMois(m)}`, m===auj?`À faire en fin de mois${jFin<=7?` (plus que ${jFin} jour${jFin>1?"s":""})`:""}.`:"",kR, RDV5.map((q,i)=>pTa(`m_${m}_${i}`,`${i+1}. ${q}`)).join(""));
@@ -3396,21 +3396,11 @@ function vueEquipeObj(){
   const M=eqMembres, ont=M.filter(m=>m.suivisVu).sort((a,b)=>(b.suivisVu||"").localeCompare(a.suivisVu||"")), pas=M.filter(m=>!m.suivisVu).sort((a,b)=>(a.nom||a.email||"").localeCompare(b.nom||b.email||""));
   const hDate=iso=>{ try{ const d=new Date(iso); return d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } };
   const sem=new Date(Date.now()-7*864e5).toISOString();
-  const lab=(k)=>{ let m; if(m=k.match(/^b(\d)_(\d+)$/)) return BILAN26[+m[1]][2][+m[2]]; if(m=k.match(/^o_(.+)$/)) return (OBJ6.find(x=>x[0]===m[1])||[,k])[1]; if(m=k.match(/^od_(.+)$/)) return "↳ pour le"; if(m=k.match(/^d_(.+)$/)) return (DOM6.find(x=>x[0]===m[1])||[,k])[1]; if(m=k.match(/^dd_(.+)$/)) return "↳ pour le"; if(m=k.match(/^g_(.+)$/)) return (ORGA3.find(x=>x[0]===m[1])||[,k])[1]; if(m=k.match(/^e(\d)$/)) return "Engagement : "+ENGAG5[+m[1]][0]; if(k==="r_cons") return "Je conserve"; if(k==="r_modif") return "Je modifie"; if(k==="r_comm") return "Je commence"; if(m=k.match(/^m_(\d{4}-\d{2})_(\d)$/)) return "RDV avec moi-même ("+nomMois(m[1])+") · "+RDV5[+m[2]]; if(m=k.match(/^c_(\d{4}-\d{2})$/)) return "Idées calendrier ("+nomMois(m[1])+")"; return k; };
-  const detail=m=>{ const O=m.objectifs; if(!O) return `<p class="small mut">Elle n'a encore rien rempli dans ses objectifs.</p>`;
-    const R=O.r||{}, keys=Object.keys(R).filter(k=>String(R[k]).trim());
-    const ordre=k=>/^o_|^od_/.test(k)?0:/^d_|^dd_/.test(k)?1:/^r_/.test(k)?2:/^e\d/.test(k)?3:/^g_/.test(k)?4:/^b\d/.test(k)?5:/^m_/.test(k)?6:7;
-    keys.sort((a,b)=>ordre(a)-ordre(b)||a.localeCompare(b,"fr",{numeric:true}));
-    const F=O.form||[], P=O.partenaires||{};
-    return `<div class="small mut">Mis à jour le ${hDate(O.maj)}</div>
-      ${keys.length?keys.map(k=>`<div class="eqo-l"><span>${esc(lab(k))}</span><b>${/^e\d$/.test(k)?"✅":/^o?dd?_/.test(k)&&/^\d{4}-/.test(R[k])?frDate(R[k]):esc(R[k])}</b></div>`).join(""):`<p class="small mut">Pas encore de réponses écrites.</p>`}
-      ${F.length?`<div class="eqo-s">📚 Formations</div>`+F.map(f=>`<div class="eqo-l"><span>${esc(f.nom)}</span><b>${f.fin?"✅ "+frDate(f.fin):"pas encore"}</b></div>`).join(""):""}
-      ${(O.reves||[]).length?`<div class="eqo-s">🌟 Ses rêves</div>`+O.reves.map(r=>`<div class="eqo-l"><span>${esc(r.titre)}${r.chiffre?" · "+esc(r.chiffre):""}</span><b>${r.fait?"🎉 réalisé":r.date?frDate(r.date):""}</b></div>`).join(""):""}
-      ${P.total?`<div class="eqo-s">🤝 Partenaires à démarcher (ce mois)</div><div class="eqo-l"><span>Contactés / événements / nouveaux partenaires</span><b>${P.contactesMois||0} / ${P.evtsMois||0} / ${P.partsMois||0}</b></div>`:""}`; };
+  const detail=m=>{ const O=m.objectifs||{}; return `<div class="eqo-l"><span>Ce qu'elle veut</span><b>${esc(O.type||"pas encore choisi")}</b></div><div class="eqo-l"><span>Position visée</span><b>${esc(O.position||"pas encore choisie")}</b></div><div class="eqo-l"><span>Pour le</span><b>${O.date?frDate(O.date):"pas de date"}</b></div>${O.maj?`<div class="small mut" style="margin-top:4px">Mis à jour le ${hDate(O.maj)}</div>`:""}`; };
   const ligne=m=>{ const o=eqOuvert===m.uid; return `<div class="card ob-c eqo"><div class="row sp" style="gap:8px;align-items:center"><div><b>${esc(m.nom||m.email||"Sans nom")}</b><div class="small mut">${esc(m.email||"")}${m.suivisVu?" · a ouvert Mes suivis le "+hDate(m.suivisVu)+(m.suivisNb?" · "+m.suivisNb+" fois":""):" · n'a pas encore ouvert Mes suivis"}</div></div>
-    ${m.objectifs?`<button class="btn small" data-eqo="${m.uid}">${o?"Fermer":"🎯 Ses objectifs"}</button>`:`<span class="small mut">pas d'objectifs</span>`}</div>${o?`<div style="margin-top:8px">${detail(m)}</div>`:""}</div>`; };
-  return `<div class="card ob-c"><b class="ob-t">👑 Mon équipe dans Mes suivis</b><div class="eq-resume x-tuiles" style="margin-top:8px"><div class="eq-tuile"><b>${ont.length}</b><span>ont ouvert l'appli</span></div><div class="eq-tuile"><b>${ont.filter(m=>m.suivisVu>=sem).length}</b><span>cette semaine</span></div><div class="eq-tuile"><b>${M.filter(m=>m.objectifs).length}</b><span>ont rempli des objectifs</span></div></div>
-    <p class="small mut" style="margin:6px 0 0">Tu vois seulement leurs objectifs. Leurs prospects et leurs partenaires restent privés. <button class="lienb" data-eqr="1">↻ Actualiser</button></p></div>
+    </div>${m.objectifs&&(m.objectifs.type||m.objectifs.position||m.objectifs.date)?`<div style="margin-top:8px">${detail(m)}</div>`:`<div class="small mut" style="margin-top:6px">🎯 Pas encore rempli « Ce que je vise »</div>`}</div>`; };
+  return `<div class="card ob-c"><b class="ob-t">👑 Mon équipe dans Mes suivis</b><div class="eq-resume x-tuiles" style="margin-top:8px"><div class="eq-tuile"><b>${ont.length}</b><span>ont ouvert l'appli</span></div><div class="eq-tuile"><b>${ont.filter(m=>m.suivisVu>=sem).length}</b><span>cette semaine</span></div><div class="eq-tuile"><b>${M.filter(m=>m.objectifs&&m.objectifs.position).length}</b><span>ont dit ce qu\'elles visent</span></div></div>
+    <p class="small mut" style="margin:6px 0 0">Tu vois seulement ce qu'elles visent (complément ou carrière, position, date). Tout le reste de leur appli reste privé. <button class="lienb" data-eqr="1">↻ Actualiser</button></p></div>
     ${ont.length?`<div class="eqo-s">Ont ouvert Mes suivis</div>`+ont.map(ligne).join(""):""}
     ${pas.length?`<div class="eqo-s">Pas encore ouvert (à relancer)</div>`+pas.map(ligne).join(""):""}`;
 }
