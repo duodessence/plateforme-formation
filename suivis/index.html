@@ -67,7 +67,16 @@ h2::after{content:"";flex:1;height:1px;background:var(--or);opacity:.5}
 .filtres{display:flex;gap:4px}
 .filtres button{border:1px solid var(--ligne);background:var(--blanc);border-radius:20px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--gris)}
 .filtres button.on{background:var(--vert);color:var(--creme);border-color:var(--vert)}
-details.groupe{margin-top:12px}
+details.md{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start;margin-top:12px}
+.md-g{position:sticky;top:8px;background:var(--blanc,#fff);border:1px solid var(--ligne,#E8E0CF);border-radius:14px;padding:10px;max-height:calc(100vh - 20px);display:flex;flex-direction:column;gap:6px}
+.md-g .rapides{flex-wrap:wrap;overflow:visible}.md-g .rapides button{font-size:12px;padding:4px 8px}
+.md-liste{overflow-y:auto;flex:1;margin:0 -4px;padding:0 4px}
+.md-it{display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.md-it:hover{background:#F7F1E3}.md-it.on{background:#EAF2EC;border-color:#2E5A40}
+.md-it.inactive{background:#FFF5F4;border-left:4px solid #D93025}.md-it.inactive b{color:#B3261E}
+.md-n{flex:1;min-width:0;display:flex;flex-direction:column}.md-n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.md-n small{color:var(--gris,#6E7A72);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md-d{min-width:0}.md-vide{background:var(--blanc,#fff);border:1px solid var(--ligne,#E8E0CF);border-radius:14px;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--gris,#6E7A72)}.md-vide b{font-size:20px;color:var(--vert,#1F3D2B)}
+.groupe{margin-top:12px}
 .eq-ligne.inactive{background:#FFF5F4!important;border-left:5px solid #D93025!important}.eq-ligne.inactive .eq-nom>b{color:#B3261E}
 .groupe.rouge-g>summary{color:#B3261E;background:#FDECEA;border-radius:10px}.groupe.rouge-g .card{border-left:5px solid #D93025;background:#FFF5F4}.groupe.rouge-g .card .nom{color:#B3261E}
 details.groupe>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--vert-clair);border-radius:10px;font-weight:700;color:var(--vert)}
@@ -1515,7 +1524,7 @@ function ligneEquipe(p){
       <span data-l="Dernier contact">${contact}</span>
     </div></div>`;
 }
-function vueEquipe(){
+function vueEquipe(md){
   const tousP=partenaires(), P=tousP.filter(passeFiltres), m=moisVue;
   const tot=k=>P.reduce((s,p)=>s+(val(p,m,k)||0),0);
   const ca=tot("ca"), obj=+config.objEquipeCA||0, pc=obj?Math.min(100,Math.round(ca*100/obj)):0;
@@ -1542,14 +1551,21 @@ function vueEquipe(){
       </form><div class="aide" style="margin-top:6px">Quand un prospect s'inscrit (statut « Filleul(e) inscrit(e) »), elle arrive ici toute seule avec son historique.</div>
     </details>
     ${blocChallGroupe(P)}
-    ${barreFiltres()}
+${md?`<div class="md">
+      <aside class="md-g">${barreFiltres()}
+        <div class="rapides" id="fEq">${[...FILTRES_EQ,...FILTRES_EQ2].map(([v,l])=>{ const n=P.filter(p=>passeEq(p,v)).length; return `<button data-feq="${v}" class="${filtreEq===v?"on":""}">${l} <small>${n}</small></button>`; }).join("")}</div>
+        <div class="eq-tri"><label class="aide">Trier :</label><select id="triEq">${[["surveiller","À surveiller d'abord"],["ca","CA du mois"],["nom","Prénom"],["recent","Arrivée la plus récente"]].map(([v,l])=>`<option value="${v}" ${triEq===v?"selected":""}>${l}</option>`).join("")}</select><span class="aide">${L.length}</span></div>
+        <div class="md-liste">${L.length?L.map(p=>{ const pts=val(p,m,"points"), rouge=alertesDe(p).some(a=>a.niv==="rouge"); return `<div class="md-it${md.fiche&&md.fiche.id===p.id?" on":""}${p.statut==="Inactive"?" inactive":""}" data-fiche="${p.id}">${avatar(p)}<div class="md-n"><b>${esc(p.prenom)} ${esc(p.nom||"")}</b><small>${esc(p.rang||p.statut||"")}${pts!=null?" · "+nb(pts)+" PT":""}</small></div>${p.statut==="Inactive"?`<span class="chip" style="background:#D93025;color:#fff;border-color:transparent">Inactive</span>`:rouge?`<span class="chip non">À voir</span>`:pts!=null?chipPalier(pts):""}</div>`; }).join(""):`<div class="vide">Personne ne correspond à ce filtre.</div>`}</div>
+      </aside>
+      <section class="md-d">${md.fiche?vueFiche(md.fiche):`<div class="md-vide"><b>Choisis une partenaire</b><span>Clique sur un nom à gauche pour voir sa fiche.</span></div>`}</section>
+    </div>`:`    ${barreFiltres()}
     <div class="rapides" id="fEq">${[...FILTRES_EQ,...FILTRES_EQ2].map(([v,l])=>{ const n=P.filter(p=>passeEq(p,v)).length; return `<button data-feq="${v}" class="${filtreEq===v?"on":""}">${l} <small>${n}</small></button>`; }).join("")}</div>
     <div class="eq-tri"><label class="aide">Trier :</label><select id="triEq">${[["surveiller","À surveiller d'abord"],["ca","CA du mois"],["nom","Prénom"],["recent","Arrivée la plus récente"]].map(([v,l])=>`<option value="${v}" ${triEq===v?"selected":""}>${l}</option>`).join("")}</select><span class="aide">${L.length} affichée${L.length>1?"s":""}</span></div>
     <div class="eq-table">
       <div class="eq-ligne eq-ent"><span></span><span>Partenaire</span><div class="eq-stats"><span>Suivi</span><span>CA du mois</span><span>Ventes</span><span>Points · palier</span><span>Filleuls</span><span>Dernier contact</span></div></div>
       ${L.length?L.map(ligneEquipe).join(""):`<div class="vide">${tousP.length?"Personne ne correspond à ce filtre.":"Pas encore de partenaire. Ajoute-la juste au-dessus, ou passe un prospect en « Filleul(e) inscrit(e) »."}</div>`}
     </div>
-    <div class="foot"><button class="btn ghost small" id="copyEq">Copier le tableau (pour Excel)</button></div>`;
+    <div class="foot"><button class="btn ghost small" id="copyEq">Copier le tableau (pour Excel)</button></div>`}`;
 }
 function brancherEquipe(){
   const f=$("#fEq"); if(f) f.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; filtreEq=b.dataset.feq; render(); };
@@ -1679,7 +1695,8 @@ function brancherChallGroupe(){
 }
 
 /* Fiche d'une partenaire */
-function ouvrirFiche(id){ allerA("partenaire"); ficheId=id; editChiffres=false; render(); window.scrollTo(0,0); }
+function ouvrirFiche(id){ const md=vue==="partenaire"&&window.innerWidth>=1000; if(!md) allerA("partenaire"); ficheId=id; editChiffres=false; render(); if(md){ const d=document.querySelector(".md-d"); if(d){ d.scrollTop=0; const r=d.getBoundingClientRect(); if(r.top<0) window.scrollBy(0,r.top-10); } } else window.scrollTo(0,0); }
+let mdLarge=window.innerWidth>=1000; window.addEventListener("resize",()=>{ const l=window.innerWidth>=1000; if(l!==mdLarge){ mdLarge=l; if(vue==="partenaire") render(); } });
 function tuileChiffre(p,k,label){
   const v=val(p,moisVue,k), o=objDe(p,k), pc=v!=null&&o?Math.round(v*100/o):null;
   return `<div class="eq-tuile"><span>${esc(label)}</span><b>${nb(v,k)}</b><small>${o?`${pc??0} % · objectif ${nb(o,k)}`:"Pas d'objectif"}</small>${o?`<div class="barre ${pc>=100?"ok":""}"><i style="width:${Math.min(100,pc||0)}%"></i></div>`:""}</div>`;
@@ -3331,7 +3348,9 @@ function renderInterne(){
 
   else if(vue==="partenaire"){
     const fp=ficheId?items.get(ficheId):null;
-    if(fp && fp.type==="partenaire" && !fp.archive){ m.innerHTML=vueFiche(fp); brancherFiche(fp); }
+    const ok=fp && fp.type==="partenaire" && !fp.archive, large=window.innerWidth>=1000;
+    if(large){ if(!ok) ficheId=null; m.innerHTML=vueEquipe({fiche:ok?fp:null}); brancherEquipe(); if(ok) brancherFiche(fp); }
+    else if(ok){ m.innerHTML=vueFiche(fp); brancherFiche(fp); }
     else { ficheId=null; m.innerHTML=vueEquipe(); brancherEquipe(); }
   }
 
