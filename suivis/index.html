@@ -68,6 +68,7 @@ h2::after{content:"";flex:1;height:1px;background:var(--or);opacity:.5}
 .filtres button{border:1px solid var(--ligne);background:var(--blanc);border-radius:20px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--gris)}
 .filtres button.on{background:var(--vert);color:var(--creme);border-color:var(--vert)}
 details.groupe{margin-top:12px}
+.eq-ligne.inactive{background:#FFF5F4!important;border-left:5px solid #D93025!important}.eq-ligne.inactive .eq-nom>b{color:#B3261E}
 .groupe.rouge-g>summary{color:#B3261E;background:#FDECEA;border-radius:10px}.groupe.rouge-g .card{border-left:5px solid #D93025;background:#FFF5F4}.groupe.rouge-g .card .nom{color:#B3261E}
 details.groupe>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--vert-clair);border-radius:10px;font-weight:700;color:var(--vert)}
 details.groupe>summary::-webkit-details-marker{display:none}
@@ -1501,9 +1502,9 @@ function ligneEquipe(p){
   const dc=dernierContact(p), j=joursDepuis(dc), pt=pointDT(p);
   const contact=pt&&p.prochainPoint>=today()?`<span class="chip rdv">📞 ${esc(frJour(pt))}${p.prochainPointHeure?" "+p.prochainPointHeure.replace(":","h"):""}</span>`
     : j==null?`<span class="aide">Aucun appel noté</span>` : `<span class="${j>=seuilSilence()?"rouge-t":""}">${j===0?"aujourd'hui":"il y a "+j+" j"}</span>`;
-  return `<div class="eq-ligne ${rouge?"alerte":""}" data-fiche="${p.id}">
+  return `<div class="eq-ligne ${rouge?"alerte":""}${p.statut==="Inactive"?" inactive":""}" data-fiche="${p.id}">
     ${avatar(p)}
-    <div class="eq-nom"><b>${esc(p.prenom)} ${esc(p.nom||"")}</b> ${tagsPart(p)}${badgesPart(p)}${arriveeRecente(p)?` <span class="chip non">Arrivée récente</span>`:""}
+    <div class="eq-nom"><b>${esc(p.prenom)} ${esc(p.nom||"")}</b>${p.statut==="Inactive"?` <span class="chip" style="background:#D93025;color:#fff;border-color:transparent">Inactive</span>`:""} ${tagsPart(p)}${badgesPart(p)}${arriveeRecente(p)?` <span class="chip non">Arrivée récente</span>`:""}
       <small>${[p.code?"Code "+esc(p.code):"", p.conv?"suivie par "+NOMS_CONV[p.conv]:"", rouge?`<span class="rouge-t">${esc(rouge.txt)}</span>`:""].filter(Boolean).join(" · ")||esc(p.statut||"")}</small></div>
     <div class="eq-stats">
       <span data-l="Suivi">${p.suivi?`<span class="chip ${p.suivi==="Accompagnée"?"type":"ok"}">${esc(p.suivi)}</span>`:`<span class="chip">À renseigner</span>`}</span>
@@ -1522,7 +1523,7 @@ function vueEquipe(){
   let L=P.filter(p=>passeEq(p,filtreEq));
   const rg=p=>alertesDe(p).some(a=>a.niv==="rouge")?0:1, nomTri=(a,b)=>(a.prenom||"").localeCompare(b.prenom||"","fr");
   const tris={surveiller:(a,b)=>rg(a)-rg(b)||(val(b,m,"ca")||0)-(val(a,m,"ca")||0)||nomTri(a,b), ca:(a,b)=>(val(b,m,"ca")||0)-(val(a,m,"ca")||0)||nomTri(a,b), nom:nomTri, recent:(a,b)=>(b.inscritLe||"").localeCompare(a.inscritLe||"")};
-  L.sort(tris[triEq]||tris.surveiller);
+  { const tr=tris[triEq]||tris.surveiller, ina=p=>p.statut==="Inactive"?1:0; L.sort((a,b)=>ina(a)-ina(b)||tr(a,b)); }
   return `
     <div class="acc-tete"><div><h2 style="margin:0">🤝 Mon équipe</h2><div class="aide">${tousP.length} partenaire${tousP.length>1?"s":""} · chiffres saisis pour ${nR} sur ${P.length} en ${esc(moisNom(m).toLowerCase())}</div></div>${navMois()}</div>
     <div class="eq-resume">
