@@ -72,6 +72,7 @@ h2::after{content:"";flex:1;height:1px;background:var(--or);opacity:.5}
 .md-g .rapides{flex-wrap:wrap;overflow:visible}.md-g .rapides button{font-size:12px;padding:4px 8px}
 .md-f>summary{cursor:pointer;font-weight:700;font-size:13px;padding:6px 4px;color:var(--vert,#1F3D2B)}
 .md-g{min-height:calc(100vh - 20px)}
+.md-sous{color:#2E5A40!important;font-weight:700}
 .md-liste{overflow-y:auto;flex:1;margin:0 -4px;padding:0 4px}
 .md-it{display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;cursor:pointer;border:1px solid transparent}
 .md-it:hover{background:#F7F1E3}.md-it.on{background:#EAF2EC;border-color:#2E5A40}
@@ -1515,7 +1516,7 @@ function ligneEquipe(p){
     : j==null?`<span class="aide">Aucun appel noté</span>` : `<span class="${j>=seuilSilence()?"rouge-t":""}">${j===0?"aujourd'hui":"il y a "+j+" j"}</span>`;
   return `<div class="eq-ligne ${rouge?"alerte":""}${p.statut==="Inactive"?" inactive":""}" data-fiche="${p.id}">
     ${avatar(p)}
-    <div class="eq-nom"><b>${esc(p.prenom)} ${esc(p.nom||"")}</b>${p.statut==="Inactive"?` <span class="chip" style="background:#D93025;color:#fff;border-color:transparent">Inactive</span>`:""} ${tagsPart(p)}${badgesPart(p)}${arriveeRecente(p)?` <span class="chip non">Arrivée récente</span>`:""}
+    <div class="eq-nom"><b>${esc(p.prenom)} ${esc(p.nom||"")}</b>${nbSous(p)?` <span class="chip" style="background:#EAF2EC;color:#1F3D2B;border-color:transparent">👥 ${nbSous(p)} en dessous</span>`:""}${p.statut==="Inactive"?` <span class="chip" style="background:#D93025;color:#fff;border-color:transparent">Inactive</span>`:""} ${tagsPart(p)}${badgesPart(p)}${arriveeRecente(p)?` <span class="chip non">Arrivée récente</span>`:""}
       <small>${[p.code?"Code "+esc(p.code):"", p.conv?"suivie par "+NOMS_CONV[p.conv]:"", rouge?`<span class="rouge-t">${esc(rouge.txt)}</span>`:""].filter(Boolean).join(" · ")||esc(p.statut||"")}</small></div>
     <div class="eq-stats">
       <span data-l="Suivi">${p.suivi?`<span class="chip ${p.suivi==="Accompagnée"?"type":"ok"}">${esc(p.suivi)}</span>`:`<span class="chip">À renseigner</span>`}</span>
@@ -1542,7 +1543,7 @@ function vueEquipe(md){
       <div class="eq-tuile"><span>Ventes</span><b>${nb(tot("ventes"))}</b></div>
       <div class="eq-tuile"><span>Nouveaux clients</span><b>${nb(tot("clients"))}</b></div>
       <div class="eq-tuile"><span>Recrues</span><b>${nb(tot("recrues"))}</b></div>
-      <div class="eq-tuile"><span>Points</span><b>${nb(tot("points"))}</b></div>
+      ${(()=>{ const np=(config.nosPts||{})[m]||{}, has=k=>np[k]!=null&&np[k]!=="", pp=tot("points"), tt=pp+(+np.E||0)+(+np.C||0); return `<div class="eq-tuile"><span>Points de l'équipe</span><b>${nb(tt)}</b><small>Partenaires ${nb(pp)} · ${esc(NOMS_CONV.E||"Moi")} ${has("E")?nb(+np.E):"–"} · ${esc(NOMS_CONV.C||"Binôme")} ${has("C")?nb(+np.C):"–"}</small><button class="lienb" style="margin-left:0" data-pf="nosPts">Nos points perso</button></div>`; })()}
     </div>
     ${tuilesOrga(P)}
     <details class="saisie eq-ajout"><summary>＋ Ajouter une partenaire</summary>
@@ -1557,7 +1558,7 @@ ${md?`<div class="md">
       <aside class="md-g">${barreFiltres()}
         <details class="md-f"${filtreEq?" open":""}><summary>🔎 Filtres${filtreEq?" · "+esc(([...FILTRES_EQ,...FILTRES_EQ2].find(x=>x[0]===filtreEq)||["",""])[1]):""}</summary><div class="rapides" id="fEq">${[...FILTRES_EQ,...FILTRES_EQ2].map(([v,l])=>{ const n=P.filter(p=>passeEq(p,v)).length; return `<button data-feq="${v}" class="${filtreEq===v?"on":""}">${l} <small>${n}</small></button>`; }).join("")}</div></details>
         <div class="eq-tri"><label class="aide">Trier :</label><select id="triEq">${[["surveiller","À surveiller d'abord"],["ca","CA du mois"],["nom","Prénom"],["recent","Arrivée la plus récente"]].map(([v,l])=>`<option value="${v}" ${triEq===v?"selected":""}>${l}</option>`).join("")}</select><span class="aide">${L.length}</span></div>
-        <div class="md-liste">${L.length?L.map(p=>{ const pts=val(p,m,"points"), rouge=alertesDe(p).some(a=>a.niv==="rouge"); return `<div class="md-it${md.fiche&&md.fiche.id===p.id?" on":""}${p.statut==="Inactive"?" inactive":""}" data-fiche="${p.id}">${avatar(p)}<div class="md-n"><b>${esc(p.prenom)} ${esc(p.nom||"")}</b><small>${esc(p.rang||p.statut||"")}${pts!=null?" · "+nb(pts)+" PT":""}</small></div>${p.statut==="Inactive"?`<span class="chip" style="background:#D93025;color:#fff;border-color:transparent">Inactive</span>`:rouge?`<span class="chip non">À voir</span>`:pts!=null?chipPalier(pts):""}</div>`; }).join(""):`<div class="vide">Personne ne correspond à ce filtre.</div>`}</div>
+        <div class="md-liste">${L.length?L.map(p=>{ const pts=val(p,m,"points"), rouge=alertesDe(p).some(a=>a.niv==="rouge"); return `<div class="md-it${md.fiche&&md.fiche.id===p.id?" on":""}${p.statut==="Inactive"?" inactive":""}" data-fiche="${p.id}">${avatar(p)}<div class="md-n"><b>${esc(p.prenom)} ${esc(p.nom||"")}</b><small>${esc(p.rang||p.statut||"")}${pts!=null?" · "+nb(pts)+" PT":""}</small>${nbSous(p)?`<small class="md-sous">👥 ${nbSous(p)} en dessous</small>`:""}</div>${p.statut==="Inactive"?`<span class="chip" style="background:#D93025;color:#fff;border-color:transparent">Inactive</span>`:rouge?`<span class="chip non">À voir</span>`:pts!=null?chipPalier(pts):""}</div>`; }).join(""):`<div class="vide">Personne ne correspond à ce filtre.</div>`}</div>
       </aside>
       <section class="md-d">${md.fiche?vueFiche(md.fiche):`<div class="md-vide"><b>Choisis une partenaire</b><span>Clique sur un nom à gauche pour voir sa fiche.</span></div>`}</section>
     </div>`:`    ${barreFiltres()}
@@ -1594,6 +1595,7 @@ const MOIS27=["2027-01","2027-02","2027-03","2027-04","2027-05","2027-06","2027-
 function demComplet(p){ const D=p.demD||{}; return !!p.planDemarrage || ETAPES_DEM.every((et,i)=>et[1].every((x,k)=>D[(i+1)+"."+(k+1)]) || (!Object.keys(D).some(c=>c.startsWith((i+1)+"."))&&(p.dem||{})[i+1])); }
 function formFaite(p){ const F=p.form8||{}; return !!F[7] || FORM8.every((x,i)=>F[i]); }
 function filleulesDe(p){ return partenaires().filter(x=>x.marraine===p.id); }
+function nbSous(p){ return Math.max(nbDessous(p), +p.enDessous||0); }
 function nbDessous(p,vu){ vu=vu||new Set([p.id]); let n=0; filleulesDe(p).forEach(f=>{ if(vu.has(f.id)) return; vu.add(f.id); n+=1+nbDessous(f,vu); }); return n; }
 function venteMois(p,m){ return (val(p,m||moisActuel(),"points")||0)>0 || (val(p,m||moisActuel(),"ventes")||0)>0; }
 function parraineMois(p,m){ m=m||moisActuel(); return (val(p,m,"recrues")||0)>0 || filleulesDe(p).some(f=>(f.inscritLe||"").slice(0,7)===m); }
@@ -1849,6 +1851,14 @@ function editerPartenaire(p){
     save({...cur, prenom:d.prenom.trim(), nom:d.nom.trim(), tel:d.tel.trim()?enTel(d.tel.trim()):"", inscritLe:d.inscritLe, code:d.code.trim(), instagram:d.instagram.trim(), email:(d.email||"").trim(), ville:(d.ville||"").trim(), rang:d.rang||"", derniereCommande:d.derniereCommande||"", marraine:d.marraine||"", lien:d.marraine?"Indirect":(cur.lien||"Direct"), branches:d.branches||"", conv:$("#peConv").dataset.v||cur.conv||"", suivi:d.suivi||"", objCourt:d.objCourt.trim(), objMoyen:d.objMoyen.trim(), objLong:d.objLong.trim()});
     fermer(); toast("Fiche enregistrée ✓"); };
 }
+function editerNosPts(){ const m=moisVue, np=(config.nosPts||{})[m]||{};
+  ouvrir(`<h3>⭐ Nos points perso · ${esc(moisNom(m))}</h3><p class="aide" style="margin-top:-6px">Tes points et ceux de ${esc(NOMS_CONV.C||"ton binôme")} s'ajoutent à ceux des partenaires pour faire le total de l'équipe, comme dans le back office.</p>
+    <div class="field"><label>${esc(NOMS_CONV.E||"Moi")}</label><input type="number" min="0" id="npE" value="${esc(np.E??"")}"></div>
+    <div class="field"><label>${esc(NOMS_CONV.C||"Mon binôme")}</label><input type="number" min="0" id="npC" value="${esc(np.C??"")}"></div>
+    <div class="foot"><button class="btn ghost" id="npA">Annuler</button><button class="btn or" id="npO">Enregistrer</button></div>`);
+  $("#npA").onclick=fermer;
+  $("#npO").onclick=()=>{ const v=x=>x===""?"":Math.max(0,+x||0); config.nosPts={...(config.nosPts||{}),[m]:{E:v($("#npE").value),C:v($("#npC").value)}}; majConfig(); fermer(); render(); toast("Points enregistrés ✓"); };
+}
 function editerObjEquipe(){
   ouvrir(`<h3>🎯 Objectif de l'équipe</h3><div class="field"><label>Chiffre d'affaires visé par mois (€)</label><input type="number" min="0" id="oeCA" value="${esc(config.objEquipeCA||"")}"></div>
     <div class="field"><label>Alerte « pas de nouvelles » au bout de (jours)</label><input type="number" min="2" id="oeS" value="${seuilSilence()}"></div>
@@ -1870,6 +1880,7 @@ document.addEventListener("click",e=>{
   const a=b.dataset.pf, p=ficheId?items.get(ficheId):null;
   if(a==="mois"){ moisVue=moisDecale(moisVue,+b.dataset.n); if(moisVue>moisActuel()) moisVue=moisActuel(); editChiffres=false; render(); return; }
   if(a==="objEq"){ editerObjEquipe(); return; }
+  if(a==="nosPts"){ editerNosPts(); return; }
   if(a==="retour"){ ficheId=null; render(); window.scrollTo(0,0); return; }
   if(!p) return;
   if(actionOrga(a,b,p,e)) return;
