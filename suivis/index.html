@@ -1543,7 +1543,7 @@ function vueEquipe(md){
       <div class="eq-tuile"><span>Ventes</span><b>${nb(tot("ventes"))}</b></div>
       <div class="eq-tuile"><span>Nouveaux clients</span><b>${nb(tot("clients"))}</b></div>
       <div class="eq-tuile"><span>Recrues</span><b>${nb(tot("recrues"))}</b></div>
-      ${(()=>{ const np=(config.nosPts||{})[m]||{}, has=k=>np[k]!=null&&np[k]!=="", pp=tot("points"), tt=pp+(+np.E||0)+(+np.C||0); return `<div class="eq-tuile"><span>Points de l'équipe</span><b>${nb(tt)}</b><small>Partenaires ${nb(pp)} · ${esc(NOMS_CONV.E||"Moi")} ${has("E")?nb(+np.E):"–"} · ${esc(NOMS_CONV.C||"Binôme")} ${has("C")?nb(+np.C):"–"}</small><button class="lienb" style="margin-left:0" data-pf="nosPts">Nos points perso</button></div>`; })()}
+      ${(()=>{ const np=(config.nosPts||{})[m]||{}, nous=(+np.T||0)+(+np.E||0)+(+np.C||0); return `<div class="eq-tuile"><span>Points de l'équipe</span><b>${nb(Math.round((tot("points")+nous)*100)/100)}</b><button class="lienb" style="margin-left:0" data-pf="nosPts">Nos points</button></div>`; })()}
     </div>
     ${tuilesOrga(P)}
     <details class="saisie eq-ajout"><summary>＋ Ajouter une partenaire</summary>
@@ -1851,13 +1851,12 @@ function editerPartenaire(p){
     save({...cur, prenom:d.prenom.trim(), nom:d.nom.trim(), tel:d.tel.trim()?enTel(d.tel.trim()):"", inscritLe:d.inscritLe, code:d.code.trim(), instagram:d.instagram.trim(), email:(d.email||"").trim(), ville:(d.ville||"").trim(), rang:d.rang||"", derniereCommande:d.derniereCommande||"", marraine:d.marraine||"", lien:d.marraine?"Indirect":(cur.lien||"Direct"), branches:d.branches||"", conv:$("#peConv").dataset.v||cur.conv||"", suivi:d.suivi||"", objCourt:d.objCourt.trim(), objMoyen:d.objMoyen.trim(), objLong:d.objLong.trim()});
     fermer(); toast("Fiche enregistrée ✓"); };
 }
-function editerNosPts(){ const m=moisVue, np=(config.nosPts||{})[m]||{};
-  ouvrir(`<h3>⭐ Nos points perso · ${esc(moisNom(m))}</h3><p class="aide" style="margin-top:-6px">Tes points et ceux de ${esc(NOMS_CONV.C||"ton binôme")} s'ajoutent à ceux des partenaires pour faire le total de l'équipe, comme dans le back office.</p>
-    <div class="field"><label>${esc(NOMS_CONV.E||"Moi")}</label><input type="number" min="0" id="npE" value="${esc(np.E??"")}"></div>
-    <div class="field"><label>${esc(NOMS_CONV.C||"Mon binôme")}</label><input type="number" min="0" id="npC" value="${esc(np.C??"")}"></div>
+function editerNosPts(){ const m=moisVue, np=(config.nosPts||{})[m]||{}, v0=np.T??((np.E!=null||np.C!=null)?(+np.E||0)+(+np.C||0):"");
+  ouvrir(`<h3>⭐ Nos points · ${esc(moisNom(m))}</h3><p class="aide" style="margin-top:-6px">Nos points perso du mois (ceux du back office). Ils s'ajoutent aux points des partenaires dans « Points de l'équipe ».</p>
+    <div class="field"><label>Nos points</label><input type="number" min="0" step="0.01" id="npT" value="${esc(v0)}"></div>
     <div class="foot"><button class="btn ghost" id="npA">Annuler</button><button class="btn or" id="npO">Enregistrer</button></div>`);
   $("#npA").onclick=fermer;
-  $("#npO").onclick=()=>{ const v=x=>x===""?"":Math.max(0,+x||0); config.nosPts={...(config.nosPts||{}),[m]:{E:v($("#npE").value),C:v($("#npC").value)}}; majConfig(); fermer(); render(); toast("Points enregistrés ✓"); };
+  $("#npO").onclick=()=>{ const x=$("#npT").value; config.nosPts={...(config.nosPts||{}),[m]:{T:x===""?"":Math.max(0,+x||0)}}; majConfig(); fermer(); render(); toast("Points enregistrés ✓"); };
 }
 function editerObjEquipe(){
   ouvrir(`<h3>🎯 Objectif de l'équipe</h3><div class="field"><label>Chiffre d'affaires visé par mois (€)</label><input type="number" min="0" id="oeCA" value="${esc(config.objEquipeCA||"")}"></div>
