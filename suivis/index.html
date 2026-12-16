@@ -68,6 +68,7 @@ h2::after{content:"";flex:1;height:1px;background:var(--or);opacity:.5}
 .filtres button{border:1px solid var(--ligne);background:var(--blanc);border-radius:20px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--gris)}
 .filtres button.on{background:var(--vert);color:var(--creme);border-color:var(--vert)}
 details.groupe{margin-top:12px}
+.groupe.rouge-g>summary{color:#B3261E;background:#FDECEA;border-radius:10px}.groupe.rouge-g .card{border-left:5px solid #D93025;background:#FFF5F4}.groupe.rouge-g .card .nom{color:#B3261E}
 details.groupe>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--vert-clair);border-radius:10px;font-weight:700;color:var(--vert)}
 details.groupe>summary::-webkit-details-marker{display:none}
 details.groupe>summary::before{content:"▸";transition:.2s;color:var(--or)}
@@ -561,8 +562,8 @@ const TYPES = {
     statuts:["Nouveau client","Commande en cours","Commande livrée","À relancer","Client fidèle"],
     sorties:["Devient partenaire","Plus intéressé(e)"]},
   partenaire:{label:"Partenaires", un:"partenaire", ic:"🤝", defaut:"Démarrage",
-    statuts:["Démarrage","En formation","Active","À accompagner","En pause"],
-    sorties:["A arrêté"]},
+    statuts:["Démarrage","En formation","Active","À accompagner","En pause","Inactive","A arrêté"],
+    sorties:[]},
 };
 /* Quand on choisit ces statuts, la fiche se range toute seule ailleurs */
 const DEPLACE = {
@@ -572,7 +573,6 @@ const DEPLACE = {
   "Pas intéressé(e)":      {archive:true, msg:"est rangé(e) dans les archives"},
   "2 relances":            {archive:true, msg:"(2 relances sans réponse) est rangé(e) dans les archives"},
   "Plus intéressé(e)":     {archive:true, msg:"est rangé(e) dans les archives"},
-  "A arrêté":              {archive:true, msg:"est rangé(e) dans les archives"},
 };
 const NOMS_CONV = {E:"Moi", C:"Mon binôme"};
 const GROUPES = ["Groupe WhatsApp","Groupe Messenger","Pas dans un groupe"];
@@ -3366,7 +3366,7 @@ function renderInterne(){
       ${groupes.length?groupes.map(g=>{
         const nbR=g.ps.filter(p=>alertesDe(p).some(a=>a.niv==="rouge")).length;
         const cle=vue+"|"+g.s, ouvert=filtre||(vue==="prospect"&&filtreRapide)||g.ps.some(p=>p.id===editId)?true:!fermes.has(cle);
-        return `<details class="groupe" data-cle="${esc(cle)}" ${ouvert?"open":""} ${vue==="prospect"?`style="--sc:${COULEUR[g.s]||"#2E5A40"}"`:""}>
+        return `<details class="groupe${vue==="partenaire"&&["Inactive","A arrêté"].includes(g.s)?" rouge-g":""}" data-cle="${esc(cle)}" ${ouvert?"open":""} ${vue==="prospect"?`style="--sc:${COULEUR[g.s]||"#2E5A40"}"`:""}>
           <summary>${esc(g.s)} <span class="cnt">${g.ps.length}</span>${nbR?`<span class="red">${nbR} à faire</span>`:""}</summary>
           <div class="list">${ouvert?g.ps.map(p=>carte(p)).join(""):""}</div></details>`;
       }).join(""):`<div class="vide">Aucun ${t.un} pour l'instant. Ajoute le premier juste au-dessus 👆</div>`}
