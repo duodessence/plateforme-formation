@@ -511,6 +511,8 @@ details.groupe>summary .cnt{background:var(--sc,var(--vert))}
 .x-ch{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #F1EADB}.x-ch>button:first-child{border:0;background:none;font-size:18px;cursor:pointer}.x-ch span{flex:1}
 .x-arbre-l{border:1px solid #EFE6D2;border-radius:10px;overflow:hidden}.x-arbre{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #F1EADB;background:#fff;padding:7px 8px;cursor:pointer}.x-arbre:hover{background:#F9F4E8}
 .x-g{border-bottom:1px solid #F1EADB;padding:6px 0}.x-g-m{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:2px;max-height:180px;overflow:auto;margin-bottom:8px}
+.eqo-l{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #F1EADB;font-size:14px}.eqo-l span{color:#6E7A72;flex:1}.eqo-l b{text-align:right;max-width:60%}
+.eqo-s{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C9A24A;font-weight:800;margin:14px 0 6px}
 .pp-vu{background:#FFF6E0;border:2.5px solid #C9A24A;border-radius:14px;padding:12px 14px;box-shadow:0 2px 0 #E3C77E;margin:8px 0;font-size:14px;line-height:1.4}
 .eqo-l{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #F1EADB;font-size:14px}.eqo-l span{color:#6E7A72;flex:1}.eqo-l b{text-align:right;max-width:60%;white-space:pre-wrap}
 .pp-vu-t{font-weight:800;color:#1F3D2B}
@@ -2152,6 +2154,7 @@ const MESSAGES_DEFAUT=[
   {id:"m12", titre:"Salle Zoom ouverte", pour:["Visio réservée"], texte:"Bonjour {prenom} 😊\n\nLa salle Zoom est ouverte, cliquez sur ce lien pour nous rejoindre :\n{zoom}\n\nÀ tout de suite !\n{signature}"},
   {id:"m7", titre:"Pas venu(e) – reprogrammer", pour:["Pas venu(e) au RDV","Reprogrammation envoyée"], texte:"Bonjour {prenom},\n\nNous ne nous sommes pas vus pour la visio, j'espère que tout va bien !\n\nSi vous êtes toujours intéressée, vous pouvez choisir un nouveau créneau ici, en individuel ou en présentation collective : {calendly}\n\nBonne journée 😊\n{signature}"},
   {id:"m9", titre:"Après la visio", pour:["À relancer 48 h","RDV fait – à classer"], texte:"Bonjour {prenom} 😊\n\nJe reviens vers vous suite à notre visio. Avez-vous eu le temps d'y réfléchir ?\n\nSi vous avez la moindre question, je suis là pour y répondre.\n{signature}"},
+  {id:"m16", titre:"Récapitulatif de l'activité", pour:["À relancer 48 h","RDV fait – à classer","Intéressé(e)"], texte:"Bonjour {prenom} 😊\n\nMerci encore pour votre temps lors de la présentation !\n\nComme promis, voici le récapitulatif de l'activité, pour tout retrouver tranquillement : l'entreprise, la rémunération, le statut et comment démarrer 👇\nhttps://duodessence.github.io/activite-chogan/\n\nSi vous avez la moindre question, je suis là pour y répondre.\n{signature}"},
   {id:"m6", titre:"Relance autofinancement", pour:[], texte:"Bonjour {prenom} 😊\n\nJe reviens vers vous suite à notre échange sur l'autofinancement. Avez-vous pu y réfléchir ? Où en êtes-vous ?\n\nJe reste disponible si vous avez des questions.\n{signature}"},
   {id:"m4", titre:"Lien d'inscription", pour:["A dit oui","Lien d'inscription envoyé"], texte:"Félicitations {prenom}, on est ravis de t'accueillir dans l'équipe ! 🎉\n\nVoici le lien pour t'inscrire : {inscription}\n\nN'hésite pas si tu as la moindre question, on t'accompagne pour bien démarrer.\n\n{signature}"},
   {id:"m14", titre:"RDV annulé – reprendre RDV", pour:["RDV annulé","Reprogrammation envoyée"], texte:"Bonjour {prenom},\n\nJ'ai vu que vous aviez dû annuler notre rendez-vous, pas de souci ! 😊\n\nVoulez-vous en reprendre un ? Vous pouvez choisir le créneau qui vous arrange ici, en individuel ou en présentation collective : {calendly}\n\nBonne journée\n{signature}"},
@@ -2163,7 +2166,7 @@ const MESSAGES_DEFAUT=[
   {id:"pa5", cible:"partenaire", titre:"🤝 Bravo !", pour:[], texte:"Bravo {prenom} ! 👏\n\nTu peux être fière de toi, continue comme ça.\n\nPour la suite, on se fixe quoi comme objectif ?\n\nÉmilie"},
   {id:"m8", titre:"Plus tard – recontacter", pour:["Plus tard"], texte:"Bonjour {prenom},\n\nComme convenu, je reviens vers vous. Où en êtes-vous de votre réflexion ? Est-ce que c'est un meilleur moment pour vous maintenant ?\n\nJe reste disponible si vous avez des questions.\n\nBonne journée 😊\n{signature}"}
 ];
-const ORDRE_MSG=["m1","m1ft","m2","m11","m3","m10","m5","m12","m7","m14","m9","m6","m4","m13","m8","pa1","pa2","pa3","pa4","pa5"];
+const ORDRE_MSG=["m1","m1ft","m2","m11","m3","m10","m5","m12","m7","m14","m9","m16","m6","m4","m13","m8","pa1","pa2","pa3","pa4","pa5"];
 const srcDe=p=>/france\s*travail|p[oô]le\s*emploi/i.test(p.source||"")?"France Travail":(p.source||"Indeed");
 const msgsPour=p=>mesMessages().filter(m=>(p.type==="partenaire")===(m.cible==="partenaire") && (!m.source || m.source===srcDe(p)));
 function mesMessages(){
@@ -2630,252 +2633,8 @@ function plTaches(d){
 }
 const PL_HOURS=[["08h45","Story 1 : bonjour","Les mamans regardent leur téléphone après l'école"],["09h45","Story d'annonce des lives du jour","Le temps de prévenir tout le monde avant le live de 10h"],["12h00","TikTok vidéo 1","Pause du midi, juste après ton live"],["12h15","Story 2 : moment de vie","Gros pic d'écrans le midi"],["12h30","Instagram puis Facebook (12h40) : le contenu principal","Il a l'après-midi pour circuler"],["14h30","Story 3 : Smart Order","Calme de l'après-midi, temps pour acheter"],["16h00","Story 4 : business","Juste avant la sortie d'école"],["19h10","TikTok vidéo 2 : le contenu principal","Juste après ton live de 18h"],["19h15","Instagram puis Facebook (19h20) : le post 2","Fin de journée, retour à la maison"],["20h45","Story 5 : soir","Après le coucher des enfants"],["21h30","TikTok vidéo 3 (programmée)","Les scrolls du soir"]];
 const PL_RDV=[["Lundi, mardi, jeudi, vendredi","Lives 10h – 12h · 13h – 14h · 18h – 19h"],["Mercredi","Live 18h – 19h"],["Lundi 21h00","Zoom d'équipe Chogan"],["Mercredi 21h00","Formation Élévation"],["Jeudi soir","Présentation collective : invite en story à 16h00"],["Dimanche 21h00","Formation Chogan certains dimanches"]];
-const PL_SCRIPTS=[
-["Produits","Le parfum qui tient toute la journée","Le flacon sur la table, ta main qui vaporise, la sortie d'école, le soir sur le canapé","8 h 30. Je mets mon parfum avant de partir à l'école.\nMidi. Les courses, le travail, les enfants.\n16 h 30. La sortie d'école, le parc.\nEt le soir, mon fils me dit : « Maman, tu sens toujours bon. »\nC'est lui. Le parfum qui tient autant que moi.\nÉcris PARFUM, je t'envoie son nom."],
-["Produits","3 erreurs avec son parfum","Gros plans : un flacon près d'une fenêtre, des poignets, une salle de bain","Erreur numéro 1 : frotter ses poignets. Tu casses les notes du parfum.\nErreur numéro 2 : le garder dans la salle de bain. La chaleur et l'humidité l'abîment.\nErreur numéro 3 : vaporiser seulement sur la peau. Essaie aussi sur les cheveux et les vêtements.\nEnregistre cette vidéo, et dis-moi laquelle tu faisais."],
-["Produits","Ma routine du soir","Les soins posés en ligne, tes mains qui les appliquent, une bougie","Le soir, quand les enfants dorment, c'est mon moment.\nD'abord, je nettoie mon visage.\nEnsuite, le sérum, quelques gouttes suffisent.\nPuis la crème, en petits gestes doux.\nCinq minutes rien que pour moi.\nTu veux que je te conseille ta routine ? Écris ROUTINE."],
-["Produits","Quel parfum pour toi ?","3 flacons alignés, puis un par un en gros plan","Si tu es une maman speed, toujours en retard : un parfum frais qui réveille.\nSi tu es une maman cocooning, plaid et chocolat chaud : un parfum doux et vanillé.\nSi tu es une maman qui adore ses sorties entre copines : un parfum intense qui ne passe pas inaperçu.\nTu es laquelle ? Dis-le en commentaire, je te dis lequel prendre."],
-["Produits","Le produit que je rachète tous les mois","Le produit sous plusieurs angles, puis dans ton quotidien","S'il y a un produit que je ne laisse jamais finir, c'est celui-là.\nJe l'utilise tous les jours depuis des mois.\nPourquoi ? Parce qu'il est simple, efficace, et qu'il me fait du bien.\nEt quand une cliente l'essaie, elle revient presque toujours.\nTu veux le tester ? Le lien est dans ma bio."],
-["Produits","Les produits maison","Une table après le goûter, le spray, un chiffon, une cuisine qui brille","Deux enfants, un goûter, et voilà la table.\nCe produit, je l'utilise partout : la table, le plan de travail, les traces de doigts.\nÇa sent bon, ça nettoie bien, et je n'ai pas besoin de dix produits différents.\nTu veux la liste de mes produits maison ? Écris MAISON."],
-["Produits","Idée cadeau maîtresse et nounou","Un coffret emballé, un ruban, une petite carte écrite par un enfant","Chaque année, la même question : quoi offrir à la maîtresse ?\nCette année, j'ai trouvé.\nUn joli coffret, utile, qui sent bon, et qui change des mugs.\nEt les enfants écrivent la carte eux-mêmes.\nTu veux la même idée ? Commande avant les vacances, le lien est dans ma bio."],
-["Produits","Le parfum souvenir","Un flacon ancien ou une photo souvenir, puis le flacon Chogan","Il y a des odeurs qui te ramènent quelque part.\nLe parfum de ta mère. Les vacances d'été. Un premier rendez-vous.\nPour moi, c'est celui-là.\nEt toi, c'est quoi ton parfum souvenir ?\nRaconte-le-moi en commentaire, je te dirai lequel pourrait te plaire."],
-["Produits","Comment je choisis un parfum à une cliente","Un carnet, des flacons, un message sur ton téléphone","Quand une cliente m'écrit, je ne lui envoie pas un catalogue.\nJe lui pose trois questions : tu aimes le frais, le doux ou l'intense ? C'est pour toi ou pour offrir ? Tu le portes le jour ou le soir ?\nEt je lui propose deux parfums, pas plus.\nTu veux que je fasse pareil pour toi ? Écris PARFUM."],
-["Produits","Le parfum d'ambiance","Un salon calme, un diffuseur, les enfants qui jouent au loin","Quand la maison est en mode tornade, j'ai une astuce.\nJ'ouvre la fenêtre cinq minutes, et je mets mon parfum d'ambiance.\nEt tout de suite, la maison a l'air plus calme. Même si ce n'est pas vrai.\nTu veux le nom de mon parfum d'ambiance ? Écris MAISON."],
-["Maman et business","Être maman ne m'empêche pas","Tes mains qui préparent un goûter, puis qui tapent un message, puis un colis","On m'a dit : avec deux enfants, tu n'auras jamais le temps.\nAlors j'ai appris à m'organiser.\nLe matin pendant l'école, je travaille.\nLe mercredi, je suis avec eux.\nLe soir, je profite.\nÊtre maman ne m'empêche pas d'avoir un projet à moi. Ça me donne une raison de plus.\nAbonne-toi si toi aussi on t'a dit ça."],
-["Maman et business","Ma journée en vrai","Timelapse de la journée avec l'heure à l'écran","7 h : réveil, petit-déjeuner, cartables.\n8 h 30 : l'école.\n9 h : je travaille. Messages, commandes, équipe.\n12 h 30 : pause.\n16 h 30 : sortie d'école, goûter, devoirs.\n20 h : l'histoire du soir.\nPas parfait, mais à moi.\nEnregistre si tu cherches à t'organiser."],
-["Maman et business","La culpabilité","Une tasse, un cahier, des jouets en arrière-plan","Il y a des jours où je culpabilise.\nDe travailler quand ils jouent. De ne pas jouer quand je travaille.\nAlors j'ai pris une règle : quand je suis avec eux, le téléphone est rangé.\nEt quand je travaille, je travaille vraiment.\nÇa ne règle pas tout, mais ça m'aide.\nEt toi, tu culpabilises aussi ?"],
-["Maman et business","Ce que je veux leur montrer","Les dessins des enfants, des petites mains, toi qui écris","Je ne veux pas seulement leur dire de croire en leurs rêves.\nJe veux leur montrer.\nLeur montrer qu'on peut tomber et se relever.\nQu'on peut commencer avec presque rien.\nQu'une maman, c'est aussi une femme avec des projets.\nAbonne-toi pour suivre le chemin."],
-["Maman et business","Le dimanche sans business","Balade, crêpes, jeux de société","Le dimanche, je ne travaille pas.\nPas de messages, pas de commandes.\nUne balade, des crêpes, un jeu de société.\nParce que si je fais tout ça, c'est pour eux.\nAlors le dimanche, c'est eux d'abord.\nEt toi, c'est quoi ton dimanche idéal ?"],
-["Maman et business","Expectation contre réalité","Un bureau rangé, puis la vraie table avec des Lego","Ce qu'on imagine du travail à la maison : un bureau rangé, une bougie, un café chaud.\nLa réalité : des Lego sur la table, un café froid, et un enfant qui veut un câlin pendant un appel.\nEt tu sais quoi ? J'adore quand même.\nTague une maman qui comprend."],
-["Maman et business","20 minutes pendant le dessin animé","Un chrono, ton téléphone, un colis","Le dessin animé dure 20 minutes. Voilà ce que j'en fais.\nJe réponds à trois messages.\nJe prépare une commande.\nJe publie une story.\nEt quand le générique arrive, je suis à nouveau maman à 100 %.\nTu veux savoir comment je m'organise ? Écris INFO."],
-["Maman et business","Ma to-do de maman et ma to-do de business","Deux listes papier côte à côte","À gauche, ma to-do de maman : rendez-vous, courses, linge, goûter.\nÀ droite, ma to-do de business : trois messages, une commande, une story.\nLa première est toujours plus longue.\nMais la deuxième, c'est celle qui me fait sentir que j'avance pour moi.\nEt toi, elle ressemble à quoi ta to-do ?"],
-["Maman et business","Ce que mes enfants pensent de mon travail","Les enfants de dos qui jouent avec des colis vides","J'ai demandé à mes enfants ce que je fais comme travail.\nRéponse : « Tu fais des colis qui sentent bon. »\nPas faux.\nCe qu'ils ne voient pas, c'est les messages, les formations, l'équipe.\nMais ce qu'ils voient, c'est une maman qui aime ce qu'elle fait.\nDis-moi ce que pensent tes enfants de ton métier."],
-["Maman et business","Les autres mamans à la sortie d'école","Le portail de l'école de loin, ton sac","À la sortie d'école, on me pose toujours les mêmes questions.\n« Tu sens quoi ? »\n« Tu fais quoi comme travail ? »\n« Comment tu fais avec les petits ? »\nAlors je réponds ici, pour tout le monde.\nEt si tu veux en savoir plus, écris-moi en privé."],
-["Mon histoire","Le burn-out","Une fenêtre, un lit défait, puis une marche dehors","Un jour, je ne me suis pas levée.\nPas par paresse. Parce que je n'y arrivais plus.\nC'était un burn-out.\nJ'ai été suivie. J'ai pris le temps. Petit pas après petit pas.\nAujourd'hui je vais mieux, même s'il y a encore des jours difficiles.\nSi tu traverses ça, parles-en à ton médecin. Tu n'es pas seule."],
-["Mon histoire","Vivre avec une maladie invisible","Ta main sur une tasse, un agenda plein de rendez-vous","On ne voit pas ma maladie.\nAlors on pense que tout va bien.\nMais il y a la fatigue, les douleurs, les rendez-vous à l'hôpital.\nJ'ai appris à travailler avec, pas contre.\nÀ m'écouter, à ralentir quand il faut.\nSi toi aussi tu vis avec une maladie qu'on ne voit pas, dis-le-moi. Je te lis."],
-["Mon histoire","7 ans sans diagnostic","Une fenêtre d'hôpital au loin, un carnet, une route","Sept ans que je suis malade.\nTrois ans avec le même hôpital, et toujours pas de nom sur ce que j'ai.\nEn ce moment, je teste un nouveau traitement.\nJe ne sais pas encore si ça marchera.\nMais j'ai décidé de ne pas mettre ma vie en pause en attendant.\nSi toi aussi tu attends un diagnostic, courage. On en parle en commentaire ?"],
-["Mon histoire","Quand la famille ne soutient pas","Un téléphone posé, une table de repas de famille vide","Quand j'ai commencé, tout le monde n'y croyait pas.\nCertains ont ri. D'autres n'ont rien dit, et c'était pire.\nJ'ai continué quand même. Pas pour leur prouver quelque chose. Pour moi.\nAujourd'hui, je sais que leur avis ne définit pas ce que je vaux.\nSi tes proches ne te soutiennent pas, je suis là pour en parler."],
-["Mon histoire","Le poids et le regard des autres","Un miroir flouté, des vêtements, toi qui te parfumes","Pendant longtemps, j'ai évité les miroirs.\nEt les photos. Et les vidéos.\nMon poids a changé avec les grossesses, la maladie, les traitements.\nAujourd'hui, j'apprends à me regarder avec plus de douceur.\nEt un parfum que j'aime, ça aide à se sentir belle, même les jours sans.\nTu te reconnais ? Dis-le-moi en commentaire."],
-["Mon histoire","La confiance en moi","Ta première vidéo floutée, puis une vidéo d'aujourd'hui","Il y a un an, je n'aurais jamais osé faire cette vidéo.\nJe pensais que je n'avais rien à dire.\nQue personne ne m'écouterait.\nAujourd'hui, je ne suis pas parfaite. Mais j'ose.\nEt chaque petite chose que j'ose me rend un peu plus forte.\nEt toi, qu'est-ce que tu n'oses pas encore faire ?"],
-["Mon histoire","Se relever d'une addiction","Une route, un lever de soleil, des mains qui se serrent","Pendant longtemps, j'ai caché mon addiction.\nJ'avais honte.\nM'en sortir n'a pas été simple, et ça ne s'est pas fait seule.\nAujourd'hui, j'en parle, parce que le silence n'aide personne.\nSi tu te reconnais, il existe de l'aide : Alcool Info Service ou Drogues Info Service.\nTu mérites d'être aidée."],
-["Mon histoire","Quand l'argent manquait","Un porte-monnaie, un ticket de courses, un caddie","Je me souviens du jour où j'ai compté mes pièces aux caisses.\nLa honte. La peur de ne pas y arriver.\nCe jour-là, je me suis promis de chercher des solutions.\nJ'ai appris à faire un budget. À demander de l'aide. À chercher une activité à côté.\nSi tu vis ça en ce moment, sache que ce n'est pas un échec. C'est un moment."],
-["Mon histoire","Lettre à moi d'il y a 3 ans","Des photos anciennes, puis une photo de toi aujourd'hui","Chère moi d'il y a trois ans.\nTu penses que tu n'y arriveras pas.\nTu es fatiguée, malade, tu doutes de tout.\nJe voulais te dire : tu vas tenir.\nPas parce que tout ira bien, mais parce que tu vas apprendre à avancer quand même.\nEt toi, qu'est-ce que tu dirais à la toi d'il y a trois ans ?"],
-["Mon histoire","Un jour sans","Une pluie sur la vitre, un plaid, une tasse","Aujourd'hui est un jour sans.\nFatigue, douleurs, moral bas.\nAlors aujourd'hui, je fais le minimum. Et c'est ok.\nDemain sera peut-être meilleur.\nSi toi aussi tu as un jour sans, je t'envoie de la douceur.\nEt si ça dure, parles-en à ton médecin ou appelle le 3114."],
-["Recrutement","Les 5 excuses","5 plans : horloge, téléphone, enfants qui jouent, miroir, porte-monnaie","Pas le temps. J'ai deux enfants, et je travaille sur mes créneaux.\nPas vendeuse. Moi non plus, je conseille, c'est tout.\nEnfants trop petits. Je fais avec eux, pas malgré eux.\nPeur du regard des autres. Ça passe en avançant.\nPas d'argent. Je t'explique tout en privé, honnêtement.\nLaquelle est la tienne ? Écris INFO."],
-["Recrutement","Ce dont tu as vraiment besoin","Un téléphone, un agenda, un écran de Zoom","Pour commencer, il te faut un téléphone.\nQuelques heures par semaine.\nL'envie d'apprendre.\nEt une équipe qui te forme. Ça, c'est nous.\nPas besoin d'être vendeuse, ni d'avoir un grand réseau.\nTu veux en savoir plus ? Écris INFO, je te réponds sans engagement."],
-["Recrutement","Je cherche des mamans","Des mains qui écrivent, une tasse, un ordi","Je ne cherche pas des vendeuses.\nJe cherche des mamans qui veulent un projet à elles.\nQui sont régulières, même à petits pas.\nQui ont envie d'apprendre et de faire partie d'une équipe bienveillante.\nSi c'est toi, écris INFO. On en parle simplement."],
-["Recrutement","Mes vrais horaires","Un planning avec les créneaux en couleur","Mes horaires de travail : le matin pendant l'école.\nUn peu l'après-midi.\nLe mercredi après-midi seulement.\nCertains jours, je fais moins. Et c'est ok.\nCe que j'aime, c'est de choisir.\nTu as ces créneaux-là, toi aussi ? Écris INFO."],
-["Recrutement","Ce qu'on vit en équipe","Un Zoom flouté, des messages de félicitations, des cœurs","Le lundi soir, on se retrouve en visio avec l'équipe.\nOn partage nos victoires, même les toutes petites.\nOn s'encourage quand ça ne va pas.\nPour moi qui ai longtemps été seule, cette équipe compte énormément.\nTu veux voir à quoi ça ressemble ? Écris INFO."],
-["Recrutement","Réponse : c'est une arnaque ?","Toi qui écris, un carnet de questions","On me demande souvent si c'est une arnaque.\nC'est une vraie question, et c'est normal de se la poser.\nJe vends de vrais produits, à de vraies clientes.\nJe ne te promettrai jamais de gagner de l'argent facilement : ça demande du travail et de la régularité.\nSi tu as des questions, pose-les-moi. Je te réponds honnêtement."],
-["Recrutement","Pas vendeuse","Une cliente qui reçoit un colis, un message de remerciement","Je ne sais pas vendre. Vraiment pas.\nAlors je ne vends pas. Je conseille.\nJe pose des questions, j'écoute, je propose deux parfums.\nEt mes clientes reviennent, parce qu'elles se sentent écoutées.\nSi tu as peur de devoir vendre, on en parle. Écris INFO."],
-["Recrutement","Ce que j'aurais aimé savoir","Un carnet, des notes, ton café","Ce que j'aurais aimé savoir avant de commencer.\nUn : les débuts sont lents, et c'est normal.\nDeux : la régularité compte plus que le talent.\nTrois : l'équipe fait toute la différence.\nEnregistre cette vidéo si tu y penses. Et écris INFO si tu veux en parler."],
-["Recrutement","Ce que je dirais à une maman qui hésite","Une porte qui s'ouvre, une lumière douce","À toi qui hésites.\nJe ne vais pas te dire que c'est facile.\nNi que c'est fait pour tout le monde.\nMais si tu as envie d'un projet à toi, d'apprendre, d'avancer à ton rythme, ça vaut la peine d'en parler.\nÉcris-moi. Sans engagement. Juste pour poser tes questions."],
-["Recrutement","La présentation de jeudi","Un écran d'ordi, une tasse, un agenda ouvert sur jeudi","Jeudi, on fait une présentation en visio.\nOn y explique tout : les produits, comment on travaille, comment on est formées.\nTu peux juste écouter, caméra éteinte.\nPas d'engagement.\nTu veux le lien ? Écris INFO."],
-["Coulisses","Je prépare une commande","Gros plans ASMR : papier de soie, ruban, carte","Aujourd'hui, je prépare la commande de Léa.\nUn peu de papier de soie.\nUn petit échantillon en cadeau.\nUne carte écrite à la main.\nParce qu'un colis, c'est un moment qu'on attend.\nTa commande pourrait être la prochaine. Lien en bio."],
-["Coulisses","Les colis de la semaine","Une pile de colis, puis un par un","Voilà les colis de la semaine.\nChacun part chez une femme qui m'a fait confiance.\nCertaines sont des clientes depuis le début, d'autres découvrent.\nÀ chaque fois, je me dis : merci.\nTu veux faire partie de la prochaine pile ? Lien en bio."],
-["Coulisses","Mes enfants décorent les colis","Des petites mains qui dessinent sur des cartes","Ce sont mes assistants préférés.\nIls dessinent sur les cartes de mes clientes.\nUn cœur, un soleil, parfois un dinosaure.\nEt les clientes adorent.\nTu veux un colis décoré par eux ? Le lien est dans ma bio."],
-["Coulisses","Un avis qui fait du bien","La capture floutée, puis ta tasse","Ce matin, j'ai reçu ce message.\nUne cliente qui a enfin trouvé son parfum, après des années à chercher.\nCe genre de message, c'est pour ça que je fais ce travail.\nMerci à toutes celles qui prennent le temps de m'écrire.\nTu veux trouver le tien ? Écris PARFUM."],
-["Coulisses","Mon bureau","Ton coin de travail, les enfants qui passent au loin","Mon bureau, c'est un coin de table.\nUn téléphone, un carnet, une tasse.\nEt parfois un enfant qui vient me montrer un dessin.\nPas besoin de grand-chose pour commencer.\nAbonne-toi pour voir la suite de ma journée."],
-["Motivation","Petits pas","Des pas sur un chemin, un lever de soleil","Tu n'as pas besoin de tout changer aujourd'hui.\nJuste un petit pas.\nUn message. Une vidéo. Une décision.\nDemain, un autre petit pas.\nEt dans un an, tu ne reconnaîtras plus ta vie.\nEnregistre cette vidéo pour les jours de doute."],
-["Motivation","Pour celles qui se battent en silence","Une fenêtre, une main sur une tasse, une lumière qui arrive","À celles qui se battent en silence.\nContre la maladie, la fatigue, les doutes, le manque d'argent.\nOn ne voit pas tout ce que vous portez.\nMais moi, je vous vois.\nVous êtes plus fortes que vous ne le pensez.\nEnvoie cette vidéo à quelqu'un qui en a besoin."],
-["Motivation","Tu as le droit","Des fleurs, un parfum, une main qui se pose","Tu as le droit d'être fatiguée.\nTu as le droit de vouloir quelque chose pour toi.\nTu as le droit de recommencer.\nTu as le droit de prendre ton temps.\nEt tu as le droit d'être fière de toi, même pour une toute petite chose.\nDis-moi en commentaire de quoi tu es fière aujourd'hui."],
-["Motivation","Ce qu'on ne voit pas","Un sourire flouté, puis les coulisses : médicaments rangés, agenda, café","Sur les réseaux, on voit le sourire.\nOn ne voit pas les nuits difficiles, les rendez-vous médicaux, les doutes.\nJe ne te montre pas tout, mais je ne te mens pas non plus.\nAvancer avec ses fragilités, c'est encore avancer.\nAbonne-toi pour la vraie vie."],
-["Motivation","Mes objectifs, aucun en euros","Un carnet ouvert, des mots écrits à la main","Mes objectifs pour les six prochains mois.\nÊtre plus patiente avec moi-même.\nPasser plus de vrais moments avec mes enfants.\nOser une vidéo par semaine.\nAider une autre maman à prendre confiance.\nAucun n'est en euros. Et toi, c'est quoi ton objectif ?"]
-];
-const PL_IDEAS=[
-["Maman de deux enfants",[
-["Reel","Vendredi","« Je bosse avec 2 enfants en bas âge. Voilà à quoi ressemble vraiment mon bureau. »"],
-["Reel","Samedi","« J'ai demandé à mes enfants ce que maman fait comme travail. »"],
-["Carrousel","Vendredi","« Mes 5 astuces pour avancer sur mes projets avec les enfants à la maison. »"],
-["Reel","Vendredi","« POV : tu prépares un colis et ta fille veut absolument t'aider. »"],
-["Reel","Dimanche","« Le seul moment de la journée qui m'appartient. »"],
-["Reel","Samedi","« Atelier cuisine avec mes enfants le mercredi, et après je travaille. »"],
-["Post","Lundi","« Être maman et avoir des projets pour soi, ce n'est pas égoïste. »"],
-["Reel","Lundi","« Ce que j'ai arrêté de culpabiliser depuis que je suis maman. »"],
-["Reel","Vendredi","« Ma to-do de maman contre ma to-do de business. »"],
-["Carrousel","Jeudi","« Ce que je veux montrer à mes enfants avec ce projet. »"]]],
-["Confiance en moi",[
-["Reel face caméra","Lundi","« Il y a un an, je n'aurais jamais osé me filmer. »"],
-["Reel","Lundi","« Ma toute première vidéo contre aujourd'hui. »"],
-["Carrousel","Lundi","« 5 petites choses qui m'ont redonné confiance en moi. »"],
-["Reel","Jeudi","« Je ne sais pas vendre. Et pourtant mes clientes reviennent. »"],
-["Reel","Mercredi","« Le jour où une cliente m'a dit merci, j'ai pleuré. »"],
-["Stories sondage","Samedi","« Toi aussi tu te sous-estimes tout le temps ? » Oui / Un peu"],
-["Reel","Lundi","« Ce que je me dis le matin quand je n'ai pas envie. »"],
-["Post","Mercredi","« Le compliment qui a tout changé pour moi. »"],
-["Reel","Mardi","« Mon parfum, le petit rituel qui me remet debout le matin. »"]]],
-["Dépression et burn-out",[
-["Reel face caméra","Lundi","« J'ai fait un burn-out. Personne ne l'a vu venir, même pas moi. »"],
-["Carrousel","Lundi","« Les signes que j'aurais dû écouter. » Finir par : parles-en à ton médecin."],
-["Reel","Lundi","« Comment j'ai repris pied, un tout petit pas à la fois. »"],
-["Reel","Lundi","« Ce qui m'a aidée : être suivie, mes proches, et des petites victoires. »"],
-["Post","Dimanche","« Aujourd'hui est un jour sans. Et c'est ok. »"],
-["Reel","Mardi","« Ma routine douceur quand le moral est bas. »"],
-["Reel","Lundi","« Ce que je réponds quand on me dit : t'as tout pour être heureuse. »"],
-["Carrousel","Lundi","« Ce que la dépression m'a appris sur moi. »"],
-["Reel","Lundi","« Les petites choses qui me font me lever le matin. »"],
-["Stories boîte à questions","Samedi","« Vous voulez que je vous parle de mon burn-out ? Posez vos questions. »"]]],
-["Quand l'argent manquait",[
-["Reel face caméra","Lundi","« Le jour où j'ai compté mes pièces pour faire les courses. »"],
-["Carrousel","Vendredi","« Comment je gère le budget de la famille, mon tableau. »"],
-["Reel","Mardi","« Se faire plaisir sans exploser le budget : mon parfum du quotidien. »"],
-["Reel","Lundi","« Ce que j'aurais aimé qu'on me dise quand l'argent manquait. »"],
-["Post","Jeudi","« Pourquoi j'ai cherché une activité à côté. » Sans chiffres de gains."],
-["Carrousel","Dimanche","« 5 idées cadeaux qui font plaisir avec un petit budget. »"],
-["Reel","Jeudi","« Ce que j'ai vraiment dépensé pour démarrer. » En toute transparence."],
-["Reel","Vendredi","« Mes 3 règles pour ne plus finir le mois dans le rouge. »"]]],
-["Se relever d'une addiction",[
-["Reel face caméra","Lundi","« J'ai longtemps caché mon addiction. Aujourd'hui j'en parle. »"],
-["Carrousel","Lundi","« Ce qui m'a aidée à m'en sortir, et ce qui ne m'a pas aidée. »"],
-["Post","Dimanche","« Une étape de plus. » Célébrer un cap franchi."],
-["Reel","Mardi","« Remplacer une habitude par un rituel : ma routine du soir. »"],
-["Reel","Dimanche","« À celles qui se battent en silence. »"],
-["Story","Samedi","« Si tu te reconnais, il existe de l'aide. » Renvoyer vers Alcool Info Service ou Drogues Info Service."]]],
-["La femme que je deviens",[
-["Reel","Jeudi","« Ce que cette équipe m'a apporté que l'argent ne m'a jamais apporté. »"],
-["Reel","Jeudi","« On n'est pas parfaites. On avance ensemble. » Extrait du Zoom d'équipe."],
-["Carrousel","Lundi","« Moi il y a 2 ans contre moi aujourd'hui. » Dans la tête, pas sur la balance."],
-["Reel face caméra","Lundi","« Je ne suis pas coach. Je suis une maman qui s'est relevée. »"],
-["Reel","Dimanche","« Mes objectifs pour les 6 prochains mois, et aucun n'est en euros. »"],
-["Post","Lundi","« Lettre à moi d'il y a 3 ans. »"],
-["Reel","Dimanche","« Si tu touches le fond aujourd'hui, regarde ça jusqu'au bout. »"]]],
-["Maman et business : se faire découvrir",[
-["Reel tendance","Vendredi","« On m'a dit : avec deux enfants, tu n'auras jamais le temps. »","Texte à l'écran pendant que tu prépares le petit-déjeuner, puis plan final : toi qui déposes un colis pendant que les enfants jouent. Son tendance.","« Abonne-toi si on t'a déjà dit ça. »"],
-["Reel","Vendredi","« Ma journée en 15 secondes : maman, cuisinière, chauffeur… et entrepreneuse. »","Un plan de 2 s par rôle (cartable, casserole, voiture, ordi). Le dernier plan, c'est toi au travail, souriante.","« Tu as combien de casquettes, toi ? Dis-le en commentaire. »"],
-["Reel humour","Samedi","« Les réunions d'équipe avec deux enfants à la maison. »","Toi en visio, un enfant passe dans le cadre avec un jouet, tu souris et tu continues. Pas besoin de parler.","« Tague une maman qui vit ça. »"],
-["Reel face caméra","Lundi","« Avant d'être maman, je pensais que… »","3 croyances qui ont sauté : pas le temps, pas le droit de rêver, trop tard pour moi. Une phrase chacune.","« Abonne-toi, je te raconte comment j'ai changé d'avis. »"],
-["Reel timelapse","Vendredi","« Ce que je fais pendant que les enfants sont à l'école. »","Timelapse de 8 h 30 à 16 h 30 avec les heures à l'écran : ménage, commandes, appel, courses, sortie d'école.","« Enregistre-la si tu cherches à mieux t'organiser. »"],
-["Reel","Samedi","« Mes enfants notent mes parfums. »","Ils sentent chaque flacon et donnent une note sur 10 avec leurs mimiques. Visage visible ou non, selon ton choix.","« Tu veux le 10/10 ? Écris NOTE. »"],
-["Reel","Lundi","« On m'a demandé ce que je faisais de mes journées. »","Réponse en montrant ta vraie liste de la journée, cochée au fur et à mesure.","« Abonne-toi pour le vrai quotidien. »"],
-["Carrousel","Lundi","« 7 choses que les mamans entrepreneuses ne disent jamais. »","1 vérité par slide : la culpabilité, la fatigue, les doutes, la fierté, les petites victoires, le regard des autres, l'envie de tout lâcher.","« Envoie-le à une maman qui a besoin de le lire. »"],
-["Reel","Vendredi","« Mon organisation de la semaine avec deux enfants, en 30 secondes. »","Zoom sur ton planning (papier ou appli) avec les créneaux travail en couleur. C'est un aimant à abonnées : tu offres ton modèle.","« Écris PLANNING, je t'envoie mon modèle. »"],
-["Reel","Samedi","« Ce que les mamans me demandent à la sortie d'école. »","3 vraies questions reçues au portail : « tu sens quoi ? », « tu fais quoi comme travail ? », « comment tu fais avec les petits ? ».","« Toi aussi tu te poses la question ? Message privé. »"],
-["Reel","Dimanche","« Le dimanche, c'est sans business. Voilà ce qu'on fait. »","Balade, crêpes, jeux. Ça prouve l'équilibre et rassure les futures recrues.","« Abonne-toi pour la vraie vie, pas que le business. »"],
-["Reel face caméra","Lundi","« Je n'ai pas fait d'études de commerce. J'ai deux enfants et un téléphone. »","3 phrases maximum, regard caméra, sincère.","« Abonne-toi, je te montre comment je m'y prends. »"],
-["Reel tendance","Vendredi","« Ce qu'on imagine du télétravail avec des enfants, et la réalité. »","Plan 1 : bureau parfait, bougie, café. Plan 2 : Lego sur la table, ordi entre deux goûters.","« Tague ta copine qui comprend. »"],
-["Reel","Samedi","« POV : ton fils te demande pourquoi tu sens toujours bon. »","Un moment mignon et spontané. Le flacon apparaît seulement à la fin : ça attire et ça vend sans en avoir l'air.","« Écris PARFUM, je t'envoie le nom. »"],
-["Reel","Samedi","« J'ai demandé à mes enfants c'est quoi le travail de maman. »","Leurs réponses spontanées, souvent drôles. Garde la meilleure pour la fin.","« Dis-moi en commentaire ce que pensent tes enfants de ton métier. »"]]],
-["Maman et business : créer le lien",[
-["Post texte long","Lundi","« Pourquoi j'ai décidé de ne plus mettre mes rêves de côté. »","Ton histoire en 8 à 10 lignes, une photo de toi avec les enfants de dos. Le texte compte plus que la photo.","« Tu te reconnais ? Dis-le-moi en commentaire. »"],
-["Reel face caméra","Lundi","« La culpabilité de maman qui travaille : comment je la gère. »","3 astuces concrètes : créneaux fixes, téléphone rangé pendant les repas, un moment rien qu'à eux chaque jour.","« Enregistre pour les jours difficiles. »"],
-["Série de stories","Mercredi","« Une journée avec moi, du réveil au coucher. »","8 à 10 stories dans la journée, dont 2 sur le travail seulement. Sticker question à la fin.","Sticker « Pose-moi une question »"],
-["Carrousel","Lundi","« Ce que mes enfants m'ont appris sur le business. »","La patience, la répétition, recommencer après une chute, fêter les petites victoires. 1 leçon par slide.","« Laquelle te parle le plus ? »"],
-["Reel","Dimanche","« Ma semaine : côté famille et côté travail. »","Moitié famille, moitié travail, et la fierté pour les deux. Termine par ton objectif de la semaine suivante.","« Ton bilan de la semaine en commentaire ? »"],
-["Live","Samedi","« Live café entre mamans : organisation, fatigue, projets. »","20 minutes, zéro vente. Tu réponds aux questions et tu partages tes astuces. C'est ce qui crée la confiance.","« Mets un rappel pour ne pas le rater. »"],
-["Post","Lundi","« Le jour où j'ai dit oui à quelque chose pour moi. »","Récit court de ton démarrage : la peur, ce qui t'a décidée, ce que tu ressens aujourd'hui.","« Abonne-toi pour suivre la suite. »"],
-["Reel","Mercredi","« Le message d'une maman qui m'a fait pleurer. »","Capture floutée, avec son accord, puis ta réaction face caméra.","« Merci à vous toutes. »"],
-["Stories sondage","Samedi","« Aujourd'hui tu es : salariée, à ton compte, au foyer, en recherche ? »","Le lendemain, tu réagis aux résultats. Les « au foyer » et « en recherche » sont tes futures recrues : écris-leur en privé avec douceur.","Le sondage lui-même"],
-["Reel","Lundi","« Mes 3 rituels pour ne pas craquer entre les enfants et le travail. »","Un café seule, une liste de 3 priorités, ton parfum le matin. Le produit arrive naturellement.","« Enregistre et teste demain. »"]]],
-["Maman et business : vendre",[
-["Reel test","Mardi","« Mon parfum a survécu à la sortie d'école, au parc et au bain des enfants. »","Test de tenue sur une journée, heures à l'écran. À la fin, tu sens ton poignet : « toujours là ».","« Écris TENUE, je t'envoie le nom. »"],
-["Reel","Mardi","« Le parfum de quand je n'ai que 5 minutes pour me préparer. »","Préparation express de maman pressée, chrono à l'écran, le parfum en dernier geste.","« Écris 5MIN. »"],
-["Carrousel","Dimanche","« Idées cadeaux pour la maîtresse et la nounou. »","4 produits, une slide chacun, pour qui c'est parfait. À ressortir avant Noël et en fin d'année scolaire.","« Commande avant les vacances pour l'avoir à temps. »"],
-["Reel","Mardi","« Ce qu'il y a dans mon sac de maman. »","Doudou, mouchoirs, goûter… et 2 produits Chogan glissés naturellement au milieu.","« Lequel tu veux tester ? Commente. »"],
-["Reel","Mardi","« Les produits maison que j'utilise avec deux enfants à la maison. »","Gamme entretien en vrai : table après le goûter, sol, linge. Vraie maison, pas une maison parfaite.","« Écris MAISON pour la liste. »"],
-["Reel","Mercredi","« Ce que les autres mamans me commandent le plus. »","Top 3 de tes vraies commandes, du 3e au 1er, en gardant le suspense.","« Tu veux la liste ? Écris TOP3. »"],
-["Reel routine","Mardi","« Ma routine soin de maman fatiguée, en 3 étapes. »","Soins visage du soir, 30 secondes, lumière douce, sans parler.","« Écris ROUTINE, je te fais la tienne. »"],
-["Carrousel","Dimanche","« Fête des mères : les cadeaux qu'on aimerait vraiment recevoir. »","À publier 3 semaines avant la fête des mères. 4 idées, et une slide humour : « pas un énième mug ».","« Envoie ce post à ton conjoint. »"],
-["Reel témoignage","Mercredi","« L'avis d'une maman de 3 enfants sur ce parfum. »","Témoignage d'une cliente avec son accord, en vidéo ou en capture lue par toi.","« Tu veux le même ? Message privé. »"],
-["Série de stories","Mardi","« Je prépare mon moment à moi du soir. »","Bain, soin, parfum d'ambiance, plaid. 4 stories, la dernière avec le lien.","Sticker lien boutique"],
-["Reel coulisses","Vendredi","« Mes enfants décorent les colis de mes clientes. »","Ils dessinent sur les cartes ou collent des gommettes. Les clientes adorent et partagent.","« Tu veux un colis décoré par eux ? Lien en bio. »"],
-["Reel","Mardi","« 3 parfums selon ton type de maman. »","La maman speed, la maman cocooning, la maman sortie entre copines. Un flacon par profil.","« Quelle maman es-tu ? Commente. »"],
-["Post","Dimanche","« L'offre du moment pour les mamans débordées. »","Un pack simple, une photo propre, une date limite claire.","« Lien en bio, avant la date limite. »"]]],
-["Maman et business : recruter",[
-["Reel face caméra","Jeudi","« Être maman ne m'empêche pas d'avoir un business. Voilà comment. »","3 choses concrètes : des créneaux fixes, tout se fait sur le téléphone, une équipe qui forme et soutient.","« Tu veux savoir comment je m'organise ? Écris INFO. »"],
-["Carrousel","Jeudi","« Les 5 excuses que je me donnais avant de me lancer. »","Pas le temps, pas vendeuse, enfants trop petits, peur du regard, pas d'argent. Une réponse honnête pour chacune.","« Laquelle est la tienne ? Dis-le-moi en privé. »"],
-["Reel","Jeudi","« Mes vrais horaires de travail avec deux enfants. »","Tes créneaux réels à l'écran (matin pendant l'école, une heure le soir). Honnête : certains jours, c'est moins.","« Tu as ces créneaux-là, toi aussi ? Écris INFO. »"],
-["Reel","Jeudi","« Ce que je fais en 20 minutes pendant le dessin animé. »","Concret, chrono à l'écran : 3 messages, 1 commande, 1 story.","« Écris INFO. »"],
-["Reel témoignage","Mercredi","« Elle aussi est maman. Je lui ai demandé comment elle s'organise. »","Une partenaire de l'équipe, 20 secondes, sur son organisation et ce qu'elle vit. Jamais sur l'argent.","« Tu te reconnais ? Message privé. »"],
-["Carrousel","Jeudi","« Ce dont tu as vraiment besoin pour commencer. »","Liste honnête : un téléphone, quelques heures par semaine, l'envie d'apprendre, une équipe qui te forme. Plus ce dont tu n'as pas besoin.","« Écris INFO. »"],
-["Reel","Jeudi","« Je cherche des mamans qui veulent un projet à elles. Pas des vendeuses. »","Le profil que tu cherches : motivée, régulière, envie d'apprendre. Sans promesse de gains.","« Si c'est toi, écris INFO. »"],
-["Live","Jeudi","« Maman et entrepreneuse : je réponds à toutes vos questions. »","30 minutes. 2 jours avant, story avec sticker question pour récolter les questions anonymes.","Story d'annonce 2 jours avant"],
-["Reel","Jeudi","« Mon ancien travail et maintenant, vus par une maman. »","Horaires, trajets, rendez-vous des enfants, mercredis. Dis aussi ce qui est plus dur maintenant : l'honnêteté crée la confiance.","« Écris INFO. »"],
-["Reel","Vendredi","« Le Zoom d'équipe : des mamans qui avancent ensemble. »","Extraits de l'appel avec l'accord de chacune, l'ambiance, les rires, les félicitations.","« Tu veux voir à quoi ça ressemble ? Écris INFO. »"],
-["Post texte long","Jeudi","« Ce que je dirais à une maman qui hésite. »","Une lettre sincère. Dis aussi que ce n'est pas fait pour tout le monde : ça rassure plus que ça ne fait fuir.","« Écris-moi, sans engagement. »"],
-["Reel","Dimanche","« Mon objectif : être présente pour mes enfants et construire quelque chose. »","Images de famille et de travail mêlées, ta voix par-dessus. Ta vision, sans chiffres.","« Abonne-toi pour suivre le chemin. »"]]],
-["Quand la famille ne soutient pas",[
-["Reel face caméra","Lundi","« Quand j'ai commencé, certains ont ri. »","3 phrases : la réaction des proches, ce que tu as ressenti, pourquoi tu as continué. Sans nommer personne.","« Tu as vécu ça aussi ? Dis-le en commentaire. »"],
-["Carrousel","Lundi","« Ce que j'ai appris quand ma famille n'y croyait pas. »","1 leçon par slide : leur avis n'est pas une vérité, avancer en silence, trouver une autre équipe, être fière seule, garder le lien quand même.","« Enregistre pour les jours de doute. »"],
-["Reel","Jeudi","« Ma famille ne m'a pas soutenue. Mon équipe, si. »","Images du Zoom d'équipe (accord) et des messages d'encouragement.","« Tu cherches des personnes qui croient en toi ? Écris INFO. »"],
-["Post texte","Dimanche","« À celles dont la famille ne comprend pas leurs projets. »","Une lettre douce, sans rancune, qui encourage.","« Envoie-le à quelqu'un qui en a besoin. »"],
-["Stories boîte à questions","Samedi","« Comment tu réagis quand on se moque de ton projet ? »","Partage 3 réponses le lendemain, avec ton avis.","Sticker question"],
-["Reel humour","Samedi","« Les phrases qu'on m'a dites au repas de famille. »","Texte à l'écran : « Encore tes parfums ? », « Trouve un vrai travail »… et ta tête sereine.","« Tague celle qui a entendu ça. »"],
-["Reel","Lundi","« Je n'ai plus besoin qu'on valide mes choix. »","Face caméra ou voix off sur une marche, 30 s.","« Abonne-toi pour la suite. »"],
-["Reel","Dimanche","« Le jour où ils ont commencé à me demander des parfums. »","Le retournement, avec humour et sans revanche.","« Écris PARFUM. »"]]],
-["Le poids et l'image de soi",[
-["Reel voix off","Lundi","« Pendant longtemps, j'ai évité les miroirs. »","Script 25 de l'onglet Scripts : images floutées, puis toi qui te parfumes.","« Tu te reconnais ? »"],
-["Carrousel","Lundi","« 5 choses qui m'aident à me sentir belle les jours sans. »","Parfum, une tenue où on est bien, un soin, de la lumière, des mots doux. Sans parler de régime ni de chiffres.","« Laquelle tu testes demain ? »"],
-["Reel","Mardi","« Mon parfum, c'est ma confiance en flacon. »","Le rituel du matin, le geste, le sourire dans le miroir.","« Écris PARFUM. »"],
-["Reel","Lundi","« Grossesses, maladie, traitements : mon corps a changé. »","Avec douceur, sur l'acceptation. Sans photo avant/après du corps.","« Abonne-toi pour plus de douceur. »"],
-["Post","Dimanche","« Je me suis enfin trouvée jolie sur une photo. »","Une photo de toi que tu aimes, un texte court.","« Toi aussi, poste une photo de toi que tu aimes. »"],
-["Stories sondage","Samedi","« Tu aimes être prise en photo ? Oui / Non / Ça dépend »","Réagis aux résultats avec bienveillance.","Le sondage lui-même"],
-["Reel","Mardi","« Ma routine douceur pour me réconcilier avec mon corps. »","Crème corps, parfum, musique calme.","« Écris ROUTINE. »"]]],
-["Vivre avec la maladie",[
-["Reel voix off","Lundi","« On ne voit pas ma maladie. »","Script 22 : maladie invisible, fatigue, rendez-vous. Pas de détails médicaux que tu ne veux pas partager.","« Toi aussi ? Je te lis en commentaire. »"],
-["Reel voix off","Lundi","« 7 ans sans diagnostic. »","Script 23 : l'errance, le traitement en test, ne pas mettre sa vie en pause.","« Tu attends un diagnostic toi aussi ? »"],
-["Carrousel","Lundi","« Travailler avec une maladie chronique : mes 5 règles. »","Créneaux courts, jours off sans culpabilité, tout sur le téléphone, prévenir l'équipe, fêter les petites victoires.","« Enregistre si tu es concernée. »"],
-["Reel","Vendredi","« Ma journée de travail les jours de crise. »","Le minimum : 1 story, 3 messages, du repos. Montre que c'est possible de ralentir.","« Abonne-toi pour la vraie vie. »"],
-["Reel","Jeudi","« Pourquoi une activité à la maison a changé les choses pour moi, malade. »","Horaires choisis, pas de trajets, rendez-vous à l'hôpital possibles. Sans promesse de gains.","« Tu as des contraintes de santé ? Écris INFO, on en parle. »"],
-["Post","Dimanche","« Aujourd'hui, jour d'hôpital. »","Une photo neutre (salle d'attente, livre, café), un texte court sur la patience.","« Envoie de la force à celles qui sont aussi en salle d'attente. »"],
-["Stories","Mercredi","« Le traitement que je teste : semaine 1, 2, 3… »","Un point régulier sur ton moral, pas sur les détails médicaux. Seulement si tu en as envie.","Sticker « Envoie un cœur »"],
-["Reel","Lundi","« Maladie de Crohn : ce que les gens ne comprennent pas. »","3 idées reçues et la réalité, en restant sur ton vécu.","« Tu es concernée ? Dis-le en commentaire. »"],
-["Reel","Lundi","« Dépression : ce qui m'a aidée, et ce qui ne m'a pas aidée. »","Être suivie, les proches, les petites routines. Finir par : parles-en à ton médecin, 3114.","« Envoie à quelqu'un qui en a besoin. »"],
-["Carrousel","Lundi","« Les phrases à ne pas dire à quelqu'un de malade. »","« T'as pas l'air malade », « c'est dans la tête »… et ce qu'on aimerait entendre à la place.","« Partage pour sensibiliser. »"],
-["Reel","Dimanche","« Malade, mais je garde mes rêves. »","Images de famille, de projets, de petits bonheurs, ta voix par-dessus.","« Abonne-toi pour suivre le chemin. »"],
-["Live","Mardi","« Live : vivre avec une maladie invisible et avancer quand même. »","Échange bienveillant, pas de conseils médicaux : renvoie toujours vers les médecins.","Annonce 2 jours avant"]]],
-["Jeux avec les enfants",[
-["Reel","Samedi","« Devine le parfum les yeux bandés. »","Chaque enfant sent un flacon et propose une odeur. Rires garantis. Visages cachés si tu préfères.","« Tu aurais deviné ? Écris PARFUM pour le nom. »"],
-["Reel","Samedi","« Mes enfants notent mes parfums sur 10. »","Notes et mimiques, le 10/10 à la fin.","« Écris NOTE pour le 10/10. »"],
-["Reel","Samedi","« Mes enfants m'interviewent sur mon travail. »","Ils posent 3 questions préparées avec toi. Réponses honnêtes et drôles.","« Abonne-toi. »"],
-["Reel","Mercredi","« Ils préparent un colis comme maman. »","Ils emballent un faux colis, toi tu commentes en voix off.","« Ta commande pourrait être emballée par eux ! Lien en bio. »"],
-["Stories","Mercredi","« Atelier : on invente le nom d'un parfum. »","Ils sentent et inventent un nom, tu fais voter tes abonnées.","Sondage entre 2 noms"],
-["Reel","Samedi","« Qui sent le plus bon : papa ou maman ? »","Les enfants votent après avoir senti.","« Et chez toi, qui gagne ? »"],
-["Reel","Samedi","« Course de rangement chronométrée. »","Le gagnant choisit le parfum d'ambiance de la maison.","« Tague une maman qui a besoin de cette astuce. »"],
-["Stories","Samedi","« Mes enfants décorent les cartes des clientes. »","3 stories de l'atelier dessin.","Sticker « Tu veux une carte dessinée ? »"]]],
-["Mes yeux et mes cils (trichiasis)",[
-["Reel face caméra","Lundi","« J'ai une maladie dont personne n'a jamais entendu parler : le trichiasis. »","Explique simplement : des cils qui poussent mal, vers l'œil. Ce que ça fait au quotidien, sans détails qui te gênent.","« Tu connaissais ? Dis-le en commentaire. »"],
-["Carrousel","Lundi","« 5 choses que le trichiasis m'a appris sur la confiance. »","Le regard des autres, les yeux rouges, renoncer au mascara certains jours, oser quand même les photos, s'aimer sans artifice.","« Enregistre et envoie à quelqu'un qui doute de son regard. »"],
-["Reel","Mardi","« Les jours où je ne peux pas me maquiller les yeux, voilà mon astuce. »","Ton parfum, une jolie tenue, un rouge à lèvres : se sentir belle autrement. Aucun produit appliqué près des yeux.","« Écris PARFUM pour le mien. »"],
-["Reel voix off","Lundi","« On me demande souvent pourquoi j'ai les yeux rouges. »","Gros plans doux (lunettes, collyre posé, fenêtre), ta voix qui explique avec humour.","« Abonne-toi pour la vraie vie. »"],
-["Post","Dimanche","« Une photo sans maquillage, avec mes yeux tels qu'ils sont. »","Une photo de toi que tu acceptes, un texte court sur l'acceptation.","« Poste la tienne et tague-moi. »"],
-["Stories boîte à questions","Samedi","« Vous voulez des questions sur mes yeux ? Posez-les. »","Réponds le lendemain en 3 stories. Pour tout conseil médical, renvoie vers un ophtalmologiste.","Sticker question"],
-["Reel","Jeudi","« Rendez-vous chez l'ophtalmo le matin, travail l'après-midi. »","Ta journée telle qu'elle est : une activité qui s'adapte à tes rendez-vous médicaux. Sans promesse de gains.","« Tu as des contraintes de santé ? Écris INFO. »"]]],
-["Ma perte de poids",[
-["Reel face caméra","Lundi","« J'ai pris 40 kg depuis mes 20 ans. Aujourd'hui, j'en parle. »","Ton histoire en 30 s : grossesses, maladie, traitements, émotions. Sans honte, sans chiffres de régime.","« Abonne-toi pour suivre mon parcours. »"],
-["Carrousel","Lundi","« Ce qui a fait monter la balance, sans honte. »","1 cause vécue par slide. Dernière slide : « et maintenant, j'avance à mon rythme ».","« Tu te reconnais ? Dis-le en commentaire. »"],
-["Reel","Lundi","« Je commence mon parcours, et je me fais accompagner. »","Dis que tu es suivie par ton médecin, avec ta maladie de Crohn c'est indispensable. Montre ta motivation, pas un programme.","« Tu veux me suivre ? Abonne-toi. »"],
-["Stories chaque lundi","Lundi","« Le point du lundi : comment je me sens. »","Énergie, sommeil, moral, vêtements, plutôt que les kilos. Sticker curseur « et toi ? ».","Sticker curseur"],
-["Reel","Vendredi","« Mes victoires qui ne sont pas sur la balance. »","Un jean qui ferme, les escaliers sans souffler, courir au parc avec les enfants.","« Raconte-moi ta victoire de la semaine. »"],
-["Reel","Samedi","« La marche du samedi avec les enfants. »","Bouger en famille : balade, vélo, jeux au parc. Ambiance joyeuse, pas sportive.","« Tague ta binôme de marche. »"],
-["Post","Dimanche","« Ce que je me dis les jours où je craque. »","Un texte doux : un écart n'efface pas tout, on reprend demain.","« Enregistre pour les jours difficiles. »"],
-["Reel","Mardi","« Se sentir belle à chaque étape. »","Une tenue où tu es bien, ton parfum, un sourire dans le miroir. Le parfum sert ta confiance, pas la perte de poids.","« Écris PARFUM pour le mien. »"],
-["Carrousel","Lundi","« Ce que je ne ferai plus. »","Les régimes miracles, me peser tous les jours, me cacher sur les photos, me comparer.","« Laquelle tu arrêtes aussi ? »"],
-["Reel","Jeudi","« Une activité qui me laisse du temps pour prendre soin de moi. »","Ta marche du matin ou ta cuisine glissée dans tes créneaux. Sans promesse de gains.","« Tu veux savoir comment je m'organise ? Écris INFO. »"],
-["Live","Vendredi","« Live café : poids, maladie et bienveillance. »","Partage ton vécu, réponds aux questions. Pour tout conseil, renvoie vers un médecin ou une diététicienne.","Annonce 2 jours avant"],
-["Reel","Dimanche","« Mon pourquoi : jouer avec mes enfants sans être essoufflée. »","Images de jeux avec Milann et Melina (visages cachés si tu préfères), ta voix par-dessus.","« Et toi, c'est quoi ton pourquoi ? »"]]],
-["Mes recettes",[
-["Reel","Mercredi","« Atelier cuisine du mercredi : la recette des enfants. »","Les petites mains qui versent, mélangent, goûtent. Recette écrite à l'écran.","« Enregistre la recette pour mercredi prochain. »"],
-["Reel","Dimanche","« Batch cooking du dimanche : les repas de la semaine en 1 h 30. »","Timelapse de la cuisine, puis les boîtes rangées au frigo.","« Tu veux la liste de courses ? Écris BATCH. »"],
-["Carrousel","Mercredi","« 3 dîners prêts en 20 minutes pour mamans pressées. »","Une slide par recette : photo, ingrédients, 3 étapes.","« Enregistre pour ce soir. »"],
-["Reel","Mardi","« Le goûter maison préféré de mes enfants. »","Recette simple, les enfants qui croquent à la fin.","« Envoie à une maman qui cherche des idées de goûter. »"],
-["Reel","Jeudi","« Ce que je mange en une journée, version vraie vie. »","Repas réels, sans calories ni chiffres, avec ton quotidien autour.","« Abonne-toi pour plus de vraie vie. »"],
-["Carrousel","Lundi","« Mes recettes douces pour les jours où mon ventre dit stop. »","Ce qui te convient à toi avec ton Crohn. Précise que c'est ton vécu et que chacune doit voir avec son médecin.","« Tu es concernée ? Dis-le en commentaire. »"],
-["Reel","Samedi","« Les enfants choisissent le menu du samedi. »","Ils piochent dans des papiers, vous cuisinez ensemble.","« Tague une maman qui va tester. »"],
-["Reel","Mercredi","« Un repas pour 4 avec ce qu'il reste dans le frigo. »","Recette petit budget, anti-gaspillage, le frigo ouvert au début.","« Écris FRIGO pour d'autres idées. »"],
-["Post","Vendredi","« Ma recette réconfort, en version plus légère. »","Photo du plat, la recette en légende.","« Tu veux que je revisite ta recette préférée ? Commente. »"],
-["Reel","Dimanche","« Soirée pizza maison en couple : chacun fait la sienne. »","Un petit concours de couple, les enfants notent.","« Qui a gagné selon toi ? »"],
-["Stories sondage","Mercredi","« Quelle recette je teste cette semaine ? »","2 photos de recettes, tes abonnées votent, tu montres le résultat le lendemain.","Sondage"],
-["Reel","Vendredi","« Ma cuisine sent bon même après le poisson. »","Cuisine, puis fenêtre ouverte et parfum d'ambiance Chogan.","« Écris MAISON pour le nom. »"]]],
-["Jeux en couple",[
-["Reel","Dimanche","« Mon chéri devine mon parfum les yeux bandés. »","3 parfums, il a 3 essais. Le perdant fait la vaisselle.","« Ton conjoint aurait trouvé ? »"],
-["Reel","Dimanche","« Qui connaît le mieux l'autre ? »","5 questions de couple, chacun écrit sa réponse sur une ardoise.","« Faites le test et dites-moi vos scores. »"],
-["Reel","Dimanche","« Mon chéri me fait ma routine soin. »","Il applique tes soins en suivant tes instructions. Fou rire garanti.","« Écris ROUTINE pour la vraie routine. »"],
-["Reel","Vendredi","« Qui emballe un colis le plus vite ? »","Course chronométrée, colis vérifié par une cliente imaginaire (toi).","« Lien en bio pour recevoir le colis gagnant. »"],
-["Stories","Dimanche","« Mon chéri choisit mon parfum du jour. »","Il sent 3 flacons et choisit, tu fais voter tes abonnées.","Sondage"],
-["Reel","Jeudi","« On travaille ensemble : vrai ou faux sur notre couple. »","5 affirmations, vous répondez en même temps.","« Tu travaillerais avec ton conjoint ? Commente. »"],
-["Reel","Jeudi","« Qui a eu l'idée de se lancer dans Chogan ? »","Vous pointez l'autre en même temps, puis tu racontes la vraie histoire.","« Tu veux savoir comment on s'organise à deux ? Écris INFO. »"],
-["Reel","Dimanche","« Décrire un parfum en 3 mots chacun. »","Vous sentez le même parfum et comparez vos mots.","« Et toi, tu le décrirais comment ? »"]]]
-];
+const PL_SCRIPTS=[];
+const PL_IDEAS=[];
 const PL_AVERT="<b>Avant de publier :</b> partage seulement ce que tu es prête à voir en public ; tes proches et un jour tes enfants le verront. Raconte ton chemin, sans présenter Chogan comme ce qui soigne une maladie, la dépression ou l'addiction, ni comme la solution aux problèmes d'argent. Pour les vidéos sur le moral, ajoute en légende : « Si tu traverses ça, parles-en à ton médecin ou appelle le 3114, 24 h/24. » Pour la perte de poids : pas de chiffres de régime, pas de photo de corps avant/après, aucun produit présenté comme amincissant, et dis que tu es suivie par ton médecin. Pour les recettes liées à ta maladie, précise que c'est ton vécu, pas un conseil médical.";
 /* ================== ROUTINE QUOTIDIENNE ================== */
 /* jours : 0 = dimanche … 6 = samedi.  de/a : "HH:MM" (vide = « dans la journée »).
@@ -3043,11 +2802,68 @@ function vueRtJour(qui,jour,auj,pcts,vals,moy){
     <div class="rt-stats"><div><b>${moy} %</b><small>moyenne de la semaine</small></div><div><b>${vals.filter(v=>v===100).length}</b><small>journée${vals.filter(v=>v===100).length>1?"s":""} à 100 %</small></div><div><b>${serie}</b><small>jour${serie>1?"s":""} d'affilée à 100 %</small></div></div>
     <p class="aide">Les coachings notés dans les fiches partenaires (« prochain point ») s'ajoutent tout seuls à la routine du jour. Le dernier jour du mois, « Préparer le mois » s'ajoute aussi.</p>`;
 }
+const RS_TYPES=[["reel","🎬 Reel"],["perso","🌿 Story perso"],["business","💼 Story business"]];
+const RS_BASE={
+  reel:["Mon parfum coup de cœur du moment, et pourquoi je l'aime","« Si tu aimes tel parfum, tu vas adorer celui-ci »","Ma routine du matin avec mes produits","Le déballage de mon colis","Un produit, trois façons de l'utiliser","Pourquoi j'ai commencé cette activité","Une journée type avec mon activité","Un avis de cliente (avec son accord)","Des idées cadeaux pour les fêtes","Ce que j'ai appris ce mois-ci"],
+  perso:["Bonjour et ton café du matin","Un moment de ta journée","Ce que tu prépares à manger","Ta balade ou ta sortie","Un petit bonheur du jour","Ta soirée"],
+  business:["Un produit en main","Un colis préparé ou reçu","Un sondage : vanillé ou frais ?","Le rappel de l'offre ou de ton lien boutique","Un avis de cliente","« Je cherche 2 personnes motivées pour me rejoindre »"]};
+let rsOnglet="planning";
+function rsCfg(){ const C=config; C.mesIdees=Array.isArray(C.mesIdees)?C.mesIdees:[]; C.mesHoraires=Array.isArray(C.mesHoraires)?C.mesHoraires:[]; C.rsRythme=C.rsRythme||{reel:1,perso:3,business:2}; return C; }
+function rsPool(type){ const C=rsCfg(); const miennes=C.mesIdees.filter(x=>(x.type||"reel")===type&&!x.fait).map(x=>x.t); return miennes.concat(RS_BASE[type]); }
+function rsGenerer(){ const C=rsCfg(), R=C.rsRythme, P={reel:rsPool("reel"),perso:rsPool("perso"),business:rsPool("business")}, k={reel:0,perso:0,business:0}, jours=[];
+  const pick=t=>{ const L=P[t]; if(!L.length) return ""; const v=L[k[t]%L.length]; k[t]++; return v; }, ni=(C.niche||"").trim();
+  const d0=new Date(today()+"T12:00");
+  for(let i=0;i<14;i++){ const d=new Date(d0); d.setDate(d.getDate()+i); const it=[];
+    for(let r=0;r<(+R.reel||0);r++) it.push(["reel",pick("reel")]);
+    for(let r=0;r<(+R.perso||0);r++) it.push(["perso",pick("perso")]);
+    for(let r=0;r<(+R.business||0);r++) it.push(["business",pick("business")]);
+    jours.push({d:isoDate(d),it,fait:[]}); }
+  if(!ni) toast("Astuce : remplis ta niche dans « Mes idées » 😉");
+  C.planningRS={cree:today(),jours}; majConfig(); render(); toast("Ton planning de 14 jours est prêt ✓"); }
 function vueReseaux(){
-  if(!["idees","scripts","cycle","horaires"].includes(rtOnglet)) rtOnglet="idees";
-  const onglets=[["idees","💡 Idées"],["scripts","🎙️ Scripts"],["cycle","🗓️ Planning 14 jours"],["horaires","🕑 Horaires & lives"]];
-  const corps=rtOnglet==="scripts"?vuePlScripts():rtOnglet==="cycle"?vuePlCycle():rtOnglet==="horaires"?vuePlHoraires():vuePlIdees();
-  return `<div class="rt"><div class="rt-tabs">${onglets.map(([k,l])=>`<button data-rtong="${k}" class="${k===rtOnglet?"on":""}">${l}</button>`).join("")}</div>${corps}</div>`;
+  const C=rsCfg(), R=C.rsRythme;
+  const ong=[["planning","🗓️ Mon planning"],["idees","💡 Mes idées"],["horaires","🕑 Horaires & lives"]];
+  let h=`<div class="rt"><div class="rt-tabs">${ong.map(([k,l])=>`<button data-rsong="${k}" class="${k===rsOnglet?"on":""}">${l}</button>`).join("")}</div>`;
+  if(rsOnglet==="idees"){
+    h+=`<h2>💡 Mes idées</h2><form id="niForm" class="card ob-c" style="margin-bottom:10px"><label class="small"><b>🎯 Ma niche, mon public</b> (à qui tu parles : mamans, étudiantes, amoureuses des parfums, bien-être…)<input name="niche" value="${esc(C.niche||"")}" placeholder="Ex. : les mamans débordées qui veulent sentir bon sans se ruiner" style="width:100%;margin-top:4px"></label><button class="btn small or" style="margin-top:6px">Enregistrer</button></form><p class="aide">Ajoute toutes tes idées au fur et à mesure. Elles passent en premier quand tu génères ton planning ; sinon, l'appli complète avec des idées de base.</p>
+      <form id="miAdd" class="row" style="gap:8px;margin:6px 0 10px;flex-wrap:wrap"><select name="type">${RS_TYPES.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select><input name="t" placeholder="Écris ton idée…" style="flex:1;min-width:180px"><button class="btn small or">➕ Ajouter</button></form>`;
+    RS_TYPES.forEach(([ty,lab])=>{ const L=C.mesIdees.map((x,i)=>({...x,i})).filter(x=>(x.type||"reel")===ty);
+      h+=`<div class="rt-grp"><div class="rt-grp-t"><b>${lab}</b><span>${L.length}</span></div>${L.length?L.map(x=>`<div class="rt-l rt-lab ${x.fait?"ok":""}" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-mif="${x.i}" ${x.fait?"checked":""} title="Déjà publiée"><span class="rt-t" style="flex:1">${esc(x.t)}</span><button class="btn small ghost" data-mie="${x.i}" title="Modifier">✏️</button><button class="btn small ghost" data-mid="${x.i}" title="Supprimer">🗑️</button></div>`).join(""):`<p class="small mut" style="margin:4px 0">Pas encore d'idée à toi ici.</p>`}
+        <details style="margin-top:4px"><summary class="small mut">Voir les idées de base</summary><ul class="small" style="margin:6px 0;padding-left:20px">${RS_BASE[ty].map(t=>`<li>${esc(t)}</li>`).join("")}</ul></details></div>`; });
+    h+=`<div class="rt-avert" style="margin-top:12px">${PL_AVERT}</div>`;
+  } else if(rsOnglet==="horaires"){
+    const J=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche","Tous les jours"];
+    h+=`<h2>🕑 Mes horaires et mes lives</h2><p class="aide">Note quand tu publies et quand tu fais tes lives. Ils s'affichent dans ton planning, le bon jour.</p>
+      <form id="hoAdd" class="row" style="gap:8px;margin:6px 0 10px;flex-wrap:wrap"><select name="j">${J.map(j=>`<option>${j}</option>`).join("")}</select><input type="time" name="h" required><input name="q" placeholder="Ex. : live Facebook, reel, stories…" style="flex:1;min-width:160px"><button class="btn small or">➕ Ajouter</button></form>
+      ${C.mesHoraires.length?C.mesHoraires.map((x,i)=>({...x,i})).sort((a,b)=>J.indexOf(a.j)-J.indexOf(b.j)||a.h.localeCompare(b.h)).map(x=>`<div class="rt-l" style="display:flex;gap:8px;align-items:center"><b style="min-width:110px">${esc(x.j)}</b><span class="rt-h">${esc(x.h.replace(":","h"))}</span><span style="flex:1">${esc(x.q||"")}</span><button class="btn small ghost" data-hod="${x.i}" title="Supprimer">🗑️</button></div>`).join(""):`<p class="small mut">Aucun horaire pour l'instant.</p>`}`;
+  } else {
+    const P=C.planningRS;
+    h+=`<h2>🗓️ Mon planning de contenu</h2>
+      <form id="rsRyt" class="card ob-c" style="margin-bottom:10px"><b class="ob-t" style="font-size:15px">Mon rythme par jour</b><div class="ob-g" style="margin-top:6px">
+        <label class="small">🎬 Reels<input type="number" min="0" name="reel" value="${esc(R.reel)}"></label>
+        <label class="small">🌿 Stories perso<input type="number" min="0" name="perso" value="${esc(R.perso)}"></label>
+        <label class="small">💼 Stories business<input type="number" min="0" name="business" value="${esc(R.business)}"></label></div>
+        <button class="btn or" style="margin-top:10px">✨ Générer mon planning (14 jours)</button></form>`;
+    if(!P||!P.jours||!P.jours.length) h+=`<p class="small mut">Ajoute tes idées dans « 💡 Mes idées », règle ton rythme, puis appuie sur « Générer ». S'il manque des idées, l'appli complète avec des idées de base.</p>`;
+    else { const JL=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"], auj=today();
+      h+=`<p class="small mut">Planning créé le ${frDate(P.cree)}. Coche au fur et à mesure.${(C.niche||"").trim()?` Pense à chaque contenu pour <b>${esc(C.niche)}</b>.`:""}</p>`+P.jours.map((j,ji)=>{ const dt=new Date(j.d+"T12:00"), nomJ=JL[dt.getDay()], hor=C.mesHoraires.filter(x=>x.j===nomJ||x.j==="Tous les jours").sort((a,b)=>a.h.localeCompare(b.h)), fait=j.fait||[];
+        return `<details class="rt-cyc" ${j.d===auj?"open":""}><summary><b>${nomJ} ${dt.getDate()}/${dt.getMonth()+1}</b>${j.d===auj?" <small>· aujourd'hui</small>":""} <small>${fait.length}/${j.it.length}</small></summary>
+          ${hor.length?`<div class="small" style="margin:4px 0 6px">🕑 ${hor.map(x=>esc(x.h.replace(":","h"))+" "+esc(x.q||"")).join(" · ")}</div>`:""}
+          ${j.it.map(([t,txt],ii)=>`<label class="rt-l rt-lab ${fait.includes(ii)?"ok":""}"><input type="checkbox" data-rsf="${ji}|${ii}" ${fait.includes(ii)?"checked":""}><span class="rt-t"><b>${(RS_TYPES.find(x=>x[0]===t)||["",""])[1]}</b> · ${esc(txt)}</span></label>`).join("")}</details>`; }).join(""); }
+  }
+  return h+"</div>";
+}
+function brancherMesIdees(){ const m=$("#main"), C=rsCfg();
+  m.querySelectorAll("[data-rsong]").forEach(b=>b.onclick=()=>{ rsOnglet=b.dataset.rsong; render(); });
+  const f=$("#miAdd"); if(f) f.onsubmit=e=>{ e.preventDefault(); const d=new FormData(f), t=(d.get("t")||"").trim(); if(!t) return; C.mesIdees.push({t,type:d.get("type")||"reel",fait:false}); majConfig(); render(); };
+  m.querySelectorAll("[data-mif]").forEach(c=>c.onchange=()=>{ const x=C.mesIdees[+c.dataset.mif]; if(x){ x.fait=c.checked; majConfig(); render(); } });
+  m.querySelectorAll("[data-mid]").forEach(b=>b.onclick=()=>{ C.mesIdees.splice(+b.dataset.mid,1); majConfig(); render(); });
+  m.querySelectorAll("[data-mie]").forEach(b=>b.onclick=()=>{ const x=C.mesIdees[+b.dataset.mie]; if(!x) return; const t=prompt("Modifier ton idée :",x.t); if(t!=null&&t.trim()){ x.t=t.trim(); majConfig(); render(); } });
+  const nf=$("#niForm"); if(nf) nf.onsubmit=e=>{ e.preventDefault(); C.niche=(new FormData(nf).get("niche")||"").trim(); majConfig(); toast("Niche enregistrée ✓"); render(); };
+  const ho=$("#hoAdd"); if(ho) ho.onsubmit=e=>{ e.preventDefault(); const d=new FormData(ho); C.mesHoraires.push({j:d.get("j"),h:d.get("h"),q:(d.get("q")||"").trim()}); majConfig(); render(); };
+  m.querySelectorAll("[data-hod]").forEach(b=>b.onclick=()=>{ C.mesHoraires.splice(+b.dataset.hod,1); majConfig(); render(); });
+  const ry=$("#rsRyt"); if(ry) ry.onsubmit=e=>{ e.preventDefault(); const d=new FormData(ry); C.rsRythme={reel:Math.max(0,+d.get("reel")||0),perso:Math.max(0,+d.get("perso")||0),business:Math.max(0,+d.get("business")||0)}; rsGenerer(); };
+  m.querySelectorAll("[data-rsf]").forEach(c=>c.onchange=()=>{ const [ji,ii]=c.dataset.rsf.split("|").map(Number), j=C.planningRS&&C.planningRS.jours[ji]; if(!j) return; j.fait=j.fait||[]; const k=j.fait.indexOf(ii); if(c.checked&&k<0) j.fait.push(ii); if(!c.checked&&k>=0) j.fait.splice(k,1); majConfig(); render(); });
 }
 function vuePlCycle(){
   const auj=today(); let h="";
@@ -3168,7 +2984,7 @@ const OPLAN=['2026-11','2026-12','2027-01','2027-02','2027-03','2027-04','2027-0
 let objOnglet="stats";
 const OSTATS=['2026-11','2026-12','2027-01','2027-02','2027-03','2027-04','2027-05','2027-06'];
 function oOuvres(a,b){ let n=0; const d=new Date(a+"T12:00"), f=new Date(b+"T12:00"); while(d<=f){ const j=d.getDay(); if(j&&j!==6) n++; d.setDate(d.getDate()+1); } return n; }
-function o27(){ config.obj27=config.obj27||{}; const O=config.obj27; const d={membres:0,ptsPers:136,actifs:25,ptsActif:120,taux:50,partVous:33,contJour:80,insSem:3,venusSem:100,mois:{},act:{}}; Object.keys(d).forEach(k=>{ if(O[k]==null) O[k]=d[k]; }); return O; }
+function o27(){ config.obj27=config.obj27||{}; const O=config.obj27; const d={membres:0,ptsPers:100,actifs:0,ptsActif:100,taux:50,partVous:33,contJour:5,insSem:1,venusSem:3,palier:"P",perso:"",mois:{},act:{}}; Object.keys(d).forEach(k=>{ if(O[k]==null) O[k]=d[k]; }); return O; }
 const oNum=(v,d)=>{ const n=Number(v); return isFinite(n)&&n>0?n:d; };
 const oJours=(a,b)=>Math.max(1,Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5)+1);
 const oFinMois=m=>{ const [y,mm]=m.split("-").map(Number); return m+"-"+String(new Date(y,mm,0).getDate()).padStart(2,"0"); };
@@ -3183,10 +2999,11 @@ function oReel(m){ const deb=m+"-01", fin=oFinMois(m), dans=d=>dansPeriode(d,[de
     inscrits:Math.max(parts.length, L.filter(p=>dans(p.devenu_partenaire_le)).length) }; }
 function vueObjectifs(){ const O=o27();
   const ong=[["stats","📊 Mes chiffres"],["prep","✨ Préparer 2027"],["chaque","📅 Chaque mois"],["mois","🧾 Mois par mois"],["reglages","⚙️ Réglages"]].concat(window.__suivisFB&&window.__suivisFB.admin?[["equipe","👑 Mon équipe"]]:[]);
-  let h=`<div class="ob"><h2 style="margin:4px 0 2px">🎯 Objectif Améthyste</h2><p class="mut small" style="margin:0 0 10px">Senior Leader en décembre, Améthyste au 31 mars 2027, Onyx en novembre 2027. Tes vrais chiffres viennent directement de l'appli.</p>
+  let h=`<div class="ob"><h2 style="margin:4px 0 2px">🎯 Mes objectifs</h2><p class="mut small" style="margin:0 0 10px">Ce sont <b>tes</b> objectifs : règle-les comme tu veux dans « ⚙️ Réglages » (contacts, visios, inscrites, palier visé, tes objectifs à toi). Tes vrais chiffres viennent directement de l'appli.</p>
    <div class="rt-tabs">${ong.map(([k,l])=>`<button data-obong="${k}" class="${k===objOnglet?"on":""}">${l}</button>`).join("")}</div>`;
   const C=oPlanCalc();
-  if(objOnglet==="stats"){ const m=today().slice(0,7), c=C.find(x=>x.p[0]===m)||C[C.length-1], q=QC[c.p[1]];
+  if(objOnglet==="stats"){ const m=today().slice(0,7), pk=QC[O.palier]?O.palier:"P", ppx=oNum(O.ptsPers,100), c={p:[m,pk,QC[pk][2],"Mon palier visé : "+QC[pk][0]],need:Math.ceil(QC[pk][2]/ppx),pp:ppx}, q=QC[pk];
+    const persoL=String(O.perso||"").split("\n").map(x=>x.trim()).filter(Boolean); if(persoL.length) h+=`<div class="card ob-c" style="border-top:6px solid #C9A24A"><b class="ob-t">📝 Mes objectifs à moi</b><ul style="margin:8px 0 0;padding-left:20px">${persoL.map(x=>`<li style="margin:4px 0">${esc(x)}</li>`).join("")}</ul><p class="small mut" style="margin:6px 0 0">À modifier dans « ⚙️ Réglages ».</p></div>`;
     const cj=oNum(O.contJour,80), is=oNum(O.insSem,3), auj=today(), we=[0,6].includes(new Date(auj+"T12:00").getDay());
     const J=calculStats("jour",""), S=calculStats("semaine",""), R=oReel(m), Bs=bornes("semaine"); { const f=new Date(Bs[0]+"T12:00"); f.setDate(f.getDate()+6); Bs[1]=isoDate(f); }
     const ouvM=oOuvres(m+"-01",oFinMois(m)), ouvSem=oOuvres(Bs[0],Bs[1]), resteM=oOuvres(auj,oFinMois(m)), resteS=oOuvres(auj,Bs[1]);
@@ -3249,8 +3066,10 @@ function vueObjectifs(){ const O=o27();
         <button class="btn small or">Enregistrer</button></form>`; }).join("");
   }
   if(objOnglet==="reglages"){ h+=`<form class="card ob-c" id="obReg"><b class="ob-t" style="font-size:16px">⚙️ Mes réglages</b><div class="ob-g">
-     ${[["contJour","Nouvelles personnes à contacter par jour (lun-ven)"],["venusSem","Personnes présentes en visio par semaine"],["insSem","Inscrites par semaine"],["membres","Personnes dans l'équipe aujourd'hui (vous compris)"],["ptsPers","Points moyens par personne (objectif)"]].map(([k,l])=>`<label class="small">${l}<input type="number" name="${k}" value="${esc(O[k])}"></label>`).join("")}
-     </div><button class="btn small or">Enregistrer</button></form>`; }
+     <label class="small">Le palier que je vise<select name="palier">${Object.keys(QC).map(k=>`<option value="${k}" ${O.palier===k?"selected":""}>${QC[k][0]} (${QC[k][2].toLocaleString("fr-FR")} PT)</option>`).join("")}</select></label>${[["contJour","Nouvelles personnes à contacter par jour (lun-ven)"],["venusSem","Personnes présentes en visio par semaine"],["insSem","Inscrites par semaine"],["membres","Personnes dans mon équipe aujourd'hui (moi comprise)"],["ptsPers","Points moyens par personne (objectif)"]].map(([k,l])=>`<label class="small">${l}<input type="number" name="${k}" value="${esc(O[k])}"></label>`).join("")}
+     </div><label class="small" style="display:block;margin-top:10px">Mes objectifs à moi (un par ligne, ajoute ou modifie ce que tu veux)<textarea name="perso" rows="5" style="width:100%;margin-top:4px" placeholder="Ex. : 10 clientes fidèles
+Ex. : 2 publications par semaine
+Ex. : Junior Leader avant l'été">${esc(O.perso||"")}</textarea></label><button class="btn small or">Enregistrer</button></form>`; }
   return h+"</div>";
 }
 function brancherObjectifs(){ const m=$("#main");
@@ -3260,7 +3079,7 @@ function brancherObjectifs(){ const m=$("#main");
   m.querySelectorAll("[data-obtog]").forEach(c=>c.onchange=()=>{ const [mo,i]=c.dataset.obtog.split("|"), O=o27(), L=O.act[mo]=O.act[mo]||[], k=L.indexOf(+i); if(k>=0) L.splice(k,1); else L.push(+i); majConfig(); render(); });
   m.querySelectorAll("form[data-obm]").forEach(f=>f.onsubmit=e=>{ e.preventDefault(); const O=o27(), d=Object.fromEntries(new FormData(f)); O.mois[f.dataset.obm]=d; majConfig(); toast("Enregistré ✓"); render(); });
   const fp=$("#obPts"); if(fp) fp.onsubmit=e=>{ e.preventDefault(); const O=o27(), d=Object.fromEntries(new FormData(fp)), m=today().slice(0,7); O.mois[m]={...(O.mois[m]||{}), pt:d.pt, membres:d.membres, note:"au "+frDate(today())}; if(Number(d.membres)) O.membres=Number(d.membres); majConfig(); toast("Chiffres mis à jour ✓"); render(); };
-  const r=$("#obReg"); if(r) r.onsubmit=e=>{ e.preventDefault(); const O=o27(), d=Object.fromEntries(new FormData(r)); Object.keys(d).forEach(k=>O[k]=Number(d[k])||0); majConfig(); toast("Réglages enregistrés ✓"); objOnglet="stats"; render(); };
+  const r=$("#obReg"); if(r) r.onsubmit=e=>{ e.preventDefault(); const O=o27(), d=Object.fromEntries(new FormData(r)); Object.keys(d).forEach(k=>O[k]=(k==="palier"||k==="perso")?d[k]:(Number(d[k])||0)); majConfig(); toast("Réglages enregistrés ✓"); objOnglet="stats"; render(); };
 }
 /* ---------- Préparer 2027 + Chaque mois ---------- */
 let prepDoc={id:"_prep27",type:"prep",r:{},form:[],cal:{}}, prepSale=false, prepTimer=null, prepMois=null, prepEdit=null;
@@ -3387,6 +3206,7 @@ function vueChaque(){
   return h+"</div>";
 }
 function photoReduite(file){ return new Promise((ok,ko)=>{ const fr=new FileReader(); fr.onerror=ko; fr.onload=()=>{ const im=new Image(); im.onerror=ko; im.onload=()=>{ const max=520, s=Math.min(1,max/Math.max(im.width,im.height)), c=document.createElement("canvas"); c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext("2d").drawImage(im,0,0,c.width,c.height); ok(c.toDataURL("image/jpeg",0.72)); }; im.src=fr.result; }; fr.readAsDataURL(file); }); }
+
 
 let eqMembres=null, eqOuvert=null;
 async function chargerEquipe(){ const F=window.__suivisFB; if(!F) return; try{ const q=await F.fs.collection("membres").get(); eqMembres=q.docs.map(d=>({...d.data(),uid:d.id})).filter(m=>m.uid!==F.uid&&!m.bloque); }catch(e){ eqMembres="err"; } render(); }
@@ -3586,7 +3406,7 @@ function renderInterne(){
   }
 
   else if(vue==="routine"){ m.innerHTML=vueRoutine(); brancherRoutine(); }
-  else if(vue==="reseaux"){ m.innerHTML=vueReseaux(); brancherRoutine(); }
+  else if(vue==="reseaux"){ m.innerHTML=vueReseaux(); brancherRoutine(); brancherMesIdees(); }
   else if(vue==="objectifs"){ m.innerHTML=vueObjectifs(); brancherObjectifs(); }
   else if(vue==="aide"){ m.innerHTML=vueAide(); }
   else if(vue==="reglages"){ m.innerHTML=vueReglages(); brancherReglages(); }
