@@ -1543,7 +1543,7 @@ function vueEquipe(md){
       <div class="eq-tuile"><span>Ventes</span><b>${nb(tot("ventes"))}</b></div>
       <div class="eq-tuile"><span>Nouveaux clients</span><b>${nb(tot("clients"))}</b></div>
       <div class="eq-tuile"><span>Recrues</span><b>${nb(tot("recrues"))}</b></div>
-      ${(()=>{ const np=(config.nosPts||{})[m]||{}, nous=(+np.T||0)+(+np.E||0)+(+np.C||0); return `<div class="eq-tuile"><span>Points de l'équipe</span><b>${nb(Math.round((tot("points")+nous)*100)/100)}</b><button class="lienb" style="margin-left:0" data-pf="nosPts">Nos points</button></div>`; })()}
+      ${(()=>{ const np=(config.nosPts||{})[m]||{}, nous=(+np.T||0)+(+np.E||0)+(+np.C||0), ids=new Set(tousP.map(x=>x.id)), tete=tousP.filter(p=>!p.marraine||!ids.has(p.marraine)), ptsEq=tete.reduce((a,p)=>{ const r=val(p,m,"ptReseau"); return a+(r!=null&&r!==""?+r:(+val(p,m,"points")||0)); },0); return `<div class="eq-tuile"><span>Points de l'équipe</span><b>${nb(Math.round((ptsEq+nous)*100)/100)}</b><button class="lienb" style="margin-left:0" data-pf="nosPts">Nos points</button></div>`; })()}
     </div>
     ${tuilesOrga(P)}
     <details class="saisie eq-ajout"><summary>＋ Ajouter une partenaire</summary>
