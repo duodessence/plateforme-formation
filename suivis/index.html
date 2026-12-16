@@ -70,6 +70,8 @@ h2::after{content:"";flex:1;height:1px;background:var(--or);opacity:.5}
 .md{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start;margin-top:12px}
 .md-g{position:sticky;top:8px;background:var(--blanc,#fff);border:1px solid var(--ligne,#E8E0CF);border-radius:14px;padding:10px;max-height:calc(100vh - 20px);display:flex;flex-direction:column;gap:6px}
 .md-g .rapides{flex-wrap:wrap;overflow:visible}.md-g .rapides button{font-size:12px;padding:4px 8px}
+.md-f>summary{cursor:pointer;font-weight:700;font-size:13px;padding:6px 4px;color:var(--vert,#1F3D2B)}
+.md-g{min-height:calc(100vh - 20px)}
 .md-liste{overflow-y:auto;flex:1;margin:0 -4px;padding:0 4px}
 .md-it{display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;cursor:pointer;border:1px solid transparent}
 .md-it:hover{background:#F7F1E3}.md-it.on{background:#EAF2EC;border-color:#2E5A40}
@@ -1553,7 +1555,7 @@ function vueEquipe(md){
     ${blocChallGroupe(P)}
 ${md?`<div class="md">
       <aside class="md-g">${barreFiltres()}
-        <div class="rapides" id="fEq">${[...FILTRES_EQ,...FILTRES_EQ2].map(([v,l])=>{ const n=P.filter(p=>passeEq(p,v)).length; return `<button data-feq="${v}" class="${filtreEq===v?"on":""}">${l} <small>${n}</small></button>`; }).join("")}</div>
+        <details class="md-f"${filtreEq?" open":""}><summary>🔎 Filtres${filtreEq?" · "+esc(([...FILTRES_EQ,...FILTRES_EQ2].find(x=>x[0]===filtreEq)||["",""])[1]):""}</summary><div class="rapides" id="fEq">${[...FILTRES_EQ,...FILTRES_EQ2].map(([v,l])=>{ const n=P.filter(p=>passeEq(p,v)).length; return `<button data-feq="${v}" class="${filtreEq===v?"on":""}">${l} <small>${n}</small></button>`; }).join("")}</div></details>
         <div class="eq-tri"><label class="aide">Trier :</label><select id="triEq">${[["surveiller","À surveiller d'abord"],["ca","CA du mois"],["nom","Prénom"],["recent","Arrivée la plus récente"]].map(([v,l])=>`<option value="${v}" ${triEq===v?"selected":""}>${l}</option>`).join("")}</select><span class="aide">${L.length}</span></div>
         <div class="md-liste">${L.length?L.map(p=>{ const pts=val(p,m,"points"), rouge=alertesDe(p).some(a=>a.niv==="rouge"); return `<div class="md-it${md.fiche&&md.fiche.id===p.id?" on":""}${p.statut==="Inactive"?" inactive":""}" data-fiche="${p.id}">${avatar(p)}<div class="md-n"><b>${esc(p.prenom)} ${esc(p.nom||"")}</b><small>${esc(p.rang||p.statut||"")}${pts!=null?" · "+nb(pts)+" PT":""}</small></div>${p.statut==="Inactive"?`<span class="chip" style="background:#D93025;color:#fff;border-color:transparent">Inactive</span>`:rouge?`<span class="chip non">À voir</span>`:pts!=null?chipPalier(pts):""}</div>`; }).join(""):`<div class="vide">Personne ne correspond à ce filtre.</div>`}</div>
       </aside>
