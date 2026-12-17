@@ -527,6 +527,7 @@ details.groupe>summary .cnt{background:var(--sc,var(--vert))}
 .x-g{border-bottom:1px solid #F1EADB;padding:6px 0}.x-g-m{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:2px;max-height:180px;overflow:auto;margin-bottom:8px}
 .eqo-l{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #F1EADB;font-size:14px}.eqo-l span{color:#6E7A72;flex:1}.eqo-l b{text-align:right;max-width:60%}
 .eqo-s{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C9A24A;font-weight:800;margin:14px 0 6px}
+.tx-t{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}.tx-t th{background:#1F3D2B;color:#F5EDD8;padding:6px;text-align:center;font-size:12px}.tx-t td{padding:6px;text-align:center;border-bottom:1px solid #EFE3C8}.tx-t td:first-child{text-align:left;font-weight:700}
 .pp-vu{background:#FFF6E0;border:2.5px solid #C9A24A;border-radius:14px;padding:12px 14px;box-shadow:0 2px 0 #E3C77E;margin:8px 0;font-size:14px;line-height:1.4}
 .eqo-l{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #F1EADB;font-size:14px}.eqo-l span{color:#6E7A72;flex:1}.eqo-l b{text-align:right;max-width:60%;white-space:pre-wrap}
 .pp-vu-t{font-weight:800;color:#1F3D2B}
@@ -3030,6 +3031,17 @@ function oReel(m){ const deb=m+"-01", fin=oFinMois(m), dans=d=>dansPeriode(d,[de
   const parts=[...items.values()].filter(p=>p.type==="partenaire" && dans(p.inscritLe));
   return { contactes:L.filter(p=>dans(dateContact(p))).length, rdv:L.filter(p=>dans(p.rdvDate)).length, venus:L.filter(p=>p.presence==="venu"&&dans(p.rdvDate)).length,
     inscrits:Math.max(parts.length, L.filter(p=>dans(p.devenu_partenaire_le)).length) }; }
+function vueTauxReels(){ const L=[]; let m="2026-11"; const fin=today().slice(0,7);
+  while(m<=fin){ L.push(m); const [a,b]=m.split("-").map(Number); m=b===12?`${a+1}-01`:`${a}-${String(b+1).padStart(2,"0")}`; }
+  const pc=(a,b)=>{ if(!b) return "–"; const v=a*100/b; return (v<10?v.toFixed(1).replace(".",","):Math.round(v))+" %"; };
+  const T=L.map(m=>({m,...oReel(m)})), tot=T.reduce((a,r)=>({contactes:a.contactes+r.contactes,rdv:a.rdv+r.rdv,venus:a.venus+r.venus,inscrits:a.inscrits+r.inscrits}),{contactes:0,rdv:0,venus:0,inscrits:0});
+  const ligne=(r,lab,b)=>`<tr${b?' style="font-weight:800;background:#F4EAD3"':""}><td>${lab}</td><td>${r.contactes}</td><td>${r.rdv}</td><td>${r.venus}</td><td>${r.inscrits}</td><td>${pc(r.rdv,r.contactes)}</td><td>${pc(r.venus,r.rdv)}</td><td>${pc(r.inscrits,r.venus)}</td><td>${pc(r.inscrits,r.contactes)}</td></tr>`;
+  return `<div class="card ob-c" style="border-top:6px solid #2E5A40;overflow-x:auto"><b class="ob-t">📈 Mes taux réels, mois par mois</b>
+    <p class="small mut" style="margin:2px 0 8px">Calculés tout seuls avec tes fiches : personnes contactées → visios réservées → présentes en visio → inscrites.</p>
+    <table class="tx-t"><thead><tr><th>Mois</th><th>Contactés</th><th>Visios</th><th>Venus</th><th>Inscrites</th><th>% visio</th><th>% présence</th><th>% inscription</th><th>% global</th></tr></thead>
+    <tbody>${T.map(r=>ligne(r,nomMois(r.m))).join("")}${T.length>1?ligne(tot,"Total",true):""}</tbody></table>
+    <p class="small mut" style="margin:8px 0 0">% visio = visios ÷ contactés · % présence = venus ÷ visios · % inscription = inscrites ÷ venus · % global = inscrites ÷ contactés.<br>Pour que ce soit juste, coche « venu » sur les fiches après chaque visio.</p></div>`;
+}
 function vueObjectifs(){ const O=o27();
   const ong=[["stats","📊 Mes chiffres"],["prep","✨ Préparer 2027"],["chaque","📅 Chaque mois"],["mois","🧾 Mois par mois"],["reglages","⚙️ Réglages"]].concat(window.__suivisFB&&window.__suivisFB.admin?[["equipe","👑 Mon équipe"]]:[]);
   let h=`<div class="ob"><h2 style="margin:4px 0 2px">🎯 Mes objectifs</h2><p class="mut small" style="margin:0 0 10px">Ce sont <b>tes</b> objectifs : règle-les comme tu veux dans « ⚙️ Réglages » (contacts, visios, inscrites, palier visé, tes objectifs à toi). Tes vrais chiffres viennent directement de l'appli.</p>
@@ -3091,7 +3103,8 @@ function vueObjectifs(){ const O=o27();
         <p class="small" style="margin:8px 0 0">💶 Revenu moyen à ce niveau : <b>${q[3].toLocaleString("fr-FR")} € / mois</b> (moyenne Chogan, non garantie, avant cotisations).</p></div>`; }).join("");
     h+=`<div class="card ob-c small"><b>⚠️ Mon avis honnête</b><p style="margin:6px 0 0">Améthyste au 31 mars, c'est 15 000 points dans le mois : à 136 points par personne, environ 111 personnes qui commandent, soit 3 fois l'équipe d'aujourd'hui en 4 mois. C'est très ambitieux. C'est possible avec beaucoup de recrutement et surtout 3 lignes fortes qui recrutent aussi. Si mars est trop juste, Team Leader en mars puis Améthyste en juin reste un très beau parcours.</p></div>`;
   }
-  if(objOnglet==="mois"){ h+=`<p class="small mut">Note chaque fin de mois tes chiffres du back office. Les contacts, visios et inscrites sont comptés tout seuls par l'appli.</p>`;
+  if(objOnglet==="mois"){ h+=vueTauxReels();
+    h+=`<p class="small mut">Note chaque fin de mois tes chiffres du back office. Les contacts, visios et inscrites sont comptés tout seuls par l'appli.</p>`;
     h+=OPLAN.map(m=>{ const x=O.mois[m]||{}, r=m<=today().slice(0,7)?oReel(m):null;
       return `<form class="card ob-c ob-mois" data-obm="${m}"><b class="ob-t" style="font-size:16px">${nomMois(m)}</b>${r?`<div class="small mut">Dans l'appli : ${r.contactes} contactés · ${r.rdv} visios · ${r.inscrits} inscrites</div>`:""}
         <div class="ob-g"><label class="small">Points PT de l'équipe<input type="number" name="pt" value="${esc(x.pt??"")}"></label><label class="small">Personnes dans l'équipe<input type="number" name="membres" value="${esc(x.membres??"")}"></label><label class="small">Recrues de l'équipe<input type="number" name="eq" value="${esc(x.eq??"")}"></label>
