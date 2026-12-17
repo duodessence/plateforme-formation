@@ -250,6 +250,7 @@ textarea{min-height:70px;resize:vertical}
 .stiles .ctile::after{content:'\203A';color:#C9A24B;font-size:26px;line-height:1}
 .stiles .ctile:active{background:#F6EEDC}
 .tbl{width:100%;border-collapse:collapse;margin:10px 0;background:#FFFDF8;border:1px solid #E6D6B0;border-radius:10px;overflow:hidden;font-size:14px}.tbl th{background:#F4EAD3;color:var(--vert);text-align:left;padding:8px 10px}.tbl td{padding:8px 10px;border-top:1px solid #EFE3C8}
+.appc{background:#FBF7EE;border:1px solid #E6D6B0;border-radius:16px;padding:14px;margin:12px 0}.appt{display:flex;gap:12px;align-items:center}.appt b{display:block;color:var(--vert);font-size:16px}.appi{font-size:28px;width:46px;height:46px;border-radius:12px;background:#F4EAD3;display:flex;align-items:center;justify-content:center;flex:none}.appu{font-size:12px;color:#8a7a55;word-break:break-all;margin-top:8px}.appb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.appd{margin-top:10px}.appd>summary{cursor:pointer;font-weight:700;color:var(--vert)}.inst{background:#fff;border-radius:12px;padding:10px 12px;margin-top:8px}.inst ol{margin:4px 0 10px;padding-left:20px}.inst li{margin:3px 0}
 .lnkbox{position:fixed;inset:0;background:rgba(20,40,30,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px}.lnkin{background:#FBF7EE;border:1px solid #C9A961;border-radius:16px;padding:18px;max-width:360px;width:100%;text-align:center}.lnkin .btn{margin:6px 4px}</style>
 </head>
 <body>
@@ -258,9 +259,11 @@ textarea{min-height:70px;resize:vertical}
   <div class="hero"><img id="banner" alt="Plateforme Duo d'Essence, espace équipe"><p>Bienvenue dans ton espace d'équipe</p></div>
   <div class="srch"><input id="sq" type="search" placeholder="Rechercher : neem, tombola, CT14, 4 %…" autocomplete="off"><div id="sres"></div></div>
   <a class="tile" href="#formation"><div class="ic">🎓</div><div><b>Plateforme formation</b><span>Démarrage, fiches et ressources pour l'équipe</span></div><i>›</i></a>
+  <a class="tile" href="#applis"><div class="ic">📱</div><div><b>Les applis Duo d'Essence</b><span>Tous nos liens à copier et à installer, pour toi et tes nouvelles</span></div><i>›</i></a>
   <a class="tile" href="#visuels"><div class="ic">🖼️</div><div><b>Visuels</b><span>Produits, échantillons, gammes et challenges</span></div><i>›</i></a>
 </section>
 <section id="v-formation" class="wrap"><div id="fwrap"></div></section>
+<section id="v-applis" class="wrap"><div id="awrap" style="margin-top:16px"></div></section>
 <section id="v-visuels" class="wrap"><div id="vwrap" style="margin-top:16px"></div></section>
 <section id="v-suivi" class="wrap">
   <div id="banner"></div>
@@ -1142,11 +1145,32 @@ function openOther(url, o) { let w = null; try { w = window.open(url, '_blank', 
   document.body.appendChild(box); }
 function goBack() { if (APP === 'vis' && !backTo) { openOther(APPURL.main, 'main'); return; } location.hash = backTo; }
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const h = a.getAttribute('href').slice(1); const o = ownerOf(h); if (o !== APP) { e.preventDefault(); e.stopPropagation(); openOther(APPURL[o] + '#' + h, o); } }, true);
+
+const APPLIS = [
+  { ic: '🎓', t: 'La plateforme de formation', u: 'https://duodessence.github.io/plateforme-formation/', d: 'Démarrage, fiches, visuels, agenda de l’équipe.', note: 'Connexion avec ton adresse mail et le code équipe (demande-le à Émilie ou Cédric).' },
+  { ic: '📋', t: 'Mes suivis', u: 'https://duodessence.github.io/plateforme-formation/suivis/', d: 'Tes prospects, tes partenaires, tes objectifs et ton planning réseaux.', note: 'Même adresse mail et même code équipe que la plateforme.' },
+  { ic: '📦', t: 'Stock & ventes', u: 'https://duodessence.github.io/stock-ventes/', d: 'Ton stock, tes ventes du mois et de l’année, tes parfums les plus vendus.' },
+  { ic: '💛', t: 'L’autofinancement', u: 'https://duodessence.github.io/autofinancement/', d: 'La page à montrer pour expliquer comment l’activité s’autofinance.' },
+  { ic: '🧾', t: 'Le récap de l’activité', u: 'https://duodessence.github.io/activite-chogan/', d: 'Tout le récapitulatif de l’activité : les produits, la rémunération, les paliers.' }
+];
+const INSTALL = `<div class="inst"><p><b>📱 Sur Android (Chrome)</b></p><ol><li>Ouvre le lien dans <b>Chrome</b>.</li><li>Touche les <b>3 petits points ⋮</b> en haut à droite.</li><li>Choisis <b>« Ajouter à l’écran d’accueil »</b> (ou « Installer l’application »), puis <b>Installer</b>.</li></ol>
+  <p><b>🍏 Sur iPhone (Safari)</b></p><ol><li>Ouvre le lien dans <b>Safari</b>.</li><li>Touche le bouton <b>Partager</b> (le carré avec la flèche ⬆️).</li><li>Choisis <b>« Sur l’écran d’accueil »</b>, puis <b>Ajouter</b>.</li></ol>
+  <p class="small">L’icône apparaît sur ton téléphone comme une vraie appli.</p></div>`;
+function renderApplis() {
+  const tous = 'Bienvenue dans l’équipe Duo d’Essence 💛 Voici nos applis :\n' + APPLIS.map(a => `${a.ic} ${a.t} : ${a.u}`).join('\n');
+  $('#awrap').innerHTML = `<div class="page"><p class="small">Toutes les applis de l’équipe au même endroit. Copie les liens pour les donner à celles qui arrivent, et touche « Comment l’installer » pour l’ajouter sur le téléphone.</p>
+    <button class="btn or" type="button" data-copylink="${tous.replace(/"/g, '&quot;')}">📋 Copier tous les liens (message de bienvenue)</button></div>
+    ${APPLIS.map(a => `<div class="appc"><div class="appt"><span class="appi">${a.ic}</span><div><b>${a.t}</b><span class="small">${a.d}</span></div></div>
+      <div class="appu">${a.u}</div>${a.note ? `<p class="small" style="margin:6px 0 0">🔑 ${a.note}</p>` : ''}
+      <div class="appb"><a class="btn" href="${a.u}" target="_blank" rel="noopener">Ouvrir</a><button class="btn or" type="button" data-copylink="${a.u}">Copier le lien</button></div>
+      <details class="appd"><summary>📲 Comment l’installer</summary>${INSTALL}</details></div>`).join('')}`;
+}
 function route() {
   let h = (location.hash || '').replace('#', '');
   if (APP === 'vis' && ownerOf(h) !== 'vis') h = 'visuels';
   let view = 'home', title = "Duo d'Essence"; backTo = '';
   if (h === 'suivi') { view = 'suivi'; title = 'Suivi partenaires'; }
+  else if (h === 'applis') { view = 'applis'; title = "Les applis Duo d'Essence"; renderApplis(); }
   else if (h === 'visuels' || h.startsWith('v-')) { view = 'visuels'; [title, backTo] = renderVisuels(h); }
   else if (h === 'formation' || h.startsWith('r-') || h.startsWith('f-')) { view = 'formation'; const res = renderFormation(h === 'formation' ? '' : h); if (!res) return; [title, backTo] = res; }
   document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
