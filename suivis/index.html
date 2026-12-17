@@ -1530,7 +1530,8 @@ function ligneEquipe(p){
 function vueEquipe(md){
   const tousP=partenaires(), P=tousP.filter(passeFiltres), m=moisVue;
   const tot=k=>P.reduce((s,p)=>s+(val(p,m,k)||0),0);
-  const ca=tot("ca"), obj=+config.objEquipeCA||0, pc=obj?Math.min(100,Math.round(ca*100/obj)):0;
+  const ptsEqTot=(()=>{ const np=(config.nosPts||{})[m]||{}, nous=(+np.T||0)+(+np.E||0)+(+np.C||0), ids=new Set(tousP.map(x=>x.id)); return Math.round((tousP.filter(p=>!p.marraine||!ids.has(p.marraine)).reduce((a,p)=>{ const r=val(p,m,"ptReseau"); return a+(r!=null&&r!==""?+r:(+val(p,m,"points")||0)); },0)+nous)*100)/100; })();
+  const ca=Math.round(ptsEqTot*1.2*100)/100, obj=+config.objEquipeCA||0, pc=obj?Math.min(100,Math.round(ca*100/obj)):0;
   const nR=P.filter(p=>chiffresDe(p,m)).length;
   let L=P.filter(p=>passeEq(p,filtreEq));
   const rg=p=>alertesDe(p).some(a=>a.niv==="rouge")?0:1, nomTri=(a,b)=>(a.prenom||"").localeCompare(b.prenom||"","fr");
@@ -1539,11 +1540,11 @@ function vueEquipe(md){
   return `
     <div class="acc-tete"><div><h2 style="margin:0">🤝 Mon équipe</h2><div class="aide">${tousP.length} partenaire${tousP.length>1?"s":""} · chiffres saisis pour ${nR} sur ${P.length} en ${esc(moisNom(m).toLowerCase())}</div></div>${navMois()}</div>
     <div class="eq-resume">
-      <div class="eq-tuile large"><span>CA de l'équipe</span><b>${euros(ca)}</b>${obj?`<small>${Math.round(ca*100/obj)} % de ${euros(obj)}</small><div class="barre"><i style="width:${pc}%"></i></div>`:""}<button class="lienb" style="margin-left:0" data-pf="objEq">${obj?"Modifier l'objectif":"Fixer un objectif"}</button></div>
+      <div class="eq-tuile large"><span>CA de l'équipe</span><b>${euros(ca)}</b><small style="display:block">${nb(ptsEqTot)} PT × 1,20 €</small>${obj?`<small>${Math.round(ca*100/obj)} % de ${euros(obj)}</small><div class="barre"><i style="width:${pc}%"></i></div>`:""}<button class="lienb" style="margin-left:0" data-pf="objEq">${obj?"Modifier l'objectif":"Fixer un objectif"}</button></div>
       <div class="eq-tuile"><span>Ventes</span><b>${nb(tot("ventes"))}</b></div>
       <div class="eq-tuile"><span>Nouveaux clients</span><b>${nb(tot("clients"))}</b></div>
       <div class="eq-tuile"><span>Recrues</span><b>${nb(tot("recrues"))}</b></div>
-      ${(()=>{ const np=(config.nosPts||{})[m]||{}, nous=(+np.T||0)+(+np.E||0)+(+np.C||0), ids=new Set(tousP.map(x=>x.id)), tete=tousP.filter(p=>!p.marraine||!ids.has(p.marraine)), ptsEq=tete.reduce((a,p)=>{ const r=val(p,m,"ptReseau"); return a+(r!=null&&r!==""?+r:(+val(p,m,"points")||0)); },0); return `<div class="eq-tuile"><span>Points de l'équipe</span><b>${nb(Math.round((ptsEq+nous)*100)/100)}</b><button class="lienb" style="margin-left:0" data-pf="nosPts">Nos points</button></div>`; })()}
+      ${(()=>{ return `<div class="eq-tuile"><span>Points de l'équipe</span><b>${nb(ptsEqTot)}</b><button class="lienb" style="margin-left:0" data-pf="nosPts">Nos points</button></div>`; })()}
     </div>
     ${tuilesOrga(P)}
     <details class="saisie eq-ajout"><summary>＋ Ajouter une partenaire</summary>
