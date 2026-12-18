@@ -80,6 +80,20 @@ h2::after{content:"";flex:1;height:1px;background:var(--or);opacity:.5}
 .md-n{flex:1;min-width:0;display:flex;flex-direction:column}.md-n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.md-n small{color:var(--gris,#6E7A72);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .md-d{min-width:0}.md-vide{background:var(--blanc,#fff);border:1px solid var(--ligne,#E8E0CF);border-radius:14px;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--gris,#6E7A72)}.md-vide b{font-size:20px;color:var(--vert,#1F3D2B)}
 .groupe{margin-top:12px}
+.etapes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px 0 6px;padding-bottom:2px}.etapes button{flex:0 0 auto;border:1px solid #E4DCC8;background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:700;color:var(--vert);cursor:pointer;display:flex;align-items:center;gap:6px}.etapes button i{width:9px;height:9px;border-radius:50%;background:var(--sc,#2E5A40)}.etapes button b{background:#F1EADB;border-radius:999px;padding:0 7px;font-size:12px}.etapes button.on{background:var(--vert);color:#fff;border-color:var(--vert)}.etapes button.on b{background:rgba(255,255,255,.2)}.etapes button .r{color:#fff;background:#B3261E}
+.p-res{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.p-res span{background:#F7F1E3;border-radius:8px;padding:3px 8px;font-size:12.5px}.p-res span.rouge{background:#FDECEA;color:#B3261E;font-weight:700}.p-res span.or{background:#FFF1DE;color:#A35A00;font-weight:700}
+.frise{display:flex;align-items:flex-end;gap:8px;height:96px;margin-top:10px;padding:6px 4px 0;border-top:1px dashed #E4DCC8}.frise div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px}.frise i{width:70%;max-width:38px;border-radius:6px 6px 2px 2px;background:#C9A24A;min-height:3px}.frise div.cur i{background:var(--vert)}.frise b{font-size:11.5px}.frise small{font-size:11px;color:#6E7A72;text-transform:capitalize}.frise-t{font-size:12px;font-weight:700;color:#6E7A72;margin-top:10px}
+.cal-mode{display:flex;gap:6px;margin:8px 0}.cal-mode button{border:1px solid #E4DCC8;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;color:var(--vert);cursor:pointer}.cal-mode button.on{background:var(--vert);color:#fff}
+.sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.sem-j{background:#fff;border:1px solid #E4DCC8;border-radius:12px;padding:6px;min-height:120px}.sem-j.auj{border:2px solid #C9A24A;background:#FFFBF1}.sem-j h4{margin:0 0 6px;font-size:12.5px;color:var(--vert);text-align:center;text-transform:capitalize}.sem-e{display:block;width:100%;text-align:left;border:0;border-left:4px solid var(--sc);background:color-mix(in srgb,var(--sc) 12%,#fff);border-radius:7px;padding:4px 6px;margin-bottom:4px;font:inherit;font-size:12px;cursor:pointer;line-height:1.25}.sem-e b{display:block;font-size:11.5px}.sem-nav{display:flex;align-items:center;justify-content:space-between;margin:6px 0 10px}.sem-leg{display:flex;flex-wrap:wrap;gap:10px;font-size:12.5px;margin-bottom:8px}.sem-leg span{display:flex;align-items:center;gap:5px}.sem-leg i{width:10px;height:10px;border-radius:3px;background:var(--sc)}
+@media(max-width:800px){.sem{grid-template-columns:1fr}.sem-j{min-height:0}.sem-j h4{text-align:left}}
+.ms-jauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}.ms-j{background:#fff;border:1px solid #E4DCC8;border-radius:14px;padding:12px;text-align:center}.ms-j .rond{--p:0;width:92px;height:92px;margin:0 auto 6px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#EFE8D8 0);display:grid;place-items:center}.ms-j .rond>div{width:70px;height:70px;border-radius:50%;background:#fff;display:grid;place-items:center;font-family:'Playfair Display',serif;font-size:19px;font-weight:700;color:var(--vert)}.ms-j span{font-size:13px;font-weight:700}.ms-j small{display:block;font-size:12px;color:#6E7A72}
+@media(max-width:600px){.ms-jauges{gap:6px}.ms-j{padding:8px 4px}.ms-j .rond{width:72px;height:72px}.ms-j .rond>div{width:54px;height:54px;font-size:15px}}
+.cpt{border-radius:16px;padding:14px 16px;margin:10px 0;color:#fff;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.cpt .n{font-family:'Playfair Display',serif;font-size:40px;line-height:1;font-weight:700}.cpt .t{font-size:15px;line-height:1.35;flex:1;min-width:200px}
+.bilan{border-top:6px solid #C9A24A}.bilan table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}.bilan td,.bilan th{padding:5px 6px;border-bottom:1px solid #EFE8D8;text-align:center}.bilan td:first-child,.bilan th:first-child{text-align:left}.bilan .up{color:#1B6B3E;font-weight:700}.bilan .down{color:#B3261E;font-weight:700}
+.regul{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.regul .h{font-size:12px;font-weight:700;text-align:center;color:#6E7A72}.regul .d{background:#fff;border:1px solid #E4DCC8;border-radius:10px;padding:4px;min-height:74px;font-size:11.5px}.regul .d.auj{border:2px solid #C9A24A}.regul .d.vide{background:none;border:0}.regul .d b{display:block;font-size:12px;margin-bottom:2px}.regul label{display:flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap}.regul .d.full{background:#E3F4EA;border-color:#9FD3B2}
+.fab{position:fixed;right:18px;bottom:18px;width:58px;height:58px;border-radius:50%;border:0;background:#C9A24A;color:#1F3D2B;font-size:32px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;z-index:900;line-height:1}
+.fab-tabs{display:flex;gap:6px;margin:6px 0 10px;flex-wrap:wrap}.fab-tabs button{border:1px solid #E4DCC8;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer;color:var(--vert)}.fab-tabs button.on{background:var(--vert);color:#fff}
+
 .nav-plus{position:absolute;z-index:999;background:#fff;border:1px solid var(--ligne,#E8E0CF);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:6px;display:flex;flex-direction:column;min-width:200px}.nav-plus[hidden]{display:none}.nav-plus button{border:0;background:none;text-align:left;padding:10px 12px;border-radius:8px;font:inherit;font-weight:700;color:var(--vert);cursor:pointer}.nav-plus button:hover{background:#F7F1E3}
 .msg.bleu{background:#FFF1DE!important;color:#A35A00!important}
 .msg.vert,.chip.ok{background:#E3F4EA;color:#1B6B3E}
@@ -573,6 +587,7 @@ details.groupe>summary .cnt{background:var(--sc,var(--vert))}
     <button data-v="calendrier">📅 Calendrier RDV<span class="badge or" id="bCal" hidden></span></button>
     <button id="navPlusB" data-v="__plus">⚙️ Plus ▾</button>
   </nav>
+  <button class="fab" id="fab" title="Ajouter vite">＋</button>
   <div id="navPlus" class="nav-plus" hidden>
     <button data-vp="archives">🗄️ Archives</button>
     <button data-vp="import">📂 Import Excel</button>
@@ -814,6 +829,32 @@ function allerAFiche(id){
 }
 function allerA(v){ if(v==="accueil"){ rechAcc=""; ouvertsAcc.clear&&ouvertsAcc.clear(); } vue=v; editId=null; ficheId=null; document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===v||(x.dataset.v==="__plus"&&["archives","import","aide","reglages"].includes(v)))); filtre=""; render(); window.scrollTo(0,0); }
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>allerA(b.dataset.v));
+{ const fb=document.getElementById("fab"); if(fb) fb.onclick=()=>ouvrirAjoutRapide("prospect"); }
+function ouvrirAjoutRapide(mode){
+  const tabs=[["prospect","🌱 Prospect"],["partenaire","🤝 Partenaire"],["client","🛍️ Cliente"],["note","📝 Note"]];
+  const pers=[...items.values()].filter(p=>p.type!=="config"&&p.prenom&&!p.archive).sort((a,b)=>(a.prenom||"").localeCompare(b.prenom||"","fr"));
+  ouvrir(`<h3>＋ Ajouter vite</h3><div class="fab-tabs">${tabs.map(([k,l])=>`<button data-fabm="${k}" class="${k===mode?"on":""}">${l}</button>`).join("")}</div>
+    ${mode==="note"?`<form id="fabF"><div class="field"><label>Pour qui ?</label><input name="qui" list="fabL" placeholder="Tape un prénom…" required autocomplete="off"><datalist id="fabL">${pers.map(p=>`<option value="${esc(p.prenom+" "+(p.nom||""))}">`).join("")}</datalist></div>
+      <div class="field"><label>Ta note</label><textarea name="txt" rows="4" required placeholder="Ex. : rappeler lundi, intéressée par le parfum…"></textarea></div>
+      <div class="actions" style="margin-top:10px"><button class="btn or">Enregistrer la note</button><button type="button" class="btn ghost" data-fabx>Annuler</button></div></form>`
+    :`<form id="fabF"><div class="ob-g"><label class="small">Prénom<input name="prenom" required></label><label class="small">Nom<input name="nom"></label><label class="small">Téléphone<input name="tel" type="tel"></label></div>
+      <div class="actions" style="margin-top:12px"><button class="btn or">Ajouter</button><button type="button" class="btn ghost" data-fabx>Annuler</button></div></form>`}`);
+  modal.querySelectorAll("[data-fabm]").forEach(b=>b.onclick=()=>ouvrirAjoutRapide(b.dataset.fabm));
+  const x=modal.querySelector("[data-fabx]"); if(x) x.onclick=fermer;
+  const f=modal.querySelector("#fabF"); setTimeout(()=>{ const i=f.querySelector("input"); i&&i.focus(); },60);
+  f.onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(f));
+    if(mode==="note"){ const cible=pers.find(p=>(p.prenom+" "+(p.nom||"")).trim().toLowerCase()===d.qui.trim().toLowerCase())||pers.find(p=>(p.prenom+" "+(p.nom||"")).toLowerCase().includes(d.qui.trim().toLowerCase()));
+      if(!cible){ toast("Personne trouvée avec ce nom"); return; }
+      const ligne=`${frDate(today())} : ${d.txt.trim()}`;
+      if(cible.type==="partenaire"){ cible.appels=[...(cible.appels||[]),{le:today(),type:"Note",note:d.txt.trim()}]; }
+      else cible.notes=cible.notes?cible.notes+"\n"+ligne:ligne;
+      save(cible); fermer(); toast(`Note ajoutée pour ${cible.prenom} ✓`); return; }
+    const t=TYPES[mode], now=new Date().toISOString();
+    const p={id:newId(),type:mode,prenom:d.prenom.trim(),nom:(d.nom||"").trim().toUpperCase(),tel:enTel((d.tel||"").trim()),conv:convSaisie||"E",canal:mode==="prospect"?"WhatsApp":"",statut:t.defaut,statutLe:now,source:mode==="prospect"?"Autre":"",notes:"",prochaineRelance:"",relances:[],archive:false,creeLe:now};
+    if(mode==="prospect") p.contacteLe=today(); if(mode==="client") p.clientDepuis=today(); if(mode==="partenaire"){ p.inscritLe=today(); p.lien="Direct"; }
+    const go=()=>{ save(p); fermer(); toast(`${p.prenom} ajouté(e) ✓`); };
+    const dup=trouverDoublon(p.prenom,p.nom,p.tel); if(dup){ confirmer(`⚠️ ${dup.prenom} ${dup.nom||""} est déjà dans l'appli (${dup.archive?"archives · ":""}${dup.statut||""}). L'ajouter quand même ?`,go); return; } go(); };
+}
 { const pb=document.getElementById("navPlusB"), pm=document.getElementById("navPlus");
   if(pb&&pm){ pb.onclick=e=>{ e.stopPropagation(); const r=pb.getBoundingClientRect(); pm.style.top=(r.bottom+window.scrollY+4)+"px"; pm.style.left=Math.max(8,Math.min(r.left,window.innerWidth-220))+"px"; pm.hidden=!pm.hidden; };
     pm.querySelectorAll("[data-vp]").forEach(b=>b.onclick=()=>{ pm.hidden=true; allerA(b.dataset.vp); pb.classList.add("on"); });
@@ -1062,6 +1103,9 @@ function carte(p, al, avecType){
       <div style="min-width:0"><div class="nom">${esc(p.prenom)} ${esc(p.nom)}</div>${tels}</div>
       <div class="right">${p.archive?`<span class="chip statut-chip">${esc(lib(p.statut)||"Archivé")}</span>`:`<select class="statut" data-statut="${p.id}">${optionsStatut(p)}</select>`}</div>
     </div>
+    ${type==="prospect"&&!p.archive?(()=>{ const dm=[p.derniereRelance,p.contacteLe].filter(Boolean).map(x=>x.slice(0,10)).sort().pop(), j=joursDepuis(dm), r=rdvDT(p), pr=p.prochaineRelance;
+      const nx=r&&r.getTime()>Date.now()?`<span class="or">📅 Visio ${frDateHeure(r)}</span>`:pr?`<span class="${pr<=today()?"rouge":"or"}">🔁 Relance ${pr<today()?"en retard ("+frDate(pr)+")":pr===today()?"aujourd'hui":"le "+frDate(pr)}</span>`:"";
+      return `<div class="p-res"><span>📥 ${esc(srcDe(p)||"–")}</span><span class="${j!=null&&j>=3&&!nx?"rouge":""}">💬 Dernier message : ${dm?(j===0?"aujourd'hui":j===1?"hier":"il y a "+j+" j"):"aucun"}</span>${nx}</div>`; })():""}
     ${p.statut?`<div class="statut-gros" style="--sg:${col||"#2E5A40"}">${esc(lib(p.statut))}${p.statut==="Plus tard"&&p.prochaineRelance?` <small>→ le ${frDate(p.prochaineRelance)}</small>`:""}</div>`:""}
     ${!p.archive&&["Intéressé(e)","Plus tard"].includes(p.statut)?`<label class="rel-date">📅 Je la relance le <input type="date" data-reldate="${p.id}" value="${esc(p.prochaineRelance||"")}" min="${today()}"></label>`:""}
     ${p.aVerifier&&!p.archive?`<div class="verif-b"><span class="aide">🔍 Vérifié ? Choisis l'étiquette :</span>${[["Intéressé(e)","💚 Intéressé(e)"],["Autofinancement proposé","💶 Autofinancement"],["A dit oui","✨ A dit oui"],["Lien d'inscription envoyé","🎟️ Lien envoyé"],["Plus tard","⏰ Plus tard"],["Pas intéressé(e)","✖️ Pas intéressé(e)"]].map(([v,l])=>`<button class="btn small ${p.statut===v?"or":"ghost"}" data-verif="${p.id}" data-st="${esc(v)}">${l}</button>`).join("")}</div>`:""}
@@ -1148,7 +1192,7 @@ document.addEventListener("click",e=>{
   ouvertsAcc.add(d.dataset.deplie); render();
 });
 /* ---------- Filtres rapides (Prospects) ---------- */
-let filtreRapide="";
+let filtreRapide="", etapeP="", ouvertsP=new Set();
 const RAPIDES=[["","Tous"],["afaire","🔔 À faire"],["contacter","📥 À contacter"],["visio","📅 Visio dans les 7 jours"],["absent","🟠 Pas venus"],["autofin","💶 Autofinancement"],["tard","⏰ Plus tard"]];
 function passeRapide(p){
   const f=filtreRapide; if(!f) return true;
@@ -1229,6 +1273,7 @@ function ligneCalNR({i,x}){
       <button class="btn small ghost" data-cal="ignorer" data-i="${i}">Ignorer</button></div></div>
   </div>`;
 }
+let calMode="liste", calDecal=0;
 function vueCalendrier(actifs){
   const auj=today();
   const avecRdv=actifs.filter(p=>p.rdvDate && rdvDT(p) && passeFiltres(p))
@@ -1245,7 +1290,18 @@ function vueCalendrier(actifs){
   };
   const f=grouper(futurs).sort((a,b)=>a[0].localeCompare(b[0]));
   const ps=grouper(passes).sort((a,b)=>b[0].localeCompare(a[0]));
-  return `<h2>📅 Calendrier des RDV</h2>
+  const modeB=`<div class="cal-mode" id="calMode"><button data-calm="liste" class="${calMode==="liste"?"on":""}">📋 Liste</button><button data-calm="semaine" class="${calMode==="semaine"?"on":""}">🗓️ Semaine</button></div>`;
+  if(calMode==="semaine"){ const l=new Date(auj+"T12:00"); l.setDate(l.getDate()-((l.getDay()+6)%7)+7*calDecal); const J=[...Array(7)].map((_,i)=>{ const d=new Date(l); d.setDate(l.getDate()+i); return isoDate(d); });
+    const coul=e=>e.calNR?"#2D7FC1":e.ptPart?"#8A4FF0":/collecti/i.test((e.notes||"")+(e.rdvType||"")+(e.calType||""))?"#E5262B":"#14A85A";
+    const ent=e=>{ const nom=e.calNR?e.x.inv.name:e.ptPart?(e.p.prenom+" "+(e.p.nom||"")):(e.prenom+" "+(e.nom||"")), id=e.calNR?"":e.ptPart?e.p.id:e.id; const quoi=e.calNR?"Calendly · sans fiche":e.ptPart?"Coaching partenaire":(e.presence==="venu"?"✓ venu(e) · ":"")+"Visio";
+      return `<button class="sem-e" style="--sc:${coul(e)}" ${id?`data-semid="${id}" data-sempart="${e.ptPart?1:""}"`:""}><b>${(e.rdvHeure||"").replace(":","h")||"–"} · ${esc(quoi)}</b>${esc(nom)}</button>`; };
+    const tousR=avecRdv;
+    return `<h2>📅 Calendrier des RDV</h2>${modeB}
+      <div class="sem-nav"><button class="btn small ghost" data-semd="-1">‹ Semaine d'avant</button><b>Semaine du ${frDate(J[0])}${calDecal?"":" (cette semaine)"}</b><button class="btn small ghost" data-semd="1">Semaine d'après ›</button></div>
+      <div class="sem-leg"><span style="--sc:#14A85A"><i></i>Visio</span><span style="--sc:#E5262B"><i></i>Présentation collective</span><span style="--sc:#8A4FF0"><i></i>Coaching partenaire</span><span style="--sc:#2D7FC1"><i></i>Calendly sans fiche</span></div>
+      <div class="sem">${J.map(d=>{ const L=tousR.filter(e=>e.rdvDate===d).sort((a,b)=>(a.rdvHeure||"99").localeCompare(b.rdvHeure||"99")); return `<div class="sem-j ${d===auj?"auj":""}"><h4>${new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})}</h4>${L.map(ent).join("")||`<small class="mut">—</small>`}</div>`; }).join("")}</div>`;
+  }
+  return `<h2>📅 Calendrier des RDV</h2>${modeB}
     <p class="aide">Les coachings prévus avec tes partenaires (📞 « Prochain point » dans leur fiche) apparaissent aussi ici. Les visios réservées sur Calendly arrivent ici toutes seules, au bon jour et dans l'ordre des heures. En bleu : une réservation qui n'a pas encore de fiche (crée-la en un clic).</p>
     ${barreFiltres()}
     ${f.length?f.map(jour).join(""):`<div class="vide">Aucun RDV à venir.</div>`}
@@ -1765,6 +1821,10 @@ function vueFiche(p){
     <div class="x-resume">${(()=>{ const dc=dernierContact(p), j=joursDepuis(dc), pts=val(p,m,"points"), ptr=val(p,m,"ptReseau"), dco=p.derniereCommande, jc=joursDepuis(dco);
       const c=(ic,l,v,rouge)=>`<div class="x-r ${rouge?"rouge":""}"><span>${ic} ${l}</span><b>${v}</b></div>`;
       return c("🛍️","Dernière commande",dco?frDate(dco)+(jc!=null?` <small>(${jc} j)</small>`:""):"–",jc!=null&&jc>45)+c("⭐","Points du mois",pts!=null?nb(pts)+" PT"+(ptr!=null&&ptr!==pts?` <small>· réseau ${nb(ptr)}</small>`:""):"–")+c("💬","Dernier échange",dc?frDate(dc)+(j!=null?` <small>(${j} j)</small>`:""):"jamais noté",j==null||j>=seuilSilence())+(p.anniversaire?c("🎂","Anniversaire",new Date(p.anniversaire+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"})):""); })()}</div>
+    ${(()=>{ const Ms=[]; const d0=new Date(today().slice(0,7)+"-15T12:00"); for(let i=5;i>=0;i--){ const d=new Date(d0); d.setMonth(d.getMonth()-i); Ms.push(isoDate(d).slice(0,7)); }
+      const V=Ms.map(k=>({k,v:val(p,k,"points")})); if(!V.some(x=>x.v!=null)) return ""; const mx=Math.max(...V.map(x=>x.v||0),1), cur=today().slice(0,7);
+      const tend=(()=>{ const a=V.filter(x=>x.v!=null); if(a.length<2) return ""; const x=a[a.length-1].v, y=a[a.length-2].v; return x>y?" · ↗️ en hausse":x<y?" · ↘️ en baisse":" · ➡️ stable"; })();
+      return `<div class="frise-t">⭐ Ses points sur 6 mois${tend}</div><div class="frise">${V.map(x=>`<div class="${x.k===cur?"cur":""}"><b>${x.v!=null?nb(x.v):"–"}</b><i style="height:${Math.round((x.v||0)*64/mx)}px"></i><small>${new Date(x.k+"-15T12:00").toLocaleDateString("fr-FR",{month:"short"})}</small></div>`).join("")}</div>`; })()}
     ${al.map(a=>`<div class="msg ${a.niv}" style="margin-top:8px">${esc(a.txt)}</div>`).join("")}
   </section>
 
@@ -2950,6 +3010,18 @@ function brancherMesIdees(){ const m=$("#main"), C=rsCfg();
   const ry=$("#rsRyt"); if(ry) ry.onsubmit=e=>{ e.preventDefault(); const d=new FormData(ry); C.rsRythme={reel:Math.max(0,+d.get("reel")||0),perso:Math.max(0,+d.get("perso")||0),business:Math.max(0,+d.get("business")||0)}; rsGenerer(); };
   m.querySelectorAll("[data-rsf]").forEach(c=>c.onchange=()=>{ const [ji,ii]=c.dataset.rsf.split("|").map(Number), j=C.planningRS&&C.planningRS.jours[ji]; if(!j) return; j.fait=j.fait||[]; const k=j.fait.indexOf(ii); if(c.checked&&k<0) j.fait.push(ii); if(!c.checked&&k>=0) j.fait.splice(k,1); majConfig(); render(); });
 }
+let regulMois="";
+function vuePlRegul(){ const F=rtResFait(), auj=today(), m=regulMois||auj.slice(0,7), [y,mm]=m.split("-").map(Number), nbJ=new Date(y,mm,0).getDate(), dec=(new Date(y,mm-1,1).getDay()+6)%7;
+  const T=[["reel","🎬 Reel"],["sto","📱 Stories"],["live","🎥 Live"]]; let pleins=0, fr=0, fs=0, ouvres=0;
+  let cases=[...Array(dec)].map(()=>`<div class="d vide"></div>`).join("");
+  for(let i=1;i<=nbJ;i++){ const d=`${m}-${String(i).padStart(2,"0")}`, k=t=>`pub-${d}-${t}`, ok=T.filter(([t])=>F[k(t)]).length; if(d<=auj){ if(F[k("reel")]) fr++; if(F[k("sto")]) fs++; ouvres++; } if(ok>=2) pleins++;
+    cases+=`<div class="d ${d===auj?"auj":""} ${ok>=2?"full":""}"><b>${i}</b>${T.map(([t,l])=>`<label><input type="checkbox" data-plres="${k(t)}" ${F[k(t)]?"checked":""}>${l}</label>`).join("")}</div>`; }
+  const mp=m=>{ const [a,b]=m.split("-").map(Number); const d=new Date(a,b-1,15); return d; };
+  const prev=(()=>{ const d=mp(m); d.setMonth(d.getMonth()-1); return isoDate(d).slice(0,7); })(), next=(()=>{ const d=mp(m); d.setMonth(d.getMonth()+1); return isoDate(d).slice(0,7); })();
+  return `<h2>✅ Ma régularité</h2><p class="aide">Coche chaque jour ce que tu as publié. Un jour avec au moins 2 cases cochées passe en vert.</p>
+    <div class="sem-nav"><button class="btn small ghost" data-regm="${prev}">‹</button><b>${esc(nomMois(m))}</b><button class="btn small ghost" data-regm="${next}">›</button></div>
+    <div class="small" style="margin-bottom:8px">🎬 <b>${fr}</b> reels · 📱 <b>${fs}</b> jours de stories sur <b>${ouvres}</b> jours passés · 🟢 <b>${pleins}</b> jours complets</div>
+    <div class="regul">${["L","M","M","J","V","S","D"].map(x=>`<div class="h">${x}</div>`).join("")}${cases}</div>`; }
 function vuePlCycle(){
   const auj=today(); let h="";
   for(let i=0;i<15;i++){ const dt=rtDate(auj); dt.setDate(dt.getDate()+i); const j=isoDate(dt), d=plIdx(j), p=PL_P[d], T=plTaches(d);
@@ -3012,6 +3084,7 @@ function brancherRoutine(){
   m.querySelectorAll("[data-rtmode]").forEach(b=>b.onclick=()=>{ rtMode=b.dataset.rtmode; render(); });
   m.querySelectorAll("input[data-plres]").forEach(c=>c.onchange=()=>rtCocherRes(c.dataset.plres));
   m.querySelectorAll("[data-plf]").forEach(b=>b.onclick=()=>{ plFiltre=Number(b.dataset.plf); render(); });
+  m.querySelectorAll("[data-regm]").forEach(b=>b.onclick=()=>{ regulMois=b.dataset.regm; render(); });
   m.querySelectorAll("[data-pls]").forEach(b=>b.onclick=()=>{ plSFiltre=b.dataset.pls; render(); });
   const ps=$("#plStart"); if(ps) ps.onchange=()=>{ if(ps.value) rtSetCycle("cycleStart",ps.value); };
   const po=$("#plOn"); if(po) po.onchange=()=>rtSetCycle("planningOff",!po.checked);
@@ -3082,6 +3155,17 @@ function oReel(m){ const deb=m+"-01", fin=oFinMois(m), dans=d=>dansPeriode(d,[de
   const parts=[...items.values()].filter(p=>p.type==="partenaire" && dans(p.inscritLe));
   return { contactes:L.filter(p=>dans(dateContact(p))).length, rdv:L.filter(p=>dans(p.rdvDate)).length, venus:L.filter(p=>p.presence==="venu"&&dans(p.rdvDate)).length,
     inscrits:Math.max(parts.length, L.filter(p=>dans(p.devenu_partenaire_le)).length) }; }
+function moisAvant(m){ const [a,b]=m.split("-").map(Number); return b===1?`${a-1}-12`:`${a}-${String(b-1).padStart(2,"0")}`; }
+function vueBilanMois(m){ if(m<"2026-11") return ""; const A=oReel(m), p=moisAvant(m), B=p>="2026-11"?oReel(p):null, pA=ptsEquipeMois(m), pB=B?ptsEquipeMois(p):null;
+  const pc=(a,b)=>b?Math.round(a*100/b):0, fl=(a,b)=>b==null?"":a>b?`<span class="up">↗️ +${(a-b).toLocaleString("fr-FR")}</span>`:a<b?`<span class="down">↘️ ${(a-b).toLocaleString("fr-FR")}</span>`:"=";
+  const lg=(l,a,b,suf="")=>`<tr><td>${l}</td><td><b>${a.toLocaleString("fr-FR")}${suf}</b></td><td>${b==null?"–":b.toLocaleString("fr-FR")+suf}</td><td>${fl(a,b)}</td></tr>`;
+  const top=[]; if(B){ if(A.inscrits>B.inscrits) top.push("plus d'inscrites"); if(pc(A.venus,A.rdv)>pc(B.venus,B.rdv)) top.push("un meilleur taux de présence en visio"); if(pc(A.rdv,A.contactes)>pc(B.rdv,B.contactes)) top.push("plus de visios prises par contact"); if(pA>pB) top.push("plus de points en équipe"); }
+  const bas=[]; if(B){ if(A.inscrits<B.inscrits) bas.push("les inscriptions"); if(pc(A.venus,A.rdv)<pc(B.venus,B.rdv)) bas.push("la présence en visio (relance la veille et 1 h avant)"); if(pc(A.rdv,A.contactes)<pc(B.rdv,B.contactes)) bas.push("le passage du message à la visio"); }
+  return `<div class="card ob-c bilan"><b class="ob-t">🧾 Bilan de ${esc(nomMois(m).toLowerCase())}</b>
+    <table><thead><tr><th></th><th>${esc(nomMois(m).split(" ")[0])}</th><th>${B?esc(nomMois(p).split(" ")[0]):"–"}</th><th>Évolution</th></tr></thead><tbody>
+    ${lg("👋 Contactées",A.contactes,B&&B.contactes)}${lg("📅 Visios réservées",A.rdv,B&&B.rdv)}${lg("🎥 Présentes",A.venus,B&&B.venus)}${lg("🤝 Inscrites",A.inscrits,B&&B.inscrits)}${lg("% présence",pc(A.venus,A.rdv),B&&pc(B.venus,B.rdv)," %")}${lg("⭐ Points de l'équipe",Math.round(pA),pB==null?null:Math.round(pB))}
+    </tbody></table>
+    ${top.length?`<p class="small" style="margin:8px 0 0">✅ <b>Ce qui a marché :</b> ${top.join(", ")}.</p>`:""}${bas.length?`<p class="small" style="margin:4px 0 0">🎯 <b>À travailler :</b> ${bas.join(", ")}.</p>`:""}</div>`; }
 function vueTauxReels(){ const L=[]; let m="2026-11"; const fin=today().slice(0,7);
   while(m<=fin){ L.push(m); const [a,b]=m.split("-").map(Number); m=b===12?`${a+1}-01`:`${a}-${String(b+1).padStart(2,"0")}`; }
   const pc=(a,b)=>{ if(!b) return "–"; const v=a*100/b; return (v<10?v.toFixed(1).replace(".",","):Math.round(v))+" %"; };
@@ -3106,7 +3190,16 @@ function vueObjectifs(){ const O=o27();
     const objM=cj*ouvM, insM=oNum(O.insMois,10), objS=cj*ouvSem, vS=oNum(O.venusSem,100), vm=Math.round(vS*ouvM/5), BsA=[Bs[0],auj], venusS=[...listeStats()].filter(p=>p.presence==="venu"&&dansPeriode(p.rdvDate,BsA)).length;
     const barre=(n,obj,l,sous)=>{ const v=Math.min(100,obj?n*100/obj:100); return `<div class="obj"><div class="obj-l"><span>${l}</span><b>${n} / ${obj}</b></div><div class="obj-b"><i style="width:${v}%;background:${v>=100?"#23864F":q[4]}"></i></div>${sous?`<div class="small mut" style="margin:2px 0 8px">${sous}</div>`:""}</div>`; };
     const reste=(fait,obj,jours,u)=>obj<=fait?"✅ objectif atteint":jours===1?`il en reste <b>${obj-fait} à faire aujourd'hui</b> (dernier jour)`:jours?`il reste ${obj-fait}, soit environ <b>${Math.ceil((obj-fait)/jours)} ${u}</b>`:`il en manque ${obj-fait}`;
-    h+=`<div class="card ob-c" style="border-top:6px solid #2E5A40"><b class="ob-t">🎯 Mes objectifs</b>
+    { const x=O.mois[m]||{}, fait=ptsEquipeMois(m)||Number(x.pt)||0, but=c.p[2], manque=Math.max(0,but-fait), jR=oJours(auj,oFinMois(m));
+      h+=`<div class="cpt" style="background:${q[4]}"><div class="n">${manque?jR:"✓"}</div><div class="t">${manque?`<b>Plus que ${jR} jour${jR>1?"s":""} pour ${esc(q[0])}</b><br>Il manque <b>${manque.toLocaleString("fr-FR")} points</b> (${fait.toLocaleString("fr-FR")} / ${but.toLocaleString("fr-FR")}), soit ${Math.ceil(manque/jR).toLocaleString("fr-FR")} points par jour.`:`<b>${esc(q[0])} atteint ce mois-ci ! 🎉</b><br>${fait.toLocaleString("fr-FR")} points sur ${but.toLocaleString("fr-FR")}.`}</div></div>`; }
+    if(Number(auj.slice(8))<=7) h+=vueBilanMois(moisAvant(m));
+    { const jauge=(n,obj,l,c2,sous)=>{ const v=obj?Math.min(100,Math.round(n*100/obj)):0; return `<div class="ms-j"><div class="rond" style="--p:${v};--c:${v>=100?"#23864F":c2}"><div>${n}/${obj}</div></div><span>${l}</span><small>${sous}</small></div>`; };
+      h+=`<div class="card ob-c" style="border-top:6px solid #C9A24A"><b class="ob-t">🗓️ Ma semaine</b><div class="ms-jauges">
+        ${jauge(S.contactes,objS,"👋 Contactées","#C9A24A",S.contactes>=objS?"✅ atteint":resteS===1?"dernier jour":`${resteS} jours restants`)}
+        ${jauge(venusS,vS,"🎥 Présentes en visio","#1F4FA8",venusS>=vS?"✅ atteint":`encore ${vS-venusS}`)}
+        ${jauge(S.inscrits,is,"🤝 Inscrites","#E5262B",S.inscrits>=is?"✅ atteint":`encore ${is-S.inscrits}`)}
+      </div><div class="small mut" style="text-align:center">Ce mois-ci : <b>${R.inscrits} / ${insM}</b> inscrites · <b>${R.contactes}</b> contactées · <b>${R.venus}</b> présentes en visio</div></div>`; }
+    h+=`<details class="card ob-c" style="border-top:6px solid #2E5A40"><summary><b class="ob-t" style="display:inline">🎯 Tout le détail (jour, semaine, mois)</b></summary>
       <p class="small mut" style="margin:2px 0 10px"><b>${cj} nouvelles personnes contactées par jour</b> (du lundi au vendredi), <b>${vS} personnes présentes en visio par semaine</b> (collectives + individuelles) et <b>${is} inscrites par semaine</b> (<b>${oNum(O.insMois,10)} par mois</b>). Modifiable dans ⚙️ Réglages.</p>
       <div style="font-weight:800;margin:6px 0 4px">📅 Aujourd'hui</div>
       ${we?`<p class="small mut" style="margin:0 0 8px">C'est le week-end : pas d'objectif de contacts aujourd'hui${J.contactes?` (tu en as quand même contacté ${J.contactes} 👏)`:""}.</p>`:barre(J.contactes,cj,"👋 Nouvelles personnes contactées",J.contactes>=cj?"✅ objectif du jour atteint":`encore ${cj-J.contactes} aujourd'hui`)}
@@ -3118,7 +3211,7 @@ function vueObjectifs(){ const O=o27();
       ${barre(R.contactes,objM,"👋 Personnes contactées",reste(R.contactes,objM,resteM,"par jour de semaine d'ici la fin du mois"))}
       ${barre(R.venus,vm,"🎥 Présentes en visio (collectives + individuelles)",reste(R.venus,vm,resteM,"par jour de semaine d'ici la fin du mois"))}
       ${barre(R.inscrits,insM,"🤝 Inscrites",R.inscrits>=insM?"✅ objectif du mois atteint":`encore ${insM-R.inscrits} d'ici la fin du mois`)}
-      <p class="small mut" style="margin:6px 0 0">Visios réservées ce mois-ci : <b>${R.rdv}</b>. Pense à cocher « venu » sur les fiches après chaque visio pour que le compteur soit juste.</p></div>`;
+      <p class="small mut" style="margin:6px 0 0">Visios réservées ce mois-ci : <b>${R.rdv}</b>. Pense à cocher « venu » sur les fiches après chaque visio pour que le compteur soit juste.</p></details>`;
     { const x=O.mois[m]||{}, auto=ptsEquipeMois(m), fait=auto||Number(x.pt)||0, but=c.p[2], resteP=Math.max(0,but-fait), jR=oJours(auj,oFinMois(m)), pp=c.pp, nbAuto=partenaires().filter(p=>p.statut!=="Inactive").length, nb=nbAuto||Number(x.membres)||Number(O.membres)||0, v=Math.min(100,fait*100/but);
     h+=`<div class="card ob-c" style="border-top:6px solid ${q[4]}"><div class="row sp"><b class="ob-t">${esc(c.p[3])}</b><span class="ob-chip" style="background:${q[4]}">${q[0]} ${q[1]}</span></div>
       <div class="obj" style="margin-top:10px"><div class="obj-l"><span>⭐ Points de l'équipe ce mois-ci</span><b>${fait.toLocaleString("fr-FR")} / ${but.toLocaleString("fr-FR")}</b></div><div class="obj-b"><i style="width:${v}%;background:${v>=100?"#23864F":q[4]}"></i></div>${auto?`<div class="small mut" style="margin-top:2px">Calculé tout seul avec les chiffres du back office (mis à jour chaque soir).</div>`:""}</div>
@@ -3154,7 +3247,7 @@ function vueObjectifs(){ const O=o27();
         <p class="small" style="margin:8px 0 0">💶 Revenu moyen à ce niveau : <b>${q[3].toLocaleString("fr-FR")} € / mois</b> (moyenne Chogan, non garantie, avant cotisations).</p></div>`; }).join("");
     h+=`<div class="card ob-c small"><b>⚠️ Mon avis honnête</b><p style="margin:6px 0 0">Améthyste au 31 mars, c'est 15 000 points dans le mois : à 136 points par personne, environ 111 personnes qui commandent, soit 3 fois l'équipe d'aujourd'hui en 4 mois. C'est très ambitieux. C'est possible avec beaucoup de recrutement et surtout 3 lignes fortes qui recrutent aussi. Si mars est trop juste, Team Leader en mars puis Améthyste en juin reste un très beau parcours.</p></div>`;
   }
-  if(objOnglet==="mois"){ h+=vueTauxReels();
+  if(objOnglet==="mois"){ h+=vueTauxReels()+vueBilanMois(today().slice(0,7)).replace("Bilan de","Bilan en cours :")+vueBilanMois(moisAvant(today().slice(0,7)));
     h+=`<p class="small mut">Note chaque fin de mois tes chiffres du back office. Les contacts, visios et inscrites sont comptés tout seuls par l'appli.</p>`;
     h+=OPLAN.map(m=>{ const x=O.mois[m]||{}, r=m<=today().slice(0,7)?oReel(m):null;
       return `<form class="card ob-c ob-mois" data-obm="${m}"><b class="ob-t" style="font-size:16px">${nomMois(m)}</b>${r?`<div class="small mut">Dans l'appli : ${r.contactes} contactés · ${r.rdv} visios · ${r.inscrits} inscrites</div>`:""}
@@ -3417,9 +3510,10 @@ function renderInterne(){
     const G=[["Lien d'inscription envoyé","🎟️ Lien d'inscription envoyé"],["A dit oui","✨ Ont dit oui"],["Autofinancement proposé","💶 Autofinancement proposé"],["Intéressé(e)","💚 Intéressé(e)s"]];
     const ordreCh={chaud:0,tiede:1,"":2,froid:3};
     const L=actifs.filter(p=>(p.type||"prospect")==="prospect" && G.some(g=>g[0]===p.statut) && !p.aVerifier && passeFiltres(p)), nV=actifs.filter(p=>p.aVerifier).length;
-    m.innerHTML=`<div class="acc-tete"><div><h2 style="margin:0">✨ Intéressés</h2><div class="aide">${L.length} personne${L.length>1?"s":""} à faire avancer${nV?` · ${nV} à revérifier sur l'Accueil`:""}</div></div>
+    m.innerHTML=`<div class="acc-tete"><div><h2 style="margin:0">✨ Intéressés</h2><div class="aide">${L.length} personne${L.length>1?"s":""} à faire avancer · les plus chaudes en premier (visio faite, puis 🔥, 🙂, ❄️)${nV?` · ${nV} à revérifier sur l'Accueil`:""}</div></div>
         <div class="filtres" id="fc">${[["","Tous"],["E",NOMS_CONV.E],["C",NOMS_CONV.C]].map(([v,l])=>`<button data-f="${v}" class="${filtreConv===v?"on":""}">${l}</button>`).join("")}</div></div>
-      ${(()=>{ const rang=st=>G.findIndex(g=>g[0]===st); const ps=[...L].sort((a,b)=>(rang(a.statut)-rang(b.statut))||(a.prenom||"").localeCompare(b.prenom||"","fr"));
+      ${(()=>{ const rang=st=>G.findIndex(g=>g[0]===st); const chaleurDe=p=>(p.presence==="venu"&&!["A dit oui","Lien d'inscription envoyé"].includes(p.statut)?0:1)*10+(ordreCh[p.chaleur||""]??2);
+        const ps=[...L].sort((a,b)=>(chaleurDe(a)-chaleurDe(b))||(rang(a.statut)-rang(b.statut))||(a.prenom||"").localeCompare(b.prenom||"","fr"));
         return ps.length?`<div class="leg-int">${G.map(([st,titre])=>{const n=L.filter(p=>p.statut===st).length;return n?`<span style="--sc:${COULEUR[st]}"><i></i>${titre} <b>${n}</b></span>`:"";}).join("")}</div><div class="list">${ps.map(p=>{const g=G.find(x=>x[0]===p.statut);return carte(p).replace('<div class="nom">',`<span class="leg-int pill" style="--sc:${COULEUR[p.statut]}"><span><i></i>${g?g[1]:esc(p.statut)}</span></span><div class="nom">`);}).join("")}</div>`:""; })()}
       ${!L.length?`<div class="vide" style="padding:30px">Personne pour l'instant. Les fiches « Intéressé(e) », « A dit oui » et « Lien d'inscription envoyé » arrivent ici toutes seules.</div>`:""}`;
     brancherFiltres();
@@ -3427,7 +3521,10 @@ function renderInterne(){
 
   else if(vue==="calendrier"){
     m.innerHTML=blocCalendly(false)+vueCalendrier(actifs);
-    $("#passes").onclick=()=>{ voirPasses=!voirPasses; render(); };
+    if($("#passes")) $("#passes").onclick=()=>{ voirPasses=!voirPasses; render(); };
+    m.querySelectorAll("[data-calm]").forEach(b=>b.onclick=()=>{ calMode=b.dataset.calm; calDecal=0; render(); });
+    m.querySelectorAll("[data-semd]").forEach(b=>b.onclick=()=>{ calDecal+=Number(b.dataset.semd); render(); });
+    m.querySelectorAll("[data-semid]").forEach(b=>b.onclick=()=>{ if(b.dataset.sempart) ouvrirFiche(b.dataset.semid); else { calMode="liste"; render(); allerAFiche(b.dataset.semid); } });
     brancherFiltres();
   }
 
@@ -3468,10 +3565,10 @@ function renderInterne(){
       ${vue==="prospect"?blocIndeed()+blocStats():vue==="partenaire"?blocStatsPartenaires():""}
       ${barreFiltres()}
       ${vue==="prospect"?barreRapide()+legendeCouleurs():""}
-      <div class="aide">${liste.length} ${liste.length>1?t.label.toLowerCase():t.un}</div>
-      ${groupes.length?groupes.map(g=>{
+      ${vue==="prospect"&&groupes.length?`<div class="etapes" id="etapes"><button data-etape="" class="${!etapeP?"on":""}">Toutes <b>${liste.length}</b></button>${groupes.map(g=>{ const nr=g.ps.filter(p=>alertesDe(p).some(a=>a.niv==="rouge")).length; return `<button data-etape="${esc(g.s)}" class="${etapeP===g.s?"on":""}" style="--sc:${COULEUR[g.s]||"#2E5A40"}"><i></i>${esc(g.s)} <b>${g.ps.length}</b>${nr?`<b class="r">${nr}</b>`:""}</button>`; }).join("")}</div>`:`<div class="aide">${liste.length} ${liste.length>1?t.label.toLowerCase():t.un}</div>`}
+      ${groupes.length?groupes.filter(g=>vue!=="prospect"||!etapeP||g.s===etapeP).map(g=>{
         const nbR=g.ps.filter(p=>alertesDe(p).some(a=>a.niv==="rouge")).length;
-        const cle=vue+"|"+g.s, ouvert=filtre||(vue==="prospect"&&filtreRapide)||g.ps.some(p=>p.id===editId)?true:!fermes.has(cle);
+        const cle=vue+"|"+g.s, ouvert=filtre||(vue==="prospect"&&filtreRapide)||g.ps.some(p=>p.id===editId)?true:vue==="prospect"?(etapeP===g.s||ouvertsP.has(cle)):!fermes.has(cle);
         return `<details class="groupe${vue==="partenaire"&&g.s==="Inactive"?" rouge-g":""}" data-cle="${esc(cle)}" ${ouvert?"open":""} ${vue==="prospect"?`style="--sc:${COULEUR[g.s]||"#2E5A40"}"`:""}>
           <summary>${esc(g.s)} <span class="cnt">${g.ps.length}</span>${nbR?`<span class="red">${nbR} à faire</span>`:""}</summary>
           <div class="list">${ouvert?g.ps.map(p=>carte(p)).join(""):""}</div></details>`;
@@ -3494,11 +3591,12 @@ function renderInterne(){
       go();
     };
     m.querySelectorAll("details.groupe:not(.acc-grp)").forEach(d=>d.addEventListener("toggle",()=>{
-      const cle=d.dataset.cle; if(d.open) fermes.delete(cle); else fermes.add(cle);
+      const cle=d.dataset.cle; if(cle.startsWith("prospect|")){ if(d.open) ouvertsP.add(cle); else ouvertsP.delete(cle); if(d.open && !d.querySelector(".card")) render(); return; } if(d.open) fermes.delete(cle); else fermes.add(cle);
       try{ localStorage.setItem("de_fermes",JSON.stringify([...fermes])); }catch(e){}
       if(d.open && !d.querySelector(".card")) render();
     }));
     $("#copy").onclick=()=>copierTableau(liste);
+    m.querySelectorAll("[data-etape]").forEach(b=>b.onclick=()=>{ etapeP=b.dataset.etape; render(); });
     if(vue==="prospect") brancherStats();
     brancherFiltres();
   }
