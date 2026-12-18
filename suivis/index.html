@@ -80,6 +80,13 @@ h2::after{content:"";flex:1;height:1px;background:var(--or);opacity:.5}
 .md-n{flex:1;min-width:0;display:flex;flex-direction:column}.md-n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.md-n small{color:var(--gris,#6E7A72);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .md-d{min-width:0}.md-vide{background:var(--blanc,#fff);border:1px solid var(--ligne,#E8E0CF);border-radius:14px;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--gris,#6E7A72)}.md-vide b{font-size:20px;color:var(--vert,#1F3D2B)}
 .groupe{margin-top:12px}
+.nav-plus{position:absolute;z-index:999;background:#fff;border:1px solid var(--ligne,#E8E0CF);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:6px;display:flex;flex-direction:column;min-width:200px}.nav-plus[hidden]{display:none}.nav-plus button{border:0;background:none;text-align:left;padding:10px 12px;border-radius:8px;font:inherit;font-weight:700;color:var(--vert);cursor:pointer}.nav-plus button:hover{background:#F7F1E3}
+.msg.bleu{background:#FFF1DE!important;color:#A35A00!important}
+.msg.vert,.chip.ok{background:#E3F4EA;color:#1B6B3E}
+h2,.pf-t{color:#A07A28!important}
+.btn,.btn.small{border-radius:10px!important}.btn.small{min-height:34px;padding:6px 12px;font-size:13.5px}
+.eq-dash{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.eq-dash .d{background:#fff;border:1px solid var(--ligne,#E8E0CF);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}.eq-dash .d span{font-size:12px;font-weight:700;color:var(--gris,#6E7A72);text-transform:uppercase;letter-spacing:.04em}.eq-dash .d b{font-family:'Playfair Display',serif;font-size:28px;color:var(--vert);line-height:1.1}.eq-dash .d small{font-size:12px;color:var(--gris,#6E7A72)}.eq-dash .d.rouge{border-color:#F3B9B4;background:#FFF6F5}.eq-dash .d.rouge b{color:#B3261E}.eq-dash .d .lienb{margin-left:0;align-self:flex-start}
+@media(max-width:700px){.eq-dash{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .x-pts{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.x-pt{border:1px solid var(--ligne,#E8E0CF);background:#fff;border-radius:999px;padding:5px 11px;font-size:13px;color:var(--gris,#6E7A72);cursor:pointer}.x-pt b{color:var(--vert,#1F3D2B);font-size:14px}.x-pt.on{background:var(--vert,#1F3D2B);color:#F5EDD8;border-color:var(--vert,#1F3D2B)}.x-pt.on b{color:#E8CF8C}.x-pt:not([data-feq]){cursor:default}
 .eq-resume .eq-tuile{padding:7px 10px}.eq-resume .eq-tuile b{font-size:19px}
 .md-vide{min-height:110px!important;background:transparent!important;border-style:dashed!important}
@@ -564,11 +571,14 @@ details.groupe>summary .cnt{background:var(--sc,var(--vert))}
     <button data-v="reseaux">📱 Réseaux</button>
     <button data-v="objectifs">🎯 Objectifs</button>
     <button data-v="calendrier">📅 Calendrier RDV<span class="badge or" id="bCal" hidden></span></button>
-    <button data-v="archives">🗄️ Archives</button>
-    <button data-v="import">📂 Import Excel</button>
-    <button data-v="aide">❓ Mode d'emploi</button>
-    <button data-v="reglages">⚙️ Réglages</button>
+    <button id="navPlusB" data-v="__plus">⚙️ Plus ▾</button>
   </nav>
+  <div id="navPlus" class="nav-plus" hidden>
+    <button data-vp="archives">🗄️ Archives</button>
+    <button data-vp="import">📂 Import Excel</button>
+    <button data-vp="aide">❓ Mode d'emploi</button>
+    <button data-vp="reglages">⚙️ Réglages</button>
+  </div>
 </header>
 <main id="main"></main>
 <div class="overlay" id="ov"><div class="modal" id="modal"></div></div>
@@ -780,8 +790,7 @@ function alertesDe(p){
     const [,mm,jj]=p.anniversaire.split("-"); const t=new Date(); t.setHours(0,0,0,0);
     let prochain=new Date(t.getFullYear(),+mm-1,+jj); if(prochain<t) prochain=new Date(t.getFullYear()+1,+mm-1,+jj);
     const dj=Math.round((prochain-t)/JOUR);
-    if(dj===0) out.push({niv:"rouge",tri:now,txt:`🎂 C'est son anniversaire aujourd'hui !`});
-    else if(dj<=3) out.push({niv:"bleu",tri:prochain.getTime(),txt:`🎂 Anniversaire ${dj===1?"demain":"dans "+dj+" jours"} (${prochain.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})})`});
+    if(dj===0) out.push({niv:"rouge",tri:now,txt:`🎂 C'est son anniversaire aujourd'hui ! Souhaite-le-lui 🎉`});
   }
   if(p.prochaineRelance){
     const d=new Date(p.prochaineRelance+"T09:00");
@@ -803,8 +812,12 @@ function allerAFiche(id){
   setTimeout(()=>{ const c=document.getElementById("carte-"+id); if(!c) return;
     c.scrollIntoView({behavior:"smooth",block:"center"}); c.classList.add("brille"); setTimeout(()=>c.classList.remove("brille"),2200); },80);
 }
-function allerA(v){ if(v==="accueil"){ rechAcc=""; ouvertsAcc.clear&&ouvertsAcc.clear(); } vue=v; editId=null; ficheId=null; document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===v)); filtre=""; render(); window.scrollTo(0,0); }
+function allerA(v){ if(v==="accueil"){ rechAcc=""; ouvertsAcc.clear&&ouvertsAcc.clear(); } vue=v; editId=null; ficheId=null; document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===v||(x.dataset.v==="__plus"&&["archives","import","aide","reglages"].includes(v)))); filtre=""; render(); window.scrollTo(0,0); }
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>allerA(b.dataset.v));
+{ const pb=document.getElementById("navPlusB"), pm=document.getElementById("navPlus");
+  if(pb&&pm){ pb.onclick=e=>{ e.stopPropagation(); const r=pb.getBoundingClientRect(); pm.style.top=(r.bottom+window.scrollY+4)+"px"; pm.style.left=Math.max(8,Math.min(r.left,window.innerWidth-220))+"px"; pm.hidden=!pm.hidden; };
+    pm.querySelectorAll("[data-vp]").forEach(b=>b.onclick=()=>{ pm.hidden=true; allerA(b.dataset.vp); pb.classList.add("on"); });
+    document.addEventListener("click",e=>{ if(!pm.hidden && !e.target.closest("#navPlus")) pm.hidden=true; }); } }
 function renderSafe(){ const ae=document.activeElement; if((editId && $("#f")) || (ae && ae.closest && ae.closest(".classer, .obj-form, #qa, .pf-saisie, .rt-form, .pp"))){ attenteRender=true; return; } render(); }
 
 function optionsStatut(p){
@@ -1550,13 +1563,13 @@ function vueEquipe(md){
   { const tr=tris[triEq]||tris.surveiller, ina=p=>p.statut==="Inactive"?1:0; L.sort((a,b)=>ina(a)-ina(b)||tr(a,b)); }
   return `
     <div class="acc-tete"><div><h2 style="margin:0">🤝 Mon équipe</h2><div class="aide">${tousP.length} partenaire${tousP.length>1?"s":""} · chiffres saisis pour ${nR} sur ${P.length} en ${esc(moisNom(m).toLowerCase())}</div></div>${navMois()}</div>
-    <div class="eq-resume">
-      <div class="eq-tuile large"><span>CA de l'équipe</span><b>${euros(ca)}</b><small style="display:block">${nb(ptsEqTot)} PT × 1,20 €</small>${obj?`<small>${Math.round(ca*100/obj)} % de ${euros(obj)}</small><div class="barre"><i style="width:${pc}%"></i></div>`:""}<button class="lienb" style="margin-left:0" data-pf="objEq">${obj?"Modifier l'objectif":"Fixer un objectif"}</button></div>
-      <div class="eq-tuile"><span>Ventes</span><b>${nb(tot("ventes"))}</b></div>
-      <div class="eq-tuile"><span>Nouveaux clients</span><b>${nb(tot("clients"))}</b></div>
-      <div class="eq-tuile"><span>Recrues</span><b>${nb(tot("recrues"))}</b></div>
-      ${(()=>{ return `<div class="eq-tuile"><span>Points de l'équipe</span><b>${nb(ptsEqTot)}</b><button class="lienb" style="margin-left:0" data-pf="nosPts">Nos points</button></div>`; })()}
-    </div>
+    ${(()=>{ const rec=tousP.filter(p=>(p.inscritLe||"").slice(0,7)===m).length, ar=fileChainePart().length;
+      return `<div class="eq-dash">
+      <div class="d"><span>CA de l'équipe</span><b>${euros(ca)}</b><small>${nb(ptsEqTot)} PT × 1,20 €${obj?` · ${Math.round(ca*100/obj)} % de ${euros(obj)}`:""}</small>${obj?`<div class="barre"><i style="width:${pc}%"></i></div>`:""}<button class="lienb" data-pf="objEq">${obj?"Modifier l'objectif":"Fixer un objectif"}</button></div>
+      <div class="d"><span>Points de l'équipe</span><b>${nb(ptsEqTot)}</b><small>avec nos points perso</small><button class="lienb" data-pf="nosPts">Nos points</button></div>
+      <div class="d"><span>Recrues du mois</span><b>${rec}</b><small>inscrites en ${esc(moisNom(m).toLowerCase())}</small></div>
+      <div class="d ${ar?"rouge":""}"><span>À recontacter</span><b>${ar}</b><small>sans nouvelles ou à suivre</small>${ar?`<button class="btn small or" data-chaine="partenaires" style="margin-top:4px;align-self:flex-start">▶️ Commencer</button>`:""}</div>
+    </div>`; })()}
     ${tuilesOrga(P)}
     <details class="saisie eq-ajout"><summary>＋ Ajouter une partenaire</summary>
       <form id="qaP" class="row pf-saisie">
