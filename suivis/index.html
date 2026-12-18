@@ -80,9 +80,12 @@ h2::after{content:"";flex:1;height:1px;background:var(--or);opacity:.5}
 .md-n{flex:1;min-width:0;display:flex;flex-direction:column}.md-n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.md-n small{color:var(--gris,#6E7A72);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .md-d{min-width:0}.md-vide{background:var(--blanc,#fff);border:1px solid var(--ligne,#E8E0CF);border-radius:14px;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--gris,#6E7A72)}.md-vide b{font-size:20px;color:var(--vert,#1F3D2B)}
 .groupe{margin-top:12px}
+.card .actions{position:relative}.crayon{margin-left:auto;width:36px;height:36px;border-radius:50%;border:1px solid #E4DCC8;background:#fff;font-size:16px;cursor:pointer;flex:0 0 auto}.crayon:hover{background:#F7F1E3}
+.card select.statut{font-size:14.5px!important;padding:7px 12px!important;max-width:250px!important;min-height:38px}
+.card .p-res{margin:4px 0}
 .etapes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px 0 6px;padding-bottom:2px}.etapes button{flex:0 0 auto;border:1px solid #E4DCC8;background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:700;color:var(--vert);cursor:pointer;display:flex;align-items:center;gap:6px}.etapes button i{width:9px;height:9px;border-radius:50%;background:var(--sc,#2E5A40)}.etapes button b{background:#F1EADB;border-radius:999px;padding:0 7px;font-size:12px}.etapes button.on{background:var(--vert);color:#fff;border-color:var(--vert)}.etapes button.on b{background:rgba(255,255,255,.2)}.etapes button .r{color:#fff;background:#B3261E}
 .p-res{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.p-res span{background:#F7F1E3;border-radius:8px;padding:3px 8px;font-size:12.5px}.p-res span.rouge{background:#FDECEA;color:#B3261E;font-weight:700}.p-res span.or{background:#FFF1DE;color:#A35A00;font-weight:700}
-.frise{display:flex;align-items:flex-end;gap:8px;height:96px;margin-top:10px;padding:6px 4px 0;border-top:1px dashed #E4DCC8}.frise div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px}.frise i{width:70%;max-width:38px;border-radius:6px 6px 2px 2px;background:#C9A24A;min-height:3px}.frise div.cur i{background:var(--vert)}.frise b{font-size:11.5px}.frise small{font-size:11px;color:#6E7A72;text-transform:capitalize}.frise-t{font-size:12px;font-weight:700;color:#6E7A72;margin-top:10px}
+.frise{display:flex;align-items:flex-end;gap:8px;height:96px;margin-top:10px;padding:6px 4px 0;border-top:1px dashed #E4DCC8}.frise div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px}.frise i{width:70%;max-width:38px;border-radius:6px 6px 2px 2px;background:#C9A24A;min-height:3px}.frise div.cur i{background:var(--vert)}.frise b{font-size:11.5px}.frise small{font-size:11px;color:#6E7A72;text-transform:capitalize}.courbe{width:100%;max-width:420px;height:72px;display:block;margin-top:4px;overflow:visible}.frise-t{font-size:12px;font-weight:700;color:#6E7A72;margin-top:10px}
 .cal-mode{display:flex;gap:6px;margin:8px 0}.cal-mode button{border:1px solid #E4DCC8;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;color:var(--vert);cursor:pointer}.cal-mode button.on{background:var(--vert);color:#fff}
 .sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.sem-j{background:#fff;border:1px solid #E4DCC8;border-radius:12px;padding:6px;min-height:120px}.sem-j.auj{border:2px solid #C9A24A;background:#FFFBF1}.sem-j h4{margin:0 0 6px;font-size:12.5px;color:var(--vert);text-align:center;text-transform:capitalize}.sem-e{display:block;width:100%;text-align:left;border:0;border-left:4px solid var(--sc);background:color-mix(in srgb,var(--sc) 12%,#fff);border-radius:7px;padding:4px 6px;margin-bottom:4px;font:inherit;font-size:12px;cursor:pointer;line-height:1.25}.sem-e b{display:block;font-size:11.5px}.sem-nav{display:flex;align-items:center;justify-content:space-between;margin:6px 0 10px}.sem-leg{display:flex;flex-wrap:wrap;gap:10px;font-size:12.5px;margin-bottom:8px}.sem-leg span{display:flex;align-items:center;gap:5px}.sem-leg i{width:10px;height:10px;border-radius:3px;background:var(--sc)}
 @media(max-width:800px){.sem{grid-template-columns:1fr}.sem-j{min-height:0}.sem-j h4{text-align:left}}
@@ -1066,7 +1069,7 @@ function carte(p, al, avecType){
   if(type==="prospect"){
     { const cn=p.canal||"WhatsApp"; det.push(`<button class="chip canal ${cn==="WhatsApp"?"wa":""}" data-act="canal" data-id="${p.id}" title="Toucher pour passer en ${cn==="WhatsApp"?"SMS":"WhatsApp"}">${cn==="WhatsApp"?"🟢 WhatsApp":"✉️ SMS"}</button>`); }
     { const d=type==="prospect"?doublons(p):[]; if(d.length) chips.push(`<span class="chip" style="background:#FDECEF;color:#B0263E;border-color:transparent" title="Même numéro">⚠️ Doublon : ${esc(d.map(x=>x.prenom+" "+(x.nom||"")+(x.archive?" (archives)":"")).join(", "))}</span>`); }
-    { const sc=srcDe(p); chips.push(`<span class="chip src ${sc==="France Travail"?"ft":"in"}">${sc==="France Travail"?"🇫🇷 France Travail":sc==="Indeed"?"🔵 Indeed":"📌 "+esc(sc)}</span>`); }
+    if(false){ const sc=srcDe(p); chips.push(`<span class="chip src ${sc==="France Travail"?"ft":"in"}">${sc==="France Travail"?"🇫🇷 France Travail":sc==="Indeed"?"🔵 Indeed":"📌 "+esc(sc)}</span>`); }
     if(p.candidatureLe) det.push(`<span class="chip">${srcDe(p)==="France Travail"?"📥 Ajouté(e) le":"📥 Candidature du"} ${frDate(p.candidatureLe)}</span>`);
     if(p.poste) det.push(`<span class="chip">${esc(p.poste)}</span>`);
     if(p.contacteLe) det.push(`<span class="chip">Contacté(e) le ${frDate(p.contacteLe)}</span>`);
@@ -1106,11 +1109,10 @@ function carte(p, al, avecType){
     ${type==="prospect"&&!p.archive?(()=>{ const dm=[p.derniereRelance,p.contacteLe].filter(Boolean).map(x=>x.slice(0,10)).sort().pop(), j=joursDepuis(dm), r=rdvDT(p), pr=p.prochaineRelance;
       const nx=r&&r.getTime()>Date.now()?`<span class="or">📅 Visio ${frDateHeure(r)}</span>`:pr?`<span class="${pr<=today()?"rouge":"or"}">🔁 Relance ${pr<today()?"en retard ("+frDate(pr)+")":pr===today()?"aujourd'hui":"le "+frDate(pr)}</span>`:"";
       return `<div class="p-res"><span>📥 ${esc(srcDe(p)||"–")}</span><span class="${j!=null&&j>=3&&!nx?"rouge":""}">💬 Dernier message : ${dm?(j===0?"aujourd'hui":j===1?"hier":"il y a "+j+" j"):"aucun"}</span>${nx}</div>`; })():""}
-    ${p.statut?`<div class="statut-gros" style="--sg:${col||"#2E5A40"}">${esc(lib(p.statut))}${p.statut==="Plus tard"&&p.prochaineRelance?` <small>→ le ${frDate(p.prochaineRelance)}</small>`:""}</div>`:""}
-    ${!p.archive&&["Intéressé(e)","Plus tard"].includes(p.statut)?`<label class="rel-date">📅 Je la relance le <input type="date" data-reldate="${p.id}" value="${esc(p.prochaineRelance||"")}" min="${today()}"></label>`:""}
+
     ${p.aVerifier&&!p.archive?`<div class="verif-b"><span class="aide">🔍 Vérifié ? Choisis l'étiquette :</span>${[["Intéressé(e)","💚 Intéressé(e)"],["Autofinancement proposé","💶 Autofinancement"],["A dit oui","✨ A dit oui"],["Lien d'inscription envoyé","🎟️ Lien envoyé"],["Plus tard","⏰ Plus tard"],["Pas intéressé(e)","✖️ Pas intéressé(e)"]].map(([v,l])=>`<button class="btn small ${p.statut===v?"or":"ghost"}" data-verif="${p.id}" data-st="${esc(v)}">${l}</button>`).join("")}</div>`:""}
-    ${chips.length?`<div class="chips">${chips.join("")}</div>`:""}
-    ${al.map(a=>`<div class="msg ${a.niv}">${esc(a.txt)}</div>`).join("")}
+    ${(()=>{ const ch=type==="prospect"?chips.filter(c=>/Doublon|compléter/.test(c)):chips; return ch.length?`<div class="chips">${ch.join("")}</div>`:""; })()}
+    ${(type==="prospect"?al.slice(0,1):al).map(a=>`<div class="msg ${a.niv}">${esc(a.txt)}</div>`).join("")}
     ${aClasser(p)&&vue!=="prospect"?boiteClasser(p):""}
     ${type==="prospect" && !(ouvertsAcc.has(p.id)&&vue==="accueil")
       ? (cases.length||det.length||p.notes?`<details class="det-carte"><summary>📋 Plus d'infos${p.notes?" · notes":""}</summary>${cases.length?`<div class="chips">${cases.join("")}</div>`:""}${det.length?`<div class="chips">${det.join("")}</div>`:""}${p.notes?`<div class="notes" data-act="notes">${esc(p.notes)}</div>`:""}</details>`:"")
@@ -1119,13 +1121,9 @@ function carte(p, al, avecType){
       ${p.archive
         ? `<button class="btn small" data-act="restaurer" data-id="${p.id}">↩ Restaurer</button><button class="btn small ghost" data-act="suppr" data-id="${p.id}">Supprimer</button>`
         : `${al.some(a=>a.archiver) ? `<button class="btn grand danger" data-act="archiver2" data-id="${p.id}">📦 Ranger dans les archives</button>`
-            : type==="prospect" ? `<button class="btn grand msgb" data-act="message" data-id="${p.id}">💬 ${esc((msgsPour(p).find(m=>m.id===msgConseille(p))||{titre:"Envoyer un message"}).titre)}</button><button class="btn grand or" data-act="suivante" data-id="${p.id}">➡️ Étape suivante <small>(déjà envoyé sur WhatsApp)</small></button><button class="btn grand ghost" data-act="maj" data-id="${p.id}">✏️ Mettre à jour</button>${dernierMsg(p)?`<div class="aide">✉️ Dernier message : ${esc(dernierMsg(p))}</div>`:""}`
-            : `<button class="btn grand or" data-act="relance" data-id="${p.id}">✓ ${type==="partenaire"?"Coaching / appel fait":"Relance faite"}</button>`}
-           ${type==="prospect"&&!al.some(a=>a.archiver)?"":`<details class="plus-act"><summary title="Autres actions">•••</summary><div class="plus-menu">
-             ${type==="prospect"&&!al.some(a=>a.archiver)?"":type==="prospect"?`<button class="btn small msgb" data-act="message" data-id="${p.id}">💬 Envoyer un message</button>`:""}
-             ${type==="prospect"?`<button class="btn small ghost" data-act="relance" data-id="${p.id}">📞 ${al.some(a=>a.archiver)?"Elle a répondu":"Relance faite / elle a répondu"}</button>`:""}
-             <button class="btn small ghost" data-act="edit" data-id="${p.id}">✏️ Modifier la fiche</button>
-           </div></details>`}`}
+            : type==="prospect" ? `<button class="btn small msgb" data-act="message" data-id="${p.id}">💬 ${esc((msgsPour(p).find(m=>m.id===msgConseille(p))||{titre:"Message"}).titre)}</button><button class="btn small or" data-act="suivante" data-id="${p.id}" title="J'ai déjà envoyé le message sur WhatsApp">➡️ Étape suivante</button>`
+            : `<button class="btn small or" data-act="relance" data-id="${p.id}">✓ ${type==="partenaire"?"Coaching / appel fait":"Relance faite"}</button>`}
+           <button class="crayon" data-act="${type==="prospect"?"maj":"edit"}" data-id="${p.id}" title="Mettre à jour la fiche">✏️</button>`}
     </div>
   </div>`;
 }
@@ -1192,7 +1190,7 @@ document.addEventListener("click",e=>{
   ouvertsAcc.add(d.dataset.deplie); render();
 });
 /* ---------- Filtres rapides (Prospects) ---------- */
-let filtreRapide="", etapeP="", ouvertsP=new Set();
+let filtreRapide="", etapeI="", etapeP="", ouvertsP=new Set();
 const RAPIDES=[["","Tous"],["afaire","🔔 À faire"],["contacter","📥 À contacter"],["visio","📅 Visio dans les 7 jours"],["absent","🟠 Pas venus"],["autofin","💶 Autofinancement"],["tard","⏰ Plus tard"]];
 function passeRapide(p){
   const f=filtreRapide; if(!f) return true;
@@ -1292,13 +1290,13 @@ function vueCalendrier(actifs){
   const ps=grouper(passes).sort((a,b)=>b[0].localeCompare(a[0]));
   const modeB=`<div class="cal-mode" id="calMode"><button data-calm="liste" class="${calMode==="liste"?"on":""}">📋 Liste</button><button data-calm="semaine" class="${calMode==="semaine"?"on":""}">🗓️ Semaine</button></div>`;
   if(calMode==="semaine"){ const l=new Date(auj+"T12:00"); l.setDate(l.getDate()-((l.getDay()+6)%7)+7*calDecal); const J=[...Array(7)].map((_,i)=>{ const d=new Date(l); d.setDate(l.getDate()+i); return isoDate(d); });
-    const coul=e=>e.calNR?"#2D7FC1":e.ptPart?"#8A4FF0":/collecti/i.test((e.notes||"")+(e.rdvType||"")+(e.calType||""))?"#E5262B":"#14A85A";
-    const ent=e=>{ const nom=e.calNR?e.x.inv.name:e.ptPart?(e.p.prenom+" "+(e.p.nom||"")):(e.prenom+" "+(e.nom||"")), id=e.calNR?"":e.ptPart?e.p.id:e.id; const quoi=e.calNR?"Calendly · sans fiche":e.ptPart?"Coaching partenaire":(e.presence==="venu"?"✓ venu(e) · ":"")+"Visio";
+    const coul=e=>e.calNR&&!(e.rdvHeure||"").startsWith("17:")?"#2D7FC1":e.ptPart?"#8A4FF0":(/collecti/i.test((e.notes||"")+(e.rdvType||"")+(e.calType||""))||(e.rdvHeure||"").startsWith("17:"))?"#E5262B":"#14A85A";
+    const ent=e=>{ const nom=e.calNR?e.x.inv.name:e.ptPart?(e.p.prenom+" "+(e.p.nom||"")):(e.prenom+" "+(e.nom||"")), id=e.calNR?"":e.ptPart?e.p.id:e.id; const coll=(e.rdvHeure||"").startsWith("17:")||(e.calNR&&(e.heure||"").startsWith("17:")); const quoi=e.calNR?(coll?"Collective · sans fiche":"Calendly · sans fiche"):e.ptPart?"Coaching partenaire":(e.presence==="venu"?"✓ venu(e) · ":"")+(coll?"Collective":"Visio");
       return `<button class="sem-e" style="--sc:${coul(e)}" ${id?`data-semid="${id}" data-sempart="${e.ptPart?1:""}"`:""}><b>${(e.rdvHeure||"").replace(":","h")||"–"} · ${esc(quoi)}</b>${esc(nom)}</button>`; };
     const tousR=avecRdv;
     return `<h2>📅 Calendrier des RDV</h2>${modeB}
       <div class="sem-nav"><button class="btn small ghost" data-semd="-1">‹ Semaine d'avant</button><b>Semaine du ${frDate(J[0])}${calDecal?"":" (cette semaine)"}</b><button class="btn small ghost" data-semd="1">Semaine d'après ›</button></div>
-      <div class="sem-leg"><span style="--sc:#14A85A"><i></i>Visio</span><span style="--sc:#E5262B"><i></i>Présentation collective</span><span style="--sc:#8A4FF0"><i></i>Coaching partenaire</span><span style="--sc:#2D7FC1"><i></i>Calendly sans fiche</span></div>
+      <div class="sem-leg"><span style="--sc:#14A85A"><i></i>Visio</span><span style="--sc:#E5262B"><i></i>Présentation collective (17h)</span><span style="--sc:#8A4FF0"><i></i>Coaching partenaire</span><span style="--sc:#2D7FC1"><i></i>Calendly sans fiche</span></div>
       <div class="sem">${J.map(d=>{ const L=tousR.filter(e=>e.rdvDate===d).sort((a,b)=>(a.rdvHeure||"99").localeCompare(b.rdvHeure||"99")); return `<div class="sem-j ${d===auj?"auj":""}"><h4>${new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})}</h4>${L.map(ent).join("")||`<small class="mut">—</small>`}</div>`; }).join("")}</div>`;
   }
   return `<h2>📅 Calendrier des RDV</h2>${modeB}
@@ -1824,7 +1822,9 @@ function vueFiche(p){
     ${(()=>{ const Ms=[]; const d0=new Date(today().slice(0,7)+"-15T12:00"); for(let i=5;i>=0;i--){ const d=new Date(d0); d.setMonth(d.getMonth()-i); Ms.push(isoDate(d).slice(0,7)); }
       const V=Ms.map(k=>({k,v:val(p,k,"points")})); if(!V.some(x=>x.v!=null)) return ""; const mx=Math.max(...V.map(x=>x.v||0),1), cur=today().slice(0,7);
       const tend=(()=>{ const a=V.filter(x=>x.v!=null); if(a.length<2) return ""; const x=a[a.length-1].v, y=a[a.length-2].v; return x>y?" · ↗️ en hausse":x<y?" · ↘️ en baisse":" · ➡️ stable"; })();
-      return `<div class="frise-t">⭐ Ses points sur 6 mois${tend}</div><div class="frise">${V.map(x=>`<div class="${x.k===cur?"cur":""}"><b>${x.v!=null?nb(x.v):"–"}</b><i style="height:${Math.round((x.v||0)*64/mx)}px"></i><small>${new Date(x.k+"-15T12:00").toLocaleDateString("fr-FR",{month:"short"})}</small></div>`).join("")}</div>`; })()}
+      const W=300,H=54, pts=V.map((x,i)=>[Math.round(10+i*(W-20)/5), x.v==null?null:Math.round(H-8-(x.v*(H-20)/mx))]);
+      const ligneP=pts.filter(p=>p[1]!=null).map(p=>p.join(",")).join(" ");
+      return `<div class="frise-t">⭐ Ses points sur 6 mois${tend}</div><svg class="courbe" viewBox="0 0 ${W} ${H+14}" preserveAspectRatio="none"><polyline points="${ligneP}" fill="none" stroke="#C9A24A" stroke-width="2.5" stroke-linejoin="round"/>${pts.map((p,i)=>`${p[1]!=null?`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${V[i].k===cur?"#1F3D2B":"#C9A24A"}"/><text x="${p[0]}" y="${p[1]-6}" text-anchor="middle" font-size="9" font-weight="700" fill="#1F3D2B">${nb(V[i].v)}</text>`:""}<text x="${p[0]}" y="${H+12}" text-anchor="middle" font-size="9" fill="#6E7A72">${new Date(V[i].k+"-15T12:00").toLocaleDateString("fr-FR",{month:"short"})}</text>`).join("")}</svg>`; })()}
     ${al.map(a=>`<div class="msg ${a.niv}" style="margin-top:8px">${esc(a.txt)}</div>`).join("")}
   </section>
 
@@ -3191,7 +3191,7 @@ function vueObjectifs(){ const O=o27();
     const barre=(n,obj,l,sous)=>{ const v=Math.min(100,obj?n*100/obj:100); return `<div class="obj"><div class="obj-l"><span>${l}</span><b>${n} / ${obj}</b></div><div class="obj-b"><i style="width:${v}%;background:${v>=100?"#23864F":q[4]}"></i></div>${sous?`<div class="small mut" style="margin:2px 0 8px">${sous}</div>`:""}</div>`; };
     const reste=(fait,obj,jours,u)=>obj<=fait?"✅ objectif atteint":jours===1?`il en reste <b>${obj-fait} à faire aujourd'hui</b> (dernier jour)`:jours?`il reste ${obj-fait}, soit environ <b>${Math.ceil((obj-fait)/jours)} ${u}</b>`:`il en manque ${obj-fait}`;
     { const x=O.mois[m]||{}, fait=ptsEquipeMois(m)||Number(x.pt)||0, but=c.p[2], manque=Math.max(0,but-fait), jR=oJours(auj,oFinMois(m));
-      h+=`<div class="cpt" style="background:${q[4]}"><div class="n">${manque?jR:"✓"}</div><div class="t">${manque?`<b>Plus que ${jR} jour${jR>1?"s":""} pour ${esc(q[0])}</b><br>Il manque <b>${manque.toLocaleString("fr-FR")} points</b> (${fait.toLocaleString("fr-FR")} / ${but.toLocaleString("fr-FR")}), soit ${Math.ceil(manque/jR).toLocaleString("fr-FR")} points par jour.`:`<b>${esc(q[0])} atteint ce mois-ci ! 🎉</b><br>${fait.toLocaleString("fr-FR")} points sur ${but.toLocaleString("fr-FR")}.`}</div></div>`; }
+      h+=`<div class="cpt" style="background:${q[4]}"><div class="n">${manque?jR:"✓"}</div><div class="t">${manque?`<b>Plus que ${jR} jour${jR>1?"s":""} pour ${esc(q[0])}</b><br>Il manque <b>${manque.toLocaleString("fr-FR")} points</b> (${fait.toLocaleString("fr-FR")} / ${but.toLocaleString("fr-FR")}), soit ${Math.ceil(manque/jR).toLocaleString("fr-FR")} points par jour.${["P","JL","SL"].includes(c.p[1])?`<br><small style="opacity:.9">🎯 Pour Team Leader : il manque ${Math.max(0,QC.TL[2]-fait).toLocaleString("fr-FR")} points, soit ${Math.ceil(Math.max(0,QC.TL[2]-fait)/jR).toLocaleString("fr-FR")} par jour.</small>`:""}`:`<b>${esc(q[0])} atteint ce mois-ci ! 🎉</b><br>${fait.toLocaleString("fr-FR")} points sur ${but.toLocaleString("fr-FR")}.`}</div></div>`; }
     if(Number(auj.slice(8))<=7) h+=vueBilanMois(moisAvant(m));
     { const jauge=(n,obj,l,c2,sous)=>{ const v=obj?Math.min(100,Math.round(n*100/obj)):0; return `<div class="ms-j"><div class="rond" style="--p:${v};--c:${v>=100?"#23864F":c2}"><div>${n}/${obj}</div></div><span>${l}</span><small>${sous}</small></div>`; };
       h+=`<div class="card ob-c" style="border-top:6px solid #C9A24A"><b class="ob-t">🗓️ Ma semaine</b><div class="ms-jauges">
@@ -3212,11 +3212,11 @@ function vueObjectifs(){ const O=o27();
       ${barre(R.venus,vm,"🎥 Présentes en visio (collectives + individuelles)",reste(R.venus,vm,resteM,"par jour de semaine d'ici la fin du mois"))}
       ${barre(R.inscrits,insM,"🤝 Inscrites",R.inscrits>=insM?"✅ objectif du mois atteint":`encore ${insM-R.inscrits} d'ici la fin du mois`)}
       <p class="small mut" style="margin:6px 0 0">Visios réservées ce mois-ci : <b>${R.rdv}</b>. Pense à cocher « venu » sur les fiches après chaque visio pour que le compteur soit juste.</p></details>`;
-    { const x=O.mois[m]||{}, auto=ptsEquipeMois(m), fait=auto||Number(x.pt)||0, but=c.p[2], resteP=Math.max(0,but-fait), jR=oJours(auj,oFinMois(m)), pp=c.pp, nbAuto=partenaires().filter(p=>p.statut!=="Inactive").length, nb=nbAuto||Number(x.membres)||Number(O.membres)||0, v=Math.min(100,fait*100/but);
-    h+=`<div class="card ob-c" style="border-top:6px solid ${q[4]}"><div class="row sp"><b class="ob-t">${esc(c.p[3])}</b><span class="ob-chip" style="background:${q[4]}">${q[0]} ${q[1]}</span></div>
+    for(const CB of [{but:c.p[2],titre:c.p[3],q,need:c.need},...(["P","JL","SL"].includes(c.p[1])?[{but:QC.TL[2],titre:"On vise aussi : Team Leader",q:QC.TL,need:Math.ceil(QC.TL[2]/c.pp)}]:[])]){ const q=CB.q, x=O.mois[m]||{}, auto=ptsEquipeMois(m), fait=auto||Number(x.pt)||0, but=CB.but, resteP=Math.max(0,but-fait), jR=oJours(auj,oFinMois(m)), pp=c.pp, nbAuto=partenaires().filter(p=>p.statut!=="Inactive").length, nb=nbAuto||Number(x.membres)||Number(O.membres)||0, v=Math.min(100,fait*100/but);
+    h+=`<div class="card ob-c" style="border-top:6px solid ${q[4]}"><div class="row sp"><b class="ob-t">${esc(CB.titre)}</b><span class="ob-chip" style="background:${q[4]}">${q[0]} ${q[1]}</span></div>
       <div class="obj" style="margin-top:10px"><div class="obj-l"><span>⭐ Points de l'équipe ce mois-ci</span><b>${fait.toLocaleString("fr-FR")} / ${but.toLocaleString("fr-FR")}</b></div><div class="obj-b"><i style="width:${v}%;background:${v>=100?"#23864F":q[4]}"></i></div>${auto?`<div class="small mut" style="margin-top:2px">Calculé tout seul avec les chiffres du back office (mis à jour chaque soir).</div>`:""}</div>
       <p class="small" style="margin:6px 0 0">${resteP?`Il reste <b>${resteP.toLocaleString("fr-FR")} points</b>, soit environ <b>${Math.ceil(resteP/jR)} points par jour</b> d'ici la fin du mois, ou l'équivalent de <b>${Math.ceil(resteP/pp)} commandes de ${pp} points</b>.`:"✅ Palier atteint ce mois-ci !"}</p>
-      <p class="small" style="margin:6px 0 0">👥 À ${pp} points par personne, il faut <b>${c.need} personnes</b> dans l'équipe. Vous êtes <b>${nb}</b>${nb>=c.need?" : c'est suffisant, il faut que chacun fasse ses "+pp+" points.":` : il en manque <b>${c.need-nb}</b>.`}</p>
+      <p class="small" style="margin:6px 0 0">👥 À ${pp} points par personne, il faut <b>${CB.need} personnes</b> dans l'équipe. Vous êtes <b>${nb}</b>${nb>=CB.need?" : c'est suffisant, il faut que chacun fasse ses "+pp+" points.":` : il en manque <b>${CB.need-nb}</b>.`}</p>
       ${auto?`<p class="small mut" style="margin:6px 0 0">👥 ${nb} partenaires actives comptées toutes seules (les « Inactive » ne comptent pas). Rien à remplir.</p>`:`<form id="obPts" class="ob-g" style="align-items:end"><label class="small">Points du back office aujourd'hui<input type="number" name="pt" value="${esc(x.pt??"")}"></label><label class="small">Personnes dans l'équipe<input type="number" name="membres" value="${esc(x.membres??nb)}"></label><button class="btn small or">Mettre à jour</button></form>`}</div>`; }
     const T=calculStats("tout",""); const tx=(a,b)=>b?Math.round(a*100/b):0;
     h+=`<div class="card ob-c"><b class="ob-t" style="font-size:16px">📈 Vos taux réels (depuis le début)</b>
@@ -3509,13 +3509,15 @@ function renderInterne(){
   else if(vue==="interesses"){
     const G=[["Lien d'inscription envoyé","🎟️ Lien d'inscription envoyé"],["A dit oui","✨ Ont dit oui"],["Autofinancement proposé","💶 Autofinancement proposé"],["Intéressé(e)","💚 Intéressé(e)s"]];
     const ordreCh={chaud:0,tiede:1,"":2,froid:3};
-    const L=actifs.filter(p=>(p.type||"prospect")==="prospect" && G.some(g=>g[0]===p.statut) && !p.aVerifier && passeFiltres(p)), nV=actifs.filter(p=>p.aVerifier).length;
+    const L0=actifs.filter(p=>(p.type||"prospect")==="prospect" && G.some(g=>g[0]===p.statut) && !p.aVerifier && passeFiltres(p)), nV=actifs.filter(p=>p.aVerifier).length;
+    if(etapeI && !L0.some(p=>p.statut===etapeI)) etapeI=""; const L=L0.filter(p=>!etapeI||p.statut===etapeI);
     m.innerHTML=`<div class="acc-tete"><div><h2 style="margin:0">✨ Intéressés</h2><div class="aide">${L.length} personne${L.length>1?"s":""} à faire avancer · les plus chaudes en premier (visio faite, puis 🔥, 🙂, ❄️)${nV?` · ${nV} à revérifier sur l'Accueil`:""}</div></div>
         <div class="filtres" id="fc">${[["","Tous"],["E",NOMS_CONV.E],["C",NOMS_CONV.C]].map(([v,l])=>`<button data-f="${v}" class="${filtreConv===v?"on":""}">${l}</button>`).join("")}</div></div>
       ${(()=>{ const rang=st=>G.findIndex(g=>g[0]===st); const chaleurDe=p=>(p.presence==="venu"&&!["A dit oui","Lien d'inscription envoyé"].includes(p.statut)?0:1)*10+(ordreCh[p.chaleur||""]??2);
         const ps=[...L].sort((a,b)=>(chaleurDe(a)-chaleurDe(b))||(rang(a.statut)-rang(b.statut))||(a.prenom||"").localeCompare(b.prenom||"","fr"));
-        return ps.length?`<div class="leg-int">${G.map(([st,titre])=>{const n=L.filter(p=>p.statut===st).length;return n?`<span style="--sc:${COULEUR[st]}"><i></i>${titre} <b>${n}</b></span>`:"";}).join("")}</div><div class="list">${ps.map(p=>{const g=G.find(x=>x[0]===p.statut);return carte(p).replace('<div class="nom">',`<span class="leg-int pill" style="--sc:${COULEUR[p.statut]}"><span><i></i>${g?g[1]:esc(p.statut)}</span></span><div class="nom">`);}).join("")}</div>`:""; })()}
-      ${!L.length?`<div class="vide" style="padding:30px">Personne pour l'instant. Les fiches « Intéressé(e) », « A dit oui » et « Lien d'inscription envoyé » arrivent ici toutes seules.</div>`:""}`;
+        return ps.length?`<div class="etapes"><button data-etapei="" class="${!etapeI?"on":""}">Toutes <b>${L0.length}</b></button>${[...G].reverse().map(([st,titre])=>{const n=L0.filter(p=>p.statut===st).length;return n?`<button data-etapei="${esc(st)}" class="${etapeI===st?"on":""}" style="--sc:${COULEUR[st]}"><i></i>${titre} <b>${n}</b></button>`:"";}).join("")}</div><div class="list">${ps.map(p=>{const g=G.find(x=>x[0]===p.statut);return carte(p).replace('<div class="nom">',`<span class="leg-int pill" style="--sc:${COULEUR[p.statut]}"><span><i></i>${g?g[1]:esc(p.statut)}</span></span><div class="nom">`);}).join("")}</div>`:""; })()}
+      ${!L0.length?`<div class="vide" style="padding:30px">Personne pour l'instant. Les fiches « Intéressé(e) », « A dit oui » et « Lien d'inscription envoyé » arrivent ici toutes seules.</div>`:""}`;
+    m.querySelectorAll("[data-etapei]").forEach(b=>b.onclick=()=>{ etapeI=b.dataset.etapei; render(); });
     brancherFiltres();
   }
 
@@ -3565,8 +3567,8 @@ function renderInterne(){
       ${vue==="prospect"?blocIndeed()+blocStats():vue==="partenaire"?blocStatsPartenaires():""}
       ${barreFiltres()}
       ${vue==="prospect"?barreRapide()+legendeCouleurs():""}
-      ${vue==="prospect"&&groupes.length?`<div class="etapes" id="etapes"><button data-etape="" class="${!etapeP?"on":""}">Toutes <b>${liste.length}</b></button>${groupes.map(g=>{ const nr=g.ps.filter(p=>alertesDe(p).some(a=>a.niv==="rouge")).length; return `<button data-etape="${esc(g.s)}" class="${etapeP===g.s?"on":""}" style="--sc:${COULEUR[g.s]||"#2E5A40"}"><i></i>${esc(g.s)} <b>${g.ps.length}</b>${nr?`<b class="r">${nr}</b>`:""}</button>`; }).join("")}</div>`:`<div class="aide">${liste.length} ${liste.length>1?t.label.toLowerCase():t.un}</div>`}
-      ${groupes.length?groupes.filter(g=>vue!=="prospect"||!etapeP||g.s===etapeP).map(g=>{
+      ${false?`<div class="etapes" id="etapes"><button data-etape="" class="${!etapeP?"on":""}">Toutes <b>${liste.length}</b></button>${groupes.map(g=>{ const nr=g.ps.filter(p=>alertesDe(p).some(a=>a.niv==="rouge")).length; return `<button data-etape="${esc(g.s)}" class="${etapeP===g.s?"on":""}" style="--sc:${COULEUR[g.s]||"#2E5A40"}"><i></i>${esc(g.s)} <b>${g.ps.length}</b>${nr?`<b class="r">${nr}</b>`:""}</button>`; }).join("")}</div>`:`<div class="aide">${liste.length} ${liste.length>1?t.label.toLowerCase():t.un}</div>`}
+      ${groupes.length?groupes.map(g=>{
         const nbR=g.ps.filter(p=>alertesDe(p).some(a=>a.niv==="rouge")).length;
         const cle=vue+"|"+g.s, ouvert=filtre||(vue==="prospect"&&filtreRapide)||g.ps.some(p=>p.id===editId)?true:vue==="prospect"?(etapeP===g.s||ouvertsP.has(cle)):!fermes.has(cle);
         return `<details class="groupe${vue==="partenaire"&&g.s==="Inactive"?" rouge-g":""}" data-cle="${esc(cle)}" ${ouvert?"open":""} ${vue==="prospect"?`style="--sc:${COULEUR[g.s]||"#2E5A40"}"`:""}>
