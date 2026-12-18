@@ -80,6 +80,12 @@ h2::after{content:"";flex:1;height:1px;background:var(--or);opacity:.5}
 .md-n{flex:1;min-width:0;display:flex;flex-direction:column}.md-n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.md-n small{color:var(--gris,#6E7A72);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .md-d{min-width:0}.md-vide{background:var(--blanc,#fff);border:1px solid var(--ligne,#E8E0CF);border-radius:14px;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--gris,#6E7A72)}.md-vide b{font-size:20px;color:var(--vert,#1F3D2B)}
 .groupe{margin-top:12px}
+.overlay.plein{padding:0}.modal.plein{max-width:none;width:100%;min-height:100dvh;border-radius:0;border-top-width:6px;font-size:16.5px;padding:18px 16px 30px}.modal.plein h3{font-size:24px}.modal.plein textarea{font-size:16px}.modal.plein .btn{min-height:46px;font-size:16px}
+.mic{display:inline-flex;align-items:center;gap:4px;margin:4px 0 0;border:1px solid #E4DCC8;background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:700;color:var(--vert);cursor:pointer}.mic.rec{background:#B3261E;color:#fff;border-color:#B3261E;animation:pulse 1.2s infinite}@keyframes pulse{50%{opacity:.6}}
+.fete{margin-top:8px;background:#FFF7E3;border:1px solid #EBCF8A;border-radius:12px;padding:8px 10px}.fete-t{font-weight:800;color:#8A6420;margin-bottom:4px}.fete-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;border-top:1px dashed #EBCF8A}.fete-l:first-of-type{border-top:0}.fete-l span{flex:1;min-width:160px;font-size:14px}
+.cren{width:100%;border-collapse:separate;border-spacing:3px;font-size:12.5px;margin-top:6px}.cren th{font-weight:700;color:#6E7A72}.cren td{text-align:center;border-radius:6px;padding:6px 2px;font-weight:700}.cren td small{display:block;font-weight:400;font-size:10.5px;opacity:.8}
+.cmois{width:100%;height:130px;display:block;margin-top:8px}
+
 .card .actions{position:relative}.crayon{margin-left:auto;width:36px;height:36px;border-radius:50%;border:1px solid #E4DCC8;background:#fff;font-size:16px;cursor:pointer;flex:0 0 auto}.crayon:hover{background:#F7F1E3}
 .card select.statut{font-size:14.5px!important;padding:7px 12px!important;max-width:250px!important;min-height:38px}
 .card .p-res{margin:4px 0}
@@ -2468,7 +2474,7 @@ function afficherChainePart(){ const C=chainePart; if(!C) return;
     <div class="aide">Dernier échange : ${dc?frDate(dc):"jamais noté"}${p.derniereCommande?" · dernière commande le "+frDate(p.derniereCommande):""}</div>
     <div class="field" style="margin-top:8px"><label>Message (modifiable)</label><textarea id="cpTxt" rows="4">${esc(txt)}</textarea></div>
     <div class="foot" style="flex-wrap:wrap;gap:6px">${p.tel?`<button class="btn wa-btn" id="cpWa">💬 Envoyer sur WhatsApp</button>`:`<span class="aide">Pas de numéro sur sa fiche</span>`}
-      <button class="btn or" id="cpOk">✓ C'est fait, suivante</button><button class="btn ghost" id="cpFiche">Ouvrir sa fiche</button><button class="btn ghost" id="cpPasse">Passer</button><button class="btn ghost" id="cpStop">Arrêter</button></div>`);
+      <button class="btn or" id="cpOk">✓ C'est fait, suivante</button><button class="btn ghost" id="cpFiche">Ouvrir sa fiche</button><button class="btn ghost" id="cpPasse">Passer</button><button class="btn ghost" id="cpStop">Arrêter</button></div>`,true);
   const noter=()=>{ const cur=items.get(p.id)||p; save({...cur, appels:[...(cur.appels||[]),{le:today(),type:"Message",note:"Prise de nouvelles",par:cur.conv||"E"}]}); C.faits++; };
   const wa=$("#cpWa"); if(wa) wa.onclick=()=>{ window.open(waTexte(p,$("#cpTxt").value),"_blank","noopener"); };
   $("#cpOk").onclick=()=>{ noter(); C.i++; afficherChainePart(); };
@@ -2531,7 +2537,7 @@ function afficherChaine(){
       <button class="btn small ok-envoi" id="chOk" hidden>✓ C'est envoyé</button>
     </div>
     ${choixPar("parCh",par)}${choixModeWa()}
-    <div class="foot"><button class="btn ghost left small" id="chStop">✖ Arrêter</button><button class="btn ghost small" id="chPass">⏭ Passer</button><button class="btn or" id="chNext">Suivant →</button></div>`);
+    <div class="foot"><button class="btn ghost left small" id="chStop">✖ Arrêter</button><button class="btn ghost small" id="chPass">⏭ Passer</button><button class="btn or" id="chNext">Suivant →</button></div>`,true);
   const sel=$("#chM"), ta=$("#chT"), wa=$("#chWa");
   let envoye=false;
   const msgSel=()=>ms.find(m=>m.id===sel.value)||m0;
@@ -3155,17 +3161,55 @@ function oReel(m){ const deb=m+"-01", fin=oFinMois(m), dans=d=>dansPeriode(d,[de
   const parts=[...items.values()].filter(p=>p.type==="partenaire" && dans(p.inscritLe));
   return { contactes:L.filter(p=>dans(dateContact(p))).length, rdv:L.filter(p=>dans(p.rdvDate)).length, venus:L.filter(p=>p.presence==="venu"&&dans(p.rdvDate)).length,
     inscrits:Math.max(parts.length, L.filter(p=>dans(p.devenu_partenaire_le)).length) }; }
+function courbeMois(m,but){ const J=(config.ptsJour||{})[m]||{}, nbJ=+oFinMois(m).slice(8), W=600, H=130, X=d=>20+(d-1)*(W-40)/(nbJ-1), mx=Math.max(but,...Object.values(J))*1.05, Y=v=>H-18-v*(H-30)/mx;
+  const P=Object.entries(J).sort().map(([d,v])=>[+d.slice(8),v]); const auj=+today().slice(8);
+  return `<svg class="cmois" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <line x1="${X(1)}" y1="${Y(0)}" x2="${X(nbJ)}" y2="${Y(but)}" stroke="#C9A24A" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="${X(nbJ)-4}" y="${Y(but)-6}" text-anchor="end" font-size="11" fill="#8A6420" font-weight="700">objectif ${but.toLocaleString("fr-FR")}</text>
+    ${P.length>1?`<polyline points="${P.map(([d,v])=>X(d)+","+Y(v)).join(" ")}" fill="none" stroke="#1F3D2B" stroke-width="3" stroke-linejoin="round"/>`:""}
+    ${P.map(([d,v])=>`<circle cx="${X(d)}" cy="${Y(v)}" r="4" fill="${v>=but*d/nbJ?"#23864F":"#B3261E"}"/>`).join("")}
+    ${[1,8,15,22,nbJ].map(d=>`<text x="${X(d)}" y="${H-3}" text-anchor="middle" font-size="10" fill="#6E7A72">${d}</text>`).join("")}
+    <line x1="${X(auj)}" y1="6" x2="${X(auj)}" y2="${H-16}" stroke="#6E7A72" stroke-width="1" stroke-dasharray="2 3"/></svg>
+  <div class="small mut">— vos points jour par jour · - - - où il faudrait être pour atteindre l'objectif. Point vert = en avance, rouge = en retard.${P.length<2?" La courbe se remplit chaque jour (les points sont notés quand l'appli s'ouvre).":""}</div>`; }
 function moisAvant(m){ const [a,b]=m.split("-").map(Number); return b===1?`${a-1}-12`:`${a}-${String(b-1).padStart(2,"0")}`; }
 function vueBilanMois(m){ if(m<"2026-11") return ""; const A=oReel(m), p=moisAvant(m), B=p>="2026-11"?oReel(p):null, pA=ptsEquipeMois(m), pB=B?ptsEquipeMois(p):null;
   const pc=(a,b)=>b?Math.round(a*100/b):0, fl=(a,b)=>b==null?"":a>b?`<span class="up">↗️ +${(a-b).toLocaleString("fr-FR")}</span>`:a<b?`<span class="down">↘️ ${(a-b).toLocaleString("fr-FR")}</span>`:"=";
   const lg=(l,a,b,suf="")=>`<tr><td>${l}</td><td><b>${a.toLocaleString("fr-FR")}${suf}</b></td><td>${b==null?"–":b.toLocaleString("fr-FR")+suf}</td><td>${fl(a,b)}</td></tr>`;
   const top=[]; if(B){ if(A.inscrits>B.inscrits) top.push("plus d'inscrites"); if(pc(A.venus,A.rdv)>pc(B.venus,B.rdv)) top.push("un meilleur taux de présence en visio"); if(pc(A.rdv,A.contactes)>pc(B.rdv,B.contactes)) top.push("plus de visios prises par contact"); if(pA>pB) top.push("plus de points en équipe"); }
   const bas=[]; if(B){ if(A.inscrits<B.inscrits) bas.push("les inscriptions"); if(pc(A.venus,A.rdv)<pc(B.venus,B.rdv)) bas.push("la présence en visio (relance la veille et 1 h avant)"); if(pc(A.rdv,A.contactes)<pc(B.rdv,B.contactes)) bas.push("le passage du message à la visio"); }
-  return `<div class="card ob-c bilan"><b class="ob-t">🧾 Bilan de ${esc(nomMois(m).toLowerCase())}</b>
+  return `<div class="card ob-c bilan"><div class="row sp"><b class="ob-t">🧾 Bilan de ${esc(nomMois(m).toLowerCase())}</b><button class="btn small or" data-bilimg="${m}">🖼️ En faire une image</button></div>
     <table><thead><tr><th></th><th>${esc(nomMois(m).split(" ")[0])}</th><th>${B?esc(nomMois(p).split(" ")[0]):"–"}</th><th>Évolution</th></tr></thead><tbody>
     ${lg("👋 Contactées",A.contactes,B&&B.contactes)}${lg("📅 Visios réservées",A.rdv,B&&B.rdv)}${lg("🎥 Présentes",A.venus,B&&B.venus)}${lg("🤝 Inscrites",A.inscrits,B&&B.inscrits)}${lg("% présence",pc(A.venus,A.rdv),B&&pc(B.venus,B.rdv)," %")}${lg("⭐ Points de l'équipe",Math.round(pA),pB==null?null:Math.round(pB))}
     </tbody></table>
     ${top.length?`<p class="small" style="margin:8px 0 0">✅ <b>Ce qui a marché :</b> ${top.join(", ")}.</p>`:""}${bas.length?`<p class="small" style="margin:4px 0 0">🎯 <b>À travailler :</b> ${bas.join(", ")}.</p>`:""}</div>`; }
+function imageBilan(m){ const A=oReel(m), pts=ptsEquipeMois(m), cv=document.createElement("canvas"); cv.width=1080; cv.height=1350; const c=cv.getContext("2d");
+  const VERT="#1F3D2B", OR="#C9A24A", CREME="#F7F1E3", PF="'Playfair Display', Georgia, serif", SA="'Segoe UI', Roboto, Arial, sans-serif";
+  c.fillStyle=VERT; c.fillRect(0,0,1080,1350); c.strokeStyle=OR; c.lineWidth=4; c.strokeRect(40,40,1000,1270);
+  c.textAlign="center"; c.fillStyle=OR; c.font=`700 64px ${PF}`; c.fillText("Duo d'Essence",540,150); c.fillStyle=CREME; c.font=`400 30px ${SA}`; c.fillText("BILAN DE L'ÉQUIPE",540,200);
+  c.font=`700 58px ${PF}`; c.fillText(nomMois(m),540,290);
+  const box=(x,y,n,l)=>{ c.fillStyle="rgba(247,241,227,.08)"; c.beginPath(); c.roundRect?c.roundRect(x,y,440,220,28):c.rect(x,y,440,220); c.fill(); c.strokeStyle=OR; c.lineWidth=2; c.stroke(); c.fillStyle=OR; c.font=`700 84px ${PF}`; c.fillText(n,x+220,y+120); c.fillStyle=CREME; c.font=`600 30px ${SA}`; c.fillText(l,x+220,y+178); };
+  box(80,350,Math.round(pts).toLocaleString("fr-FR"),"points d'équipe"); box(560,350,String(A.inscrits),"nouvelles inscrites");
+  box(80,610,String(A.venus),"présentes en visio"); box(560,610,A.contactes.toLocaleString("fr-FR"),"personnes contactées");
+  const top=partenaires().map(p=>({p,v:val(p,m,"points")||0})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,3);
+  c.fillStyle=OR; c.font=`700 44px ${PF}`; c.fillText("🏆 Le top du mois",540,930);
+  top.forEach((x,i)=>{ c.fillStyle=CREME; c.font=`600 38px ${SA}`; c.fillText(`${["🥇","🥈","🥉"][i]}  ${x.p.prenom}  ·  ${Math.round(x.v).toLocaleString("fr-FR")} PT`,540,1010+i*70); });
+  c.fillStyle=OR; c.font=`italic 400 32px ${PF}`; c.fillText("Merci à toute l'équipe 💛",540,1260);
+  const url=cv.toDataURL("image/png");
+  ouvrir(`<h3>🖼️ Bilan de ${esc(nomMois(m).toLowerCase())}</h3><img src="${url}" style="width:100%;border-radius:12px;display:block"><p class="aide">Sur téléphone : appui long sur l'image → « Enregistrer l'image ». Ensuite tu peux la mettre en story ou la montrer au zoom.</p><div class="foot"><a class="btn or" href="${url}" download="bilan-${m}.png">⬇️ Télécharger</a><button class="btn ghost" id="biF">Fermer</button></div>`);
+  $("#biF").onclick=fermer; }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-bilimg]"); if(b) imageBilan(b.dataset.bilimg); });
+/* meilleurs créneaux de visio */
+function vueCreneaux(){ const auj=today(), L=[...items.values()].filter(p=>(p.type||"prospect")==="prospect" && p.rdvDate && p.rdvDate<auj && p.rdvHeure && ["venu","absent"].includes(p.presence));
+  if(L.length<5) return ""; const J=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"], G={}, H=new Set();
+  L.forEach(p=>{ const d=(new Date(p.rdvDate+"T12:00").getDay()+6)%7, h=p.rdvHeure.slice(0,2)+"h"; H.add(h); const k=d+"|"+h; G[k]=G[k]||{v:0,n:0}; G[k].n++; if(p.presence==="venu") G[k].v++; });
+  const hs=[...H].sort(), jours=[0,1,2,3,4,5,6].filter(d=>hs.some(h=>G[d+"|"+h]));
+  const coul=r=>r>=.6?"#CDEBD8":r>=.4?"#FFF1DE":"#FDE0DD";
+  const best=Object.entries(G).filter(([,x])=>x.n>=4).map(([k,x])=>({k,r:x.v/x.n,x})).sort((a,b)=>b.r-a.r);
+  const nomK=k=>{ const [d,h]=k.split("|"); return J[+d]+" "+h; };
+  return `<div class="card ob-c" style="border-top:6px solid #14A85A;overflow-x:auto"><b class="ob-t">🕑 Meilleurs créneaux de visio</b>
+    <p class="small mut" style="margin:2px 0 4px">Le % de personnes venues selon le jour et l'heure (${L.length} visios passées). Vert = elles viennent, rouge = beaucoup d'absences.</p>
+    ${best.length?`<p class="small" style="margin:4px 0">✅ <b>Les meilleurs :</b> ${best.slice(0,3).map(b=>`${nomK(b.k)} (${Math.round(b.r*100)} %)`).join(", ")}${best.length>3?` · ⚠️ <b>À éviter :</b> ${best.slice(-2).reverse().map(b=>`${nomK(b.k)} (${Math.round(b.r*100)} %)`).join(", ")}`:""}</p>`:""}
+    <table class="cren"><thead><tr><th></th>${hs.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${jours.map(d=>`<tr><th>${J[d]}</th>${hs.map(h=>{ const x=G[d+"|"+h]; return x?`<td style="background:${coul(x.v/x.n)}">${Math.round(x.v*100/x.n)} %<small>${x.v}/${x.n}</small></td>`:`<td></td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`; }
 function vueTauxReels(){ const L=[]; let m="2026-11"; const fin=today().slice(0,7);
   while(m<=fin){ L.push(m); const [a,b]=m.split("-").map(Number); m=b===12?`${a+1}-01`:`${a}-${String(b+1).padStart(2,"0")}`; }
   const pc=(a,b)=>{ if(!b) return "–"; const v=a*100/b; return (v<10?v.toFixed(1).replace(".",","):Math.round(v))+" %"; };
@@ -3215,6 +3259,7 @@ function vueObjectifs(){ const O=o27();
     for(const CB of [{but:c.p[2],titre:c.p[3],q,need:c.need},...(["P","JL","SL"].includes(c.p[1])?[{but:QC.TL[2],titre:"On vise aussi : Team Leader",q:QC.TL,need:Math.ceil(QC.TL[2]/c.pp)}]:[])]){ const q=CB.q, x=O.mois[m]||{}, auto=ptsEquipeMois(m), fait=auto||Number(x.pt)||0, but=CB.but, resteP=Math.max(0,but-fait), jR=oJours(auj,oFinMois(m)), pp=c.pp, nbAuto=partenaires().filter(p=>p.statut!=="Inactive").length, nb=nbAuto||Number(x.membres)||Number(O.membres)||0, v=Math.min(100,fait*100/but);
     h+=`<div class="card ob-c" style="border-top:6px solid ${q[4]}"><div class="row sp"><b class="ob-t">${esc(CB.titre)}</b><span class="ob-chip" style="background:${q[4]}">${q[0]} ${q[1]}</span></div>
       <div class="obj" style="margin-top:10px"><div class="obj-l"><span>⭐ Points de l'équipe ce mois-ci</span><b>${fait.toLocaleString("fr-FR")} / ${but.toLocaleString("fr-FR")}</b></div><div class="obj-b"><i style="width:${v}%;background:${v>=100?"#23864F":q[4]}"></i></div>${auto?`<div class="small mut" style="margin-top:2px">Calculé tout seul avec les chiffres du back office (mis à jour chaque soir).</div>`:""}</div>
+      ${CB.but===c.p[2]?courbeMois(m,but):""}
       <p class="small" style="margin:6px 0 0">${resteP?`Il reste <b>${resteP.toLocaleString("fr-FR")} points</b>, soit environ <b>${Math.ceil(resteP/jR)} points par jour</b> d'ici la fin du mois, ou l'équivalent de <b>${Math.ceil(resteP/pp)} commandes de ${pp} points</b>.`:"✅ Palier atteint ce mois-ci !"}</p>
       <p class="small" style="margin:6px 0 0">👥 À ${pp} points par personne, il faut <b>${CB.need} personnes</b> dans l'équipe. Vous êtes <b>${nb}</b>${nb>=CB.need?" : c'est suffisant, il faut que chacun fasse ses "+pp+" points.":` : il en manque <b>${CB.need-nb}</b>.`}</p>
       ${auto?`<p class="small mut" style="margin:6px 0 0">👥 ${nb} partenaires actives comptées toutes seules (les « Inactive » ne comptent pas). Rien à remplir.</p>`:`<form id="obPts" class="ob-g" style="align-items:end"><label class="small">Points du back office aujourd'hui<input type="number" name="pt" value="${esc(x.pt??"")}"></label><label class="small">Personnes dans l'équipe<input type="number" name="membres" value="${esc(x.membres??nb)}"></label><button class="btn small or">Mettre à jour</button></form>`}</div>`; }
@@ -3247,7 +3292,7 @@ function vueObjectifs(){ const O=o27();
         <p class="small" style="margin:8px 0 0">💶 Revenu moyen à ce niveau : <b>${q[3].toLocaleString("fr-FR")} € / mois</b> (moyenne Chogan, non garantie, avant cotisations).</p></div>`; }).join("");
     h+=`<div class="card ob-c small"><b>⚠️ Mon avis honnête</b><p style="margin:6px 0 0">Améthyste au 31 mars, c'est 15 000 points dans le mois : à 136 points par personne, environ 111 personnes qui commandent, soit 3 fois l'équipe d'aujourd'hui en 4 mois. C'est très ambitieux. C'est possible avec beaucoup de recrutement et surtout 3 lignes fortes qui recrutent aussi. Si mars est trop juste, Team Leader en mars puis Améthyste en juin reste un très beau parcours.</p></div>`;
   }
-  if(objOnglet==="mois"){ h+=vueTauxReels()+vueBilanMois(today().slice(0,7)).replace("Bilan de","Bilan en cours :")+vueBilanMois(moisAvant(today().slice(0,7)));
+  if(objOnglet==="mois"){ h+=vueTauxReels()+vueCreneaux()+vueBilanMois(today().slice(0,7)).replace("Bilan de","Bilan en cours :")+vueBilanMois(moisAvant(today().slice(0,7)));
     h+=`<p class="small mut">Note chaque fin de mois tes chiffres du back office. Les contacts, visios et inscrites sont comptés tout seuls par l'appli.</p>`;
     h+=OPLAN.map(m=>{ const x=O.mois[m]||{}, r=m<=today().slice(0,7)?oReel(m):null;
       return `<form class="card ob-c ob-mois" data-obm="${m}"><b class="ob-t" style="font-size:16px">${nomMois(m)}</b>${r?`<div class="small mut">Dans l'appli : ${r.contactes} contactés · ${r.rdv} visios · ${r.inscrits} inscrites</div>`:""}
@@ -3448,7 +3493,38 @@ function render(){
   renderInterne();
   Object.entries(brouillons).forEach(([id,v])=>{ const t=document.getElementById(id); if(t && !t.value) t.value=v; });
 }
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let micEnCours=null;
+function ajouterMicros(root){ if(!root||!root.querySelectorAll) return;
+  root.querySelectorAll("textarea:not([data-mic]):not(.mm-texte):not(#ckT)").forEach(t=>{ t.dataset.mic="1"; const b=document.createElement("button"); b.type="button"; b.className="mic"; b.textContent="🎤 Dicter"; t.insertAdjacentElement("afterend",b); b.onclick=e=>{ e.preventDefault(); dicter(t,b); }; }); }
+function dicter(t,b){
+  if(micEnCours){ const r=micEnCours; micEnCours=null; try{ r.stop(); }catch(e){} return; }
+  if(!SR){ toast("Utilise le 🎤 de ton clavier pour dicter"); t.focus(); return; }
+  let r; try{ r=new SR(); }catch(e){ toast("Utilise le 🎤 de ton clavier pour dicter"); t.focus(); return; }
+  r.lang="fr-FR"; r.interimResults=true; r.continuous=true; const base=t.value?t.value.replace(/\s*$/,"")+" ":""; let fin="";
+  r.onresult=e=>{ let tmp=""; for(let i=e.resultIndex;i<e.results.length;i++){ const x=e.results[i][0].transcript; if(e.results[i].isFinal) fin+=x+" "; else tmp+=x; } t.value=base+fin+tmp; t.dispatchEvent(new Event("input",{bubbles:true})); };
+  r.onerror=e=>{ micEnCours=null; b.classList.remove("rec"); b.textContent="🎤 Dicter"; toast(e.error==="not-allowed"||e.error==="service-not-allowed"?"Le micro n'est pas autorisé ici : utilise le 🎤 de ton clavier":"Dictée arrêtée"); if(e.error==="not-allowed") t.focus(); };
+  r.onend=()=>{ micEnCours=null; b.classList.remove("rec"); b.textContent="🎤 Dicter"; t.value=(base+fin).trimEnd(); t.dispatchEvent(new Event("input",{bubbles:true})); t.dispatchEvent(new Event("change",{bubbles:true})); };
+  try{ r.start(); micEnCours=r; b.classList.add("rec"); b.textContent="⏹ J'ai fini"; }catch(e){ toast("Utilise le 🎤 de ton clavier pour dicter"); }
+}
+/* points de l'équipe notés chaque jour (pour la courbe du mois) */
+function noterPtsJour(){ if(!configCharge||!items.size) return; const m=today().slice(0,7), v=Math.round(ptsEquipeMois(m)*100)/100; if(!v) return;
+  const J=(config.ptsJour||{})[m]||{}; if(J[today()]===v) return; config.ptsJour={...(config.ptsJour||{}),[m]:{...J,[today()]:v}}; majConfig(); }
+/* moments à fêter */
+const FETE_MSG={rang:p=>`Félicitations ${p.prenom} !! 🎉🥳 Tu es passée ${p.rang} ! Je suis tellement fière de toi, tu le mérites. On continue comme ça 💛`,cmd1:p=>`Bravo ${p.prenom} pour ta première commande ! 🎉 C'est le début de l'aventure, je suis trop contente pour toi 💛`,fil1:(p,f)=>`Félicitations ${p.prenom} !! 🎉 Ta première personne inscrite${f?" ("+f.prenom+")":""} ! Tu deviens marraine, c'est énorme 💛 Je suis là pour t'aider à bien l'accompagner.`};
+function initFetes(){ if(config.fetesInit||!configCharge) return; const F={}, lim=isoDate(new Date(Date.now()-7*JOUR));
+  partenaires().forEach(p=>{ F[p.id+"|rang"]=p.rang||""; if(p.derniereCommande && p.derniereCommande<lim) F[p.id+"|cmd1"]=1; if(partenaires().some(q=>q.marraine===p.id && (q.inscritLe||"")<lim)) F[p.id+"|fil1"]=1; });
+  config.fetes=F; config.fetesInit=today(); majConfig(); }
+function aFeter(){ if(!config.fetesInit) return []; const F=config.fetes||{}, L=[], lim60=isoDate(new Date(Date.now()-60*JOUR)), cur=today().slice(0,7);
+  partenaires().filter(p=>p.statut!=="Inactive").forEach(p=>{
+    if(p.rang && p.rang!=="Member" && F[p.id+"|rang"]!==p.rang && RANGS.indexOf(p.rang)>RANGS.indexOf(F[p.id+"|rang"]||"Member")) L.push({p,k:p.id+"|rang",v:p.rang,txt:`est passée ${p.rang} 🏆`,msg:FETE_MSG.rang(p)});
+    if(!F[p.id+"|cmd1"] && (p.inscritLe||"")>=lim60 && (p.derniereCommande || (val(p,cur,"points")||0)>0)) L.push({p,k:p.id+"|cmd1",v:1,txt:"a passé sa 1re commande 🛍️",msg:FETE_MSG.cmd1(p)});
+    const f=partenaires().filter(q=>q.marraine===p.id).sort((a,b)=>(a.inscritLe||"").localeCompare(b.inscritLe||""))[0];
+    if(f && !F[p.id+"|fil1"]) L.push({p,k:p.id+"|fil1",v:1,txt:`a inscrit sa 1re personne${f?" ("+f.prenom+")":""} 👑`,msg:FETE_MSG.fil1(p,f)});
+  }); return L; }
+function feteFaite(k,v){ config.fetes={...(config.fetes||{}),[k]:v}; majConfig(); render(); }
 function renderInterne(){
+  try{ noterPtsJour(); initFetes(); }catch(e){}
   attenteRender=false;
   const tous=[...items.values()];
   const actifs=tous.filter(p=>!p.archive);
@@ -3483,6 +3559,7 @@ function renderInterne(){
         const tuile=(n,l,ic,btn)=>`<div class="mj-t ${n?"":"vide"}"><b>${n}</b><span>${ic} ${l}</span>${btn}</div>`;
         return `<div class="ma-journee"><div class="mj-titre">☀️ Ma journée</div>
           <div class="mj-part ${np?"":"vide"}"><b>${np}</b><span>🤝 partenaire${np>1?"s":""} à recontacter</span>${np?`<button class="btn small or" data-chaine="partenaires">▶️ Commencer</button>`:`<small>Toutes sont à jour</small>`}</div>
+          ${(()=>{ const L=aFeter(); return L.length?`<div class="fete"><div class="fete-t">🎉 À fêter (${L.length})</div>${L.map(x=>`<div class="fete-l"><span><b>${esc(x.p.prenom)} ${esc(x.p.nom||"")}</b> ${esc(x.txt)}</span>${x.p.tel?`<button class="btn small wa-btn" data-fetewa="${esc(x.k)}">💬 Féliciter</button>`:""}<button class="btn small ghost" data-fetek="${esc(x.k)}">✓ C'est fait</button></div>`).join("")}</div>`:""; })()}
           <div class="mj-grille">
           ${tuile(n1,n1>1?"1ers messages à envoyer":"1er message à envoyer","✉️",n1?`<button class="btn small or" data-chaine="nouveaux">▶️ Commencer</button>`:`<small>Rien à envoyer</small>`)}
           ${tuile(n2,n2>1?"relances à faire":"relance à faire","🔁",n2?`<button class="btn small" data-chaine="relances">▶️ Commencer</button>`:`<small>Tout est à jour</small>`)}
@@ -3503,6 +3580,8 @@ function renderInterne(){
       ${!urg.length?`<div class="vide" style="padding:34px 10px">✨ Aucune relance en retard.<br><small>Les nouvelles alertes apparaîtront ici toutes seules.</small></div>`:""}
       </div>`;
     m.querySelectorAll("[data-go]").forEach(t=>t.onclick=()=>{ allerA(t.dataset.go); if(t.dataset.focus) allerAFiche(t.dataset.focus); });
+    { const L=aFeter(); m.querySelectorAll("[data-fetek]").forEach(b=>b.onclick=()=>{ const x=L.find(y=>y.k===b.dataset.fetek); if(x) feteFaite(x.k,x.v); });
+      m.querySelectorAll("[data-fetewa]").forEach(b=>b.onclick=()=>{ const x=L.find(y=>y.k===b.dataset.fetewa); if(!x) return; window.open(waTexte(x.p,x.msg),"_blank","noopener"); const cur=items.get(x.p.id)||x.p; save({...cur,appels:[...(cur.appels||[]),{le:today(),type:"Message",note:"🎉 Félicitations : "+x.txt,par:cur.conv||"E"}]}); feteFaite(x.k,x.v); }); }
     brancherFiltres();
   }
 
@@ -3630,6 +3709,7 @@ function renderInterne(){
     dr.ondrop=e=>{e.preventDefault();dr.classList.remove("hover"); e.dataTransfer.files[0]&&lireFichier(e.dataTransfer.files[0]);};
   }
   if(editId) brancherEdition();
+  try{ ajouterMicros(document.getElementById("main")); }catch(e){}
 }
 
 /* Visio passée : obligé de dire présente / absente avant toute autre action (pour bien compter les présentes) */
@@ -3713,7 +3793,7 @@ document.addEventListener("change",e=>{
 });
 /* ---------- Fenêtres ---------- */
 const ov=$("#ov"), modal=$("#modal");
-function ouvrir(html){ modal.innerHTML=html; ov.classList.add("on"); try{ if(!(history.state&&history.state.fenetre)) history.pushState({fenetre:1},""); }catch(e){} }
+function ouvrir(html,plein){ modal.innerHTML=html; modal.classList.toggle("plein",!!plein); ov.classList.toggle("plein",!!plein); ov.classList.add("on"); try{ ajouterMicros(modal); }catch(e){} try{ if(!(history.state&&history.state.fenetre)) history.pushState({fenetre:1},""); }catch(e){} }
 /* bouton « retour » du téléphone : ferme la fenêtre ouverte au lieu de quitter l'appli */
 window.addEventListener("popstate",()=>{ if(ov.classList.contains("on")){ ov.classList.remove("on"); } });
 function fermer(){ ov.classList.remove("on"); }
