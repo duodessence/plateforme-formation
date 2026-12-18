@@ -1630,9 +1630,6 @@ function blocsOrga(p){
     ${ptsR==null?`<div class="aide">Saisis ses <b>points réseau</b> du mois dans « Ses chiffres » pour voir les barres.</div>`:PAL_BARRES.map(([l,obj,lig])=>{ const ok=ptsR>=obj && br>=lig, v=Math.min(100,ptsR*100/obj), manque=[ptsR<obj?"il manque "+nb(obj-ptsR)+" PT":"", br<lig?"et "+(lig-br)+" branche"+(lig-br>1?"s":""):""].filter(Boolean).join(" ").replace(/^et /,"il manque ");
       return `<div class="x-pal"><div class="obj-l"><span>${l}</span><span>${nb(ptsR)} / ${nb(obj)} PT · ${ok?`<b style="color:#23864F">atteint ✓</b>`:manque}</span></div><div class="obj-b"><i style="width:${v}%;background:${ok?"#23864F":"#B8478A"}"></i></div></div>`; }).join("")}
     <div class="aide">Repères : il faut 2 branches pour 8 % et 3 branches pour 12 %, 16 % et Améthyste. Le back-office plafonne ce que chaque branche apporte (${PAL_BARRES.slice(1).map(x=>x[3]+" PT pour "+x[0]).join(", ")}) : vérifie là-bas pour le chiffre exact.</div></section>`;
-  h+=`<section class="pf-carte"><div class="pf-t">🎯 Profil et objectif</div>
-    <div class="grid2"><div class="field"><label>Objectif de palier</label><select data-pf-sel="objPalier"><option value="">À définir</option>${RANGS.slice(1).map(r=>`<option ${p.objPalier===r?"selected":""}>${r}</option>`).join("")}</select></div>
-    <div class="field"><label>Dernier échange avec elle</label><input value="${dernierContact(p)?frDate(dernierContact(p)):"Aucun échange noté"}" disabled></div></div></section>`;
   const haut=h; h="";
   h+=`<section class="pf-carte"><div class="pf-t">🎓 Plateforme de formation <span class="cnt">${nF} / 8</span></div>
     <div class="barre ${nF===8?"ok":""}" style="margin:4px 0 8px"><i style="width:${nF*100/8}%"></i></div>
@@ -1730,10 +1727,13 @@ function historiqueAppels(p){
   if(!T.length) return `<div class="aide">Aucun appel ni message noté pour l'instant.</div>`;
   return `<ul class="eq-histo">${T.slice(0,25).map(x=>`<li><b>${frDate(x.le)}</b>${x.par?` <span class="pastille-s ${x.par}">${x.par}</span>`:""} <span style="white-space:pre-line">${esc(x.txt)}</span>${x.i!=null?` <button class="lienb" data-pf="supAppel" data-i="${x.i}" title="Supprimer">✕</button>`:""}</li>`).join("")}</ul>`;
 }
+function lienReseau(v,base){ v=String(v||"").trim(); if(!v) return ""; if(/^https?:\/\//i.test(v)) return v; if(/^(www\.)?(instagram|facebook|fb|tiktok)\.com/i.test(v)) return "https://"+v.replace(/^www\./i,"www."); return base+v.replace(/^@/,""); }
+function reseauxPart(p){ const L=[["instagram","📸 Instagram","https://www.instagram.com/"],["facebook","📘 Facebook","https://www.facebook.com/"],["tiktok","🎵 TikTok","https://www.tiktok.com/@"]].filter(([k])=>p[k]);
+  return `<div class="chips pf-res">${L.map(([k,l,b])=>`<a class="chip rdv" href="${esc(lienReseau(p[k],b))}" target="_blank" rel="noopener">${l}</a>`).join("")}${L.length<3?`<button class="lienb" style="margin-left:0" data-pf="editP">＋ ${L.length?"autres réseaux":"ses réseaux (Insta, Facebook, TikTok)"}</button>`:""}</div>`; }
 function vueFiche(p){
   const m=moisVue, al=alertesDe(p), c=chiffresDe(p,m)||{}, chk=((p.check||{})[m])||[], CL=checklistPart(), faits=CL.filter(x=>chk.includes(x)).length;
   const ms3=[0,1,2].map(n=>moisDecale(m,-n));
-  const objs=[["objCourt","À court terme","dans les 6 prochains mois"],["objMoyen","À moyen terme","entre 7 et 12 mois"],["objLong","Sa vision à long terme","dans plus d'un an"]];
+  const objs=[["objCourt","À court terme","dans 3 mois"],["objMoyen","À moyen terme","dans 6 mois"],["objLong","À long terme","dans 1 an et plus"]];
   const aObj=objs.some(([k])=>p[k]);
   const XO=blocsOrga(p);
   return `
@@ -1741,7 +1741,7 @@ function vueFiche(p){
   <section class="pf-carte">
     <div class="pf-id">${avatar(p,true)}
       <div style="min-width:0;flex:1"><h2>${esc(p.prenom)} ${esc(p.nom||"")}</h2><div class="chips">${tagsPart(p)}${badgesPart(p)}</div>
-        <div class="chips">${p.inscritLe?`<span class="chip">Depuis le ${frDate(p.inscritLe)}</span>`:""}${arriveeRecente(p)?`<span class="chip non">Arrivée récente</span>`:""}${p.code?`<span class="chip">Code ${esc(p.code)}</span>`:""}${p.instagram?`<a class="chip rdv" href="https://instagram.com/${esc(String(p.instagram).replace(/^@/,""))}" target="_blank" rel="noopener">📸 @${esc(String(p.instagram).replace(/^@/,""))}</a>`:""}</div></div>
+        <div class="chips">${p.inscritLe?`<span class="chip">Depuis le ${frDate(p.inscritLe)}</span>`:""}${arriveeRecente(p)?`<span class="chip non">Arrivée récente</span>`:""}${p.code?`<span class="chip">Code ${esc(p.code)}</span>`:""}</div>${reseauxPart(p)}</div>
       <div class="pf-statut">${pastille(p)}<select class="statut" data-statut="${p.id}">${optionsStatut(p)}</select></div>
     </div>
     <div class="chips" style="margin-top:8px">${choix(p,"suivi",SUIVIS)} ${choix(p,"lien",["Direct","Indirect"])} ${choix(p,"objectif",["Complément de revenu","Plan de carrière"])}</div>
@@ -1750,8 +1750,10 @@ function vueFiche(p){
   </section>
 
   <section class="pf-carte"><div class="pf-t">🎯 Ses objectifs</div>
-    ${aObj?objs.map(([k,l,s])=>p[k]?`<div class="pf-obj"><b>${l}</b> <span class="aide">(${s})</span><div>${esc(p[k])}</div></div>`:"").join(""):`<div class="aide">Pas encore renseignés. Demande-lui lors de votre prochain point : où elle se voit dans 6 mois, dans 1 an, et plus tard.</div>`}
-    <button class="lienb" style="margin-left:0" data-pf="editP">${aObj?"Modifier ses objectifs":"＋ Ajouter ses objectifs"}</button>
+    ${p.objVise&&(p.objVise.position||p.objVise.type)?`<div class="msg" style="margin-bottom:8px;background:#FBF4E2">💛 <b>Ce qu'elle vise</b> (rempli par elle) : ${esc([p.objVise.type,p.objVise.position,p.objVise.date?"pour le "+frDate(p.objVise.date):""].filter(Boolean).join(" · "))}</div>`:""}
+    <div class="field" style="max-width:260px"><label>🏆 Objectif de palier</label><select data-pf-sel="objPalier"><option value="">À définir</option>${RANGS.slice(1).map(r=>`<option ${p.objPalier===r?"selected":""}>${r}</option>`).join("")}</select></div>
+    ${objs.map(([k,l,sous])=>`<div class="field" style="margin-top:8px"><label>${l} <span class="aide">(${sous})</span></label><textarea rows="2" data-pfobj="${k}" placeholder="Pas encore renseigné">${esc(p[k]||"")}</textarea></div>`).join("")}
+    <div class="aide" style="margin-top:4px">Ce qu'elle remplit dans son appli arrive ici tout seul. Tu peux aussi écrire ou corriger directement, ça s'enregistre quand tu quittes la case.</div>
   </section>
   ${XO.haut}
 
@@ -1791,8 +1793,6 @@ ${p.notes?`<details style="margin-top:8px"><summary class="small mut">🔒 Mes a
       ${CHIF.map(([k,l])=>`<tr><td>${esc(l)}</td>${ms3.map(x=>`<td>${nb(val(p,x,k),k)}</td>`).join("")}</tr>`).join("")}</table>
   </section>
 
-  <section class="pf-carte"><div class="pf-t">📈 Chiffre d'affaires sur 6 mois</div>${graphCA(p)}</section>
-
   <section class="pf-carte"><div class="pf-t">✅ Checklist de ${esc(moisNom(m).toLowerCase())} <span class="cnt">${faits} / ${CL.length}</span> <button class="lienb" data-pf="editCheck">Modifier la liste</button></div>
     <div class="barre ${faits===CL.length?"ok":""}" style="margin:4px 0 8px"><i style="width:${Math.round(faits*100/Math.max(1,CL.length))}%"></i></div>
     <div class="pf-check">${CL.map((x,i)=>`<button class="${chk.includes(x)?"on":""}" data-pf="check" data-i="${i}">${chk.includes(x)?"☑":"☐"} ${esc(x)}</button>`).join("")}</div>
@@ -1805,6 +1805,7 @@ ${p.notes?`<details style="margin-top:8px"><summary class="small mut">🔒 Mes a
 }
 function brancherFiche(p){
   brancherOrga(p);
+  $("#main").querySelectorAll("[data-pfobj]").forEach(t=>t.onchange=()=>{ const cur=items.get(p.id)||p, k=t.dataset.pfobj, v=t.value.trim(); if((cur[k]||"")===v) return; save({...cur,[k]:v}); toast("Objectif enregistré ✓"); });
   const fn=$("#pfNotes"); if(fn) fn.onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(fn));
     const avant=items.get(p.id)||p, q={...avant, prochainPoint:d.prochainPoint, prochainPointHeure:d.prochainPoint?d.prochainPointHeure:""};
     const nouveauPoint=q.prochainPoint && (q.prochainPoint!==avant.prochainPoint || q.prochainPointHeure!==avant.prochainPointHeure);
@@ -1830,7 +1831,9 @@ function editerPartenaire(p){
         <div class="field"><label>Téléphone</label><input name="tel" type="tel" value="${esc(p.tel||"")}"></div>
         <div class="field"><label>Inscrite le</label><input name="inscritLe" type="date" value="${esc(p.inscritLe||"")}"></div>
         <div class="field"><label>Code sponsor / conseillère</label><input name="code" value="${esc(p.code||"")}"></div>
-        <div class="field"><label>Instagram</label><input name="instagram" value="${esc(p.instagram||"")}" placeholder="@sonpseudo"></div>
+        <div class="field"><label>📸 Instagram</label><input name="instagram" value="${esc(p.instagram||"")}" placeholder="@sonpseudo ou lien"></div>
+        <div class="field"><label>📘 Facebook</label><input name="facebook" value="${esc(p.facebook||"")}" placeholder="lien de son profil Facebook"></div>
+        <div class="field"><label>🎵 TikTok</label><input name="tiktok" value="${esc(p.tiktok||"")}" placeholder="@sonpseudo ou lien"></div>
         <div class="field"><label>E-mail</label><input name="email" type="email" value="${esc(p.email||"")}"></div>
         <div class="field"><label>Ville (département)</label><input name="ville" value="${esc(p.ville||"")}" placeholder="Ex. Forbach (57)"></div>
         <div class="field"><label>Rang</label><select name="rang"><option value="">À renseigner</option>${RANGS.map(r=>`<option ${p.rang===r?"selected":""}>${r}</option>`).join("")}</select></div>
@@ -1848,7 +1851,7 @@ function editerPartenaire(p){
   brancherConv("peConv");
   $("#peA").onclick=fermer;
   $("#pfE").onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData($("#pfE"))), cur=items.get(p.id)||p;
-    save({...cur, prenom:d.prenom.trim(), nom:d.nom.trim(), tel:d.tel.trim()?enTel(d.tel.trim()):"", inscritLe:d.inscritLe, code:d.code.trim(), instagram:d.instagram.trim(), email:(d.email||"").trim(), ville:(d.ville||"").trim(), rang:d.rang||"", derniereCommande:d.derniereCommande||"", marraine:d.marraine||"", lien:d.marraine?"Indirect":(cur.lien||"Direct"), branches:d.branches||"", conv:$("#peConv").dataset.v||cur.conv||"", suivi:d.suivi||"", objCourt:d.objCourt.trim(), objMoyen:d.objMoyen.trim(), objLong:d.objLong.trim()});
+    save({...cur, prenom:d.prenom.trim(), nom:d.nom.trim(), tel:d.tel.trim()?enTel(d.tel.trim()):"", inscritLe:d.inscritLe, code:d.code.trim(), instagram:d.instagram.trim(), facebook:(d.facebook||"").trim(), tiktok:(d.tiktok||"").trim(), email:(d.email||"").trim(), ville:(d.ville||"").trim(), rang:d.rang||"", derniereCommande:d.derniereCommande||"", marraine:d.marraine||"", lien:d.marraine?"Indirect":(cur.lien||"Direct"), branches:d.branches||"", conv:$("#peConv").dataset.v||cur.conv||"", suivi:d.suivi||"", objCourt:d.objCourt.trim(), objMoyen:d.objMoyen.trim(), objLong:d.objLong.trim()});
     fermer(); toast("Fiche enregistrée ✓"); };
 }
 function editerNosPts(){ const m=moisVue, np=(config.nosPts||{})[m]||{}, v0=np.T??((np.E!=null||np.C!=null)?(+np.E||0)+(+np.C||0):"");
@@ -3130,7 +3133,7 @@ const reves=new Map(), partcom=new Map();
 
 let partageTimer=null;
 function partagerObjectifs(){ clearTimeout(partageTimer); partageTimer=setTimeout(()=>{ const F=window.__suivisFB; if(!F||!F.mref) return;
-  const R=prepDoc.r||{}; const obj={ maj:new Date().toISOString(), type:R.vu_type||"", position:R.vu_pos||"", date:R.vu_date||"" };
+  const R=prepDoc.r||{}; const obj={ maj:new Date().toISOString(), type:R.vu_type||"", position:R.vu_pos||"", date:R.vu_date||"", court:R.vu_court||"", moyen:R.vu_moyen||"", long:R.vu_long||"" };
   F.mref.update({objectifs:obj}).catch(e=>console.warn("partage objectifs",e)); },1500); }
 function prepSauver(tout){ partagerObjectifs(); prepSale=true; clearTimeout(prepTimer); prepTimer=setTimeout(()=>{ prepSale=false; if(col) col.doc("_prep27").set({...prepDoc,id:"_prep27",type:"prep"}).catch(()=>toast("⚠️ Enregistrement impossible")); else { try{localStorage.setItem("de_prep27",JSON.stringify(prepDoc));}catch(e){} } }, tout?0:700); }
 function prepDocSet(id,o){ setTimeout(partagerObjectifs,0); if(col) return col.doc(id).set(o).catch(()=>toast("⚠️ Enregistrement impossible")); try{ const k=o.type==="reve"?"de_reves":"de_partcom", L=JSON.parse(localStorage.getItem(k)||"{}"); L[id]=o; localStorage.setItem(k,JSON.stringify(L)); }catch(e){} }
@@ -3179,6 +3182,9 @@ function vuePrep(){
   <div class="pp-2" style="margin-top:6px"><label class="pp-l"><span>Ce que je veux</span><select class="pp-in" data-pk="vu_type"><option value="">À choisir</option>${["Complément de revenu","Plan de carrière"].map(x=>`<option ${PV("vu_type")===x?"selected":""}>${x}</option>`).join("")}</select></label>
   <label class="pp-l"><span>La position que je vise</span><select class="pp-in" data-pk="vu_pos"><option value="">À choisir</option>${["Partner","Junior Leader","Senior Leader","Team Leader","Améthyste","Onyx","Diamant"].map(x=>`<option ${PV("vu_pos")===x?"selected":""}>${x}</option>`).join("")}</select></label></div>
   <label class="pp-l"><span>Pour quelle date</span><input class="pp-in" type="date" data-pk="vu_date" value="${esc(PV("vu_date"))}"></label>
+  <label class="pp-l"><span>🎯 Mon objectif à court terme (dans 3 mois)</span><textarea class="pp-in" rows="2" data-pk="vu_court" placeholder="Ex : faire mes 100 points chaque mois">${esc(PV("vu_court"))}</textarea></label>
+  <label class="pp-l"><span>🎯 Mon objectif à moyen terme (dans 6 mois)</span><textarea class="pp-in" rows="2" data-pk="vu_moyen" placeholder="Ex : passer Junior Leader">${esc(PV("vu_moyen"))}</textarea></label>
+  <label class="pp-l"><span>🎯 Mon objectif à long terme (dans 1 an et plus)</span><textarea class="pp-in" rows="2" data-pk="vu_long" placeholder="Ex : un vrai complément de salaire chaque mois">${esc(PV("vu_long"))}</textarea></label>
   <div class="small mut" style="margin-top:4px">🔒 Tout le reste de tes objectifs (bilan, rêves, formations…) et de ton appli reste privé.</div></div><p class="small mut" style="margin:6px 0 4px">À remplir tranquillement d'ici fin décembre. Tout s'enregistre au fur et à mesure que tu écris.</p>`;
   const kB=[]; BILAN26.forEach((s,i)=>s[2].forEach((q,j)=>kB.push(`b${i}_${j}`)));
   h+=pBloc("bilan","📝 Mon bilan 2026","Prendre du recul avant de se fixer des objectifs.",kB, BILAN26.map((s,i)=>`<div class="pp-s"><b>${s[0]}</b>${s[1]?`<div class="small mut">${s[1]}</div>`:""}${s[2].map((q,j)=>pTa(`b${i}_${j}`,q)).join("")}</div>`).join(""));
