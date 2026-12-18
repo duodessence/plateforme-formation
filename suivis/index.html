@@ -1723,12 +1723,12 @@ function graphCA(p){
     ${ms.map((m,i)=>`<div class="g-col"><div class="g-zone"><div class="g-barre ${m===moisVue?"cur":""}" style="height:${Math.round(vs[i]*100/max)}%">${vs[i]?`<em>${vs[i]>=1000?(vs[i]/1000).toLocaleString("fr-FR",{maximumFractionDigits:1})+" k€":euros(vs[i])}</em>`:""}</div></div><span>${esc(moisNom(m,true))}</span></div>`).join("")}</div>`;
 }
 function historiqueAppels(p){
-  const A=(p.appels||[]).map((a,i)=>({le:a.le,txt:`${a.type||"Appel"}${a.note?" — "+a.note:""}`,par:a.par,i}));
+  const A=(p.appels||[]).map((a,i)=>({le:a.le,txt:`${a.type==="Message"?"💬 Message":(a.type||"Appel")}${a.note?(a.note.includes("\n")?" :\n":" — ")+a.note:""}`,par:a.par,i}));
   const R=(p.relances||[]).map(r=>({le:(r.le||"").slice(0,10),txt:r.note||"Coaching / appel",par:r.par}));
   const W=p.dernierMsgWa?[{le:p.dernierMsgWa,txt:"💬 Dernier message sur WhatsApp"+(p.dernierMsgWaDe?" ("+p.dernierMsgWaDe+")":"")}]:[];
   const T=[...A,...R,...W].filter(x=>x.le).sort((a,b)=>b.le.localeCompare(a.le));
   if(!T.length) return `<div class="aide">Aucun appel ni message noté pour l'instant.</div>`;
-  return `<ul class="eq-histo">${T.slice(0,25).map(x=>`<li><b>${frDate(x.le)}</b>${x.par?` <span class="pastille-s ${x.par}">${x.par}</span>`:""} ${esc(x.txt)}${x.i!=null?` <button class="lienb" data-pf="supAppel" data-i="${x.i}" title="Supprimer">✕</button>`:""}</li>`).join("")}</ul>`;
+  return `<ul class="eq-histo">${T.slice(0,25).map(x=>`<li><b>${frDate(x.le)}</b>${x.par?` <span class="pastille-s ${x.par}">${x.par}</span>`:""} <span style="white-space:pre-line">${esc(x.txt)}</span>${x.i!=null?` <button class="lienb" data-pf="supAppel" data-i="${x.i}" title="Supprimer">✕</button>`:""}</li>`).join("")}</ul>`;
 }
 function vueFiche(p){
   const m=moisVue, al=alertesDe(p), c=chiffresDe(p,m)||{}, chk=((p.check||{})[m])||[], CL=checklistPart(), faits=CL.filter(x=>chk.includes(x)).length;
@@ -1759,13 +1759,14 @@ function vueFiche(p){
     <div class="chips">${caseCoche(p,"coaching48","Appel de démarrage fait")} ${caseCoche(p,"planDemarrage","Plan de démarrage complet")}</div>
     <form id="pfAppel" class="pf-saisie" style="margin-top:8px">
       <div class="seg" id="pfType">${["Suivi","Démarrage","Message","Appel divers"].map(t=>`<button type="button" data-t="${t}" class="${appelType===t?"on":""}">${t==="Message"?"💬 Message":t}</button>`).join("")}</div>
-      <div class="grid2" style="margin-top:8px"><div class="field"><label>Le jour de l'appel ou du message</label><input type="date" name="le" value="${today()}"></div><div class="field"><label>Petite note (facultatif)</label><input name="note" placeholder="Ex : on a revu son plan"></div></div>
+      <div class="field" style="margin-top:8px;max-width:220px"><label>Le jour de l'appel ou du message</label><input type="date" name="le" value="${today()}"></div>
+      <div class="field" style="margin-top:6px"><label>Ce qu'on s'est dit (tu peux aller à la ligne)</label><textarea name="note" rows="4" placeholder="Ex : on a revu son plan&#10;- elle vise Junior Leader en janvier&#10;- je la rappelle samedi"></textarea></div>
       <button class="btn small or">✓ Noter</button>
     </form>
     ${historiqueAppels(p)}
     <form id="pfNotes" class="pf-saisie" style="margin-top:14px;border-top:1px solid #EFE3C8;padding-top:12px">
       <div class="grid2"><div class="field"><label>📞 Prochain point</label><input type="date" name="prochainPoint" value="${esc(p.prochainPoint||"")}"></div><div class="field"><label>Heure</label><input type="time" name="prochainPointHeure" value="${esc(p.prochainPointHeure||"")}"></div></div>
-      <div class="field" style="margin-top:8px"><label>🔒 Mes notes privées</label><textarea name="notes" rows="4" placeholder="Contexte, points forts, ce qui bloque, prochaine étape…">${esc(p.notes||"")}</textarea></div>
+${p.notes?`<details style="margin-top:8px"><summary class="small mut">🔒 Mes anciennes notes</summary><div class="small" style="white-space:pre-line;margin-top:6px">${esc(p.notes)}</div></details>`:""}
       <div class="actions"><button class="btn small or">Enregistrer</button>${p.prochainPoint?(p.gcalId&&p.gcalPour===p.prochainPoint+"T"+(p.prochainPointHeure||"09:00")?`<span class="chip ok">📅 Dans ton Google Agenda</span>`:`<span class="chip">📅 Arrive dans ton Google Agenda dans l'heure</span>`):""}</div>
     </form>
   </section>
@@ -1805,7 +1806,7 @@ function vueFiche(p){
 function brancherFiche(p){
   brancherOrga(p);
   const fn=$("#pfNotes"); if(fn) fn.onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(fn));
-    const avant=items.get(p.id)||p, q={...avant, notes:d.notes, prochainPoint:d.prochainPoint, prochainPointHeure:d.prochainPoint?d.prochainPointHeure:""};
+    const avant=items.get(p.id)||p, q={...avant, prochainPoint:d.prochainPoint, prochainPointHeure:d.prochainPoint?d.prochainPointHeure:""};
     const nouveauPoint=q.prochainPoint && (q.prochainPoint!==avant.prochainPoint || q.prochainPointHeure!==avant.prochainPointHeure);
     save(q);
     toast(nouveauPoint?`Enregistré ✓ — point ${txtPoint(q)} · il arrive tout seul dans ton Google Agenda dans l'heure 📅`:"Enregistré ✓"); };
