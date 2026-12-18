@@ -80,6 +80,11 @@ h2::after{content:"";flex:1;height:1px;background:var(--or);opacity:.5}
 .md-n{flex:1;min-width:0;display:flex;flex-direction:column}.md-n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.md-n small{color:var(--gris,#6E7A72);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .md-d{min-width:0}.md-vide{background:var(--blanc,#fff);border:1px solid var(--ligne,#E8E0CF);border-radius:14px;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--gris,#6E7A72)}.md-vide b{font-size:20px;color:var(--vert,#1F3D2B)}
 .groupe{margin-top:12px}
+.x-pts{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.x-pt{border:1px solid var(--ligne,#E8E0CF);background:#fff;border-radius:999px;padding:5px 11px;font-size:13px;color:var(--gris,#6E7A72);cursor:pointer}.x-pt b{color:var(--vert,#1F3D2B);font-size:14px}.x-pt.on{background:var(--vert,#1F3D2B);color:#F5EDD8;border-color:var(--vert,#1F3D2B)}.x-pt.on b{color:#E8CF8C}.x-pt:not([data-feq]){cursor:default}
+.eq-resume .eq-tuile{padding:7px 10px}.eq-resume .eq-tuile b{font-size:19px}
+.md-vide{min-height:110px!important;background:transparent!important;border-style:dashed!important}
+.x-obj3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.x-obj3 .field{margin:0}.x-obj3 textarea{min-height:58px;font-size:13px}
+@media(max-width:700px){.x-obj3{grid-template-columns:1fr}}
 .eq-ligne.inactive{background:#FFF5F4!important;border-left:5px solid #D93025!important}.eq-ligne.inactive .eq-nom>b{color:#B3261E}
 .groupe.rouge-g>summary{color:#B3261E;background:#FDECEA;border-radius:10px}.groupe.rouge-g .card{border-left:5px solid #D93025;background:#FFF5F4}.groupe.rouge-g .card .nom{color:#B3261E}
 details.groupe>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--vert-clair);border-radius:10px;font-weight:700;color:var(--vert)}
@@ -1157,6 +1162,7 @@ document.addEventListener("toggle",e=>{
   const cle=d.dataset.cle; if(d.open) fermes.delete(cle); else fermes.add(cle);
   try{ localStorage.setItem("de_fermes",JSON.stringify([...fermes])); }catch(_){}
 },true);
+function barreFiltresP(){ return `<div class="toolbar"><input id="q" placeholder="🔍 Rechercher un nom, un numéro, un mot…" value="${esc(filtre)}"></div>`; }
 function barreFiltres(){
   return `<div class="toolbar">
     <input id="q" placeholder="🔍 Rechercher un nom, un numéro, un mot…" value="${esc(filtre)}">
@@ -1431,7 +1437,8 @@ function avatar(p,grand){ let h=0; for(const c of String(p.id)) h=(h*31+c.charCo
 function dernierContact(p){ const ds=[p.dernierCoaching, ...(p.appels||[]).map(a=>a.le), p.derniereRelance&&p.derniereRelance.slice(0,10), p.dernierMsgWa].filter(Boolean).map(x=>x.slice(0,10)).sort(); return ds.length?ds[ds.length-1]:""; }
 function joursDepuis(iso){ if(!iso) return null; return Math.max(0,Math.floor((new Date(today()+"T12:00")-new Date(iso.slice(0,10)+"T12:00"))/JOUR)); }
 function arriveeRecente(p){ const j=joursDepuis(p.inscritLe); return j!=null && j<=30; }
-function seuilSilence(){ return +config.seuilPart||10; }
+function seuilSilence(){ return +config.seuilPart||15; }
+function silenceJours(p){ const base=dernierContact(p)||p.inscritLe||""; return base?joursDepuis(base):null; }
 function pointDT(p){ if(!p.prochainPoint) return null; const d=new Date(p.prochainPoint+"T"+(p.prochainPointHeure||"09:00")); return isNaN(d)?null:d; }
 function txtPoint(p){ const r=pointDT(p); if(!r) return "prévu"; const j=isoDate(r), h=p.prochainPointHeure?" à "+p.prochainPointHeure.replace(":","h"):"";
   return j===today()?"aujourd'hui"+h : j===isoDate(new Date(Date.now()+JOUR))?"demain"+h : j<today()?"le "+frDate(j)+h : "le "+r.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})+h; }
@@ -1468,8 +1475,8 @@ function alertesPart(p,now){
     if(p.prochainPoint<=today()) out.push({niv:"rouge",tri:pt.getTime(),txt:`📞 Point prévu ${txtPoint(p)}`});
     else if(pt.getTime()-now<2*JOUR) out.push({niv:"bleu",tri:pt.getTime(),txt:`📞 Point ${txtPoint(p)}`});
   } else if(p.coaching48 || p.statut!=="Démarrage"){
-    const dc=dernierContact(p), j=joursDepuis(dc);
-    if(j!=null && j>=seuilSilence()) out.push({niv:"rouge",tri:new Date(dc+"T09:00").getTime()+seuilSilence()*JOUR,txt:`😴 Pas de nouvelles depuis ${j} jours`});
+    const dc=dernierContact(p)||p.inscritLe||"", j=silenceJours(p);
+    if(p.statut!=="Inactive" && j!=null && j>=seuilSilence()) out.push({niv:"rouge",tri:new Date(dc.slice(0,10)+"T09:00").getTime()+seuilSilence()*JOUR,txt:dernierContact(p)?`😴 Sans nouvelles depuis ${j} jours — prends de ses nouvelles`:`😴 Aucun échange noté depuis son arrivée (${j} jours) — prends de ses nouvelles`});
   }
   return out;
 }
@@ -1530,7 +1537,7 @@ function ligneEquipe(p){
 }
 function ptsEquipeMois(m){ const tousP=partenaires(), np=(config.nosPts||{})[m]||{}, nous=(+np.T||0)+(+np.E||0)+(+np.C||0), ids=new Set(tousP.map(x=>x.id)); return Math.round((tousP.filter(p=>!p.marraine||!ids.has(p.marraine)).reduce((a,p)=>{ const r=val(p,m,"ptReseau"); return a+(r!=null&&r!==""?+r:(+val(p,m,"points")||0)); },0)+nous)*100)/100; }
 function vueEquipe(md){
-  const tousP=partenaires(), P=tousP.filter(passeFiltres), m=moisVue;
+  const tousP=partenaires(), _fc=filtreConv; filtreConv=""; const P=tousP.filter(passeFiltres); filtreConv=_fc; const m=moisVue;
   const tot=k=>P.reduce((s,p)=>s+(val(p,m,k)||0),0);
   const ptsEqTot=ptsEquipeMois(m);
   const ca=Math.round(ptsEqTot*1.2*100)/100, obj=+config.objEquipeCA||0, pc=obj?Math.min(100,Math.round(ca*100/obj)):0;
@@ -1552,19 +1559,18 @@ function vueEquipe(md){
     <details class="saisie eq-ajout"><summary>＋ Ajouter une partenaire</summary>
       <form id="qaP" class="row pf-saisie">
         <input name="prenom" placeholder="Prénom" required><input name="nom" placeholder="Nom"><input name="tel" class="tel-in" type="tel" placeholder="Téléphone">
-        <div class="ec" id="qaPConv" title="Qui la suit ?"><button type="button" data-c="E" class="${convSaisie==="E"?"on":""}">E</button><button type="button" data-c="C" class="${convSaisie==="C"?"on":""}">C</button></div>
         <button class="btn or">Ajouter</button>
       </form><div class="aide" style="margin-top:6px">Quand un prospect s'inscrit (statut « Filleul(e) inscrit(e) »), elle arrive ici toute seule avec son historique.</div>
     </details>
     ${blocChallGroupe(P)}
 ${md?`<div class="md">
-      <aside class="md-g">${barreFiltres()}
+      <aside class="md-g">${barreFiltresP()}
         <details class="md-f"${filtreEq?" open":""}><summary>🔎 Filtres${filtreEq?" · "+esc(([...FILTRES_EQ,...FILTRES_EQ2].find(x=>x[0]===filtreEq)||["",""])[1]):""}</summary><div class="rapides" id="fEq">${[...FILTRES_EQ,...FILTRES_EQ2].map(([v,l])=>{ const n=P.filter(p=>passeEq(p,v)).length; return `<button data-feq="${v}" class="${filtreEq===v?"on":""}">${l} <small>${n}</small></button>`; }).join("")}</div></details>
         <div class="eq-tri"><label class="aide">Trier :</label><select id="triEq">${[["surveiller","À surveiller d'abord"],["ca","CA du mois"],["nom","Prénom"],["recent","Arrivée la plus récente"]].map(([v,l])=>`<option value="${v}" ${triEq===v?"selected":""}>${l}</option>`).join("")}</select><span class="aide">${L.length}</span></div>
         <div class="md-liste">${L.length?L.map(p=>{ const pts=val(p,m,"points"), rouge=alertesDe(p).some(a=>a.niv==="rouge"); return `<div class="md-it${md.fiche&&md.fiche.id===p.id?" on":""}${p.statut==="Inactive"?" inactive":""}" data-fiche="${p.id}">${avatar(p)}<div class="md-n"><b>${esc(p.prenom)} ${esc(p.nom||"")}</b><small>${esc(p.rang||p.statut||"")}${pts!=null?" · "+nb(pts)+" PT":""}</small>${nbSous(p)?`<small class="md-sous">👥 ${nbSous(p)} en dessous</small>`:""}</div>${p.statut==="Inactive"?`<span class="chip" style="background:#D93025;color:#fff;border-color:transparent">Inactive</span>`:rouge?`<span class="chip non">À voir</span>`:pts!=null?chipPalier(pts):""}</div>`; }).join(""):`<div class="vide">Personne ne correspond à ce filtre.</div>`}</div>
       </aside>
       <section class="md-d">${md.fiche?vueFiche(md.fiche):`<div class="md-vide"><b>Choisis une partenaire</b><span>Clique sur un nom à gauche pour voir sa fiche.</span></div>`}</section>
-    </div>`:`    ${barreFiltres()}
+    </div>`:`    ${barreFiltresP()}
     <div class="rapides" id="fEq">${[...FILTRES_EQ,...FILTRES_EQ2].map(([v,l])=>{ const n=P.filter(p=>passeEq(p,v)).length; return `<button data-feq="${v}" class="${filtreEq===v?"on":""}">${l} <small>${n}</small></button>`; }).join("")}</div>
     <div class="eq-tri"><label class="aide">Trier :</label><select id="triEq">${[["surveiller","À surveiller d'abord"],["ca","CA du mois"],["nom","Prénom"],["recent","Arrivée la plus récente"]].map(([v,l])=>`<option value="${v}" ${triEq===v?"selected":""}>${l}</option>`).join("")}</select><span class="aide">${L.length} affichée${L.length>1?"s":""}</span></div>
     <div class="eq-table">
@@ -1574,6 +1580,7 @@ ${md?`<div class="md">
     <div class="foot"><button class="btn ghost small" id="copyEq">Copier le tableau (pour Excel)</button></div>`}`;
 }
 function brancherEquipe(){
+  const ft=$("#fEqT"); if(ft) ft.onclick=e=>{ const b=e.target.closest("[data-feq]"); if(!b) return; filtreEq=filtreEq===b.dataset.feq?"":b.dataset.feq; render(); };
   const f=$("#fEq"); if(f) f.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; filtreEq=b.dataset.feq; render(); };
   const t=$("#triEq"); if(t) t.onchange=()=>{ triEq=t.value; render(); };
   const c=$("#qaPConv"); if(c) c.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; convSaisie=b.dataset.c; c.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); };
@@ -1613,19 +1620,12 @@ function blocsOrga(p){
   const ptsR=val(p,m,"ptReseau"), ptsP=val(p,m,"points"), dir=filleulesDe(p), br=Math.max(dir.length, +p.branches||0);
   const tuile=(v,l)=>`<div class="eq-tuile"><b>${v}</b><span>${l}</span></div>`;
   let h=`<section class="pf-carte"><div class="pf-t">📇 Son profil <span class="x-pc">${pc} %</span></div>
-    <div class="chips">${[["manager","⭐ Manager"],["futManager","☆ Future manager"],["amethyste27","💜 Veut devenir Améthyste 2027"]].map(([k,l])=>`<button class="x-tag ${p[k]?"on":""}" data-pf="xTag" data-k="${k}">${l}</button>`).join("")}</div>
+    <div class="chips">${(()=>{ const v=p.objPalier||(p.objVise&&p.objVise.position)||""; return v?`<span class="chip" style="background:#FBF4E2;border-color:#E8CF8C">🎯 Vise ${esc(v)}${p.objVise&&p.objVise.date&&!p.objPalier?" pour le "+frDate(p.objVise.date):""}</span>`:`<span class="chip">🎯 Palier visé à définir (dans « Ses objectifs »)</span>`; })()}</div>
     <div class="aide" style="margin-top:6px">${[p.rang||"Rang à renseigner", p.marraine&&items.get(p.marraine)?"parrainée par "+esc(items.get(p.marraine).prenom+" "+(items.get(p.marraine).nom||"")):(p.lien==="Direct"?"parrainée par toi (directe)":""), p.ville?esc(p.ville):"", p.tel?"Tél. "+esc(p.tel):""].filter(Boolean).join(" · ")}
       ${p.email?`<br>${esc(p.email)} <button class="lienb" data-pf="xMail">copier l'adresse</button>`:""}</div>
     <div class="eq-resume x-tuiles" style="margin-top:8px">${tuile(ptsP!=null?nb(ptsP):"–","PT actifs (perso)")}${tuile(ptsR!=null?nb(ptsR):"–","PT réseau")}${tuile(nbDessous(p)||(+p.enDessous||0),"personnes en dessous")}${tuile(p.derniereCommande?frDate(p.derniereCommande):"–","dernière commande")}${tuile(p.inscritLe?frDate(p.inscritLe):"–","inscription")}</div>
     <div class="aide">Les points de ${esc(moisNom(m).toLowerCase())} se saisissent dans « Ses chiffres ». Rang, ville, e-mail, dernière commande : ✏️ Modifier la fiche.</div>
   </section>`;
-  if(p.amethyste27){ const A=p.ame27||{};
-    h+=`<section class="pf-carte x-ame-c"><div class="pf-t">💜 Challenge Améthyste 2027</div><div class="aide">5 parrainages directs à valider chaque mois à partir du 1er janvier 2027.</div>
-      <div class="x-ame-g">${MOIS27.map(mo=>{ const n=Math.min(5,filleulesDe(p).filter(f=>(f.inscritLe||"").slice(0,7)===mo).length+(+((A.n||{})[mo])||0)), ok=n>=5||(A.v||{})[mo];
-        return `<div class="x-ame-m ${ok?"ok":""}"><b>${esc(moisNom(mo).split(" ")[0])}</b><div>${[0,1,2,3,4].map(i=>i<n?"●":"○").join("")}</div><small>${n} / 5</small>
-          <div class="x-ame-b"><button data-pf="xAmeN" data-m="${mo}" data-d="-1">−</button><button data-pf="xAmeN" data-m="${mo}" data-d="1">+</button></div>
-          <label class="small"><input type="checkbox" data-pf="xAmeV" data-m="${mo}" ${(A.v||{})[mo]?"checked":""}> validé à la main</label></div>`; }).join("")}</div>
-      <div class="aide">Compté tout seul avec ses filleules directes inscrites dans le mois (choisies dans « Sa marraine » sur leur fiche). Les boutons − / + ajoutent celles qui ne sont pas dans l'appli.</div></section>`; }
   h+=`<section class="pf-carte"><div class="pf-t">🏆 Où elle en est pour les paliers <span class="aide">${br} branche${br>1?"s":""} (filleules directes)</span></div>
     ${ptsR==null?`<div class="aide">Saisis ses <b>points réseau</b> du mois dans « Ses chiffres » pour voir les barres.</div>`:PAL_BARRES.map(([l,obj,lig])=>{ const ok=ptsR>=obj && br>=lig, v=Math.min(100,ptsR*100/obj), manque=[ptsR<obj?"il manque "+nb(obj-ptsR)+" PT":"", br<lig?"et "+(lig-br)+" branche"+(lig-br>1?"s":""):""].filter(Boolean).join(" ").replace(/^et /,"il manque ");
       return `<div class="x-pal"><div class="obj-l"><span>${l}</span><span>${nb(ptsR)} / ${nb(obj)} PT · ${ok?`<b style="color:#23864F">atteint ✓</b>`:manque}</span></div><div class="obj-b"><i style="width:${v}%;background:${ok?"#23864F":"#B8478A"}"></i></div></div>`; }).join("")}
@@ -1663,7 +1663,7 @@ function actionOrga(a,b,p,e){
   return false;
 }
 /* page équipe */
-const FILTRES_EQ2=[["directes","Mes directes"],["carriere","Plan de carrière"],["complement","Complément"],["profil","Profil à définir"],["formpas","Formation pas finie"],["sanscmd","Sans commande 45 j+"],["vend","Vend ce mois"],["parraine","A parrainé ce mois"],["ame","💜 Améthyste 2027"],["man","⭐ Mes managers"],["fut","☆ Futures managers"]];
+const FILTRES_EQ2=[["directes","Mes directes"],["carriere","Plan de carrière"],["complement","Complément"],["profil","Profil à définir"],["formpas","Formation pas finie"],["sanscmd","Sans commande 45 j+"],["vend","Vend ce mois"],["parraine","A parrainé ce mois"],["silence","😴 Sans nouvelles 15 j+"]];
 function passeEq2(p,f){
   if(f==="directes") return !p.marraine && p.lien!=="Indirect";
   if(f==="carriere") return objectifCanon(p.objectif)==="Plan de carrière";
@@ -1673,15 +1673,13 @@ function passeEq2(p,f){
   if(f==="sanscmd") return sansCommande(p);
   if(f==="vend") return venteMois(p,moisVue);
   if(f==="parraine") return parraineMois(p,moisVue);
-  if(f==="ame") return !!p.amethyste27;
-  if(f==="man") return !!p.manager;
-  if(f==="fut") return !!p.futManager;
+  if(f==="silence"){ const j=silenceJours(p); return p.statut!=="Inactive" && j!=null && j>=seuilSilence(); }
   return null;
 }
 function tuilesOrga(P){
   const G=challGroupe().filter(g=>!g.pour||g.pour>=today());
-  const t=(n,l)=>`<div class="eq-tuile"><b>${n}</b><span>${l}</span></div>`;
-  return `<div class="eq-resume x-tuiles">${t(P.filter(p=>passeEq2(p,"directes")).length,"Mes directes")}${t(P.filter(demComplet).length,"Démarrage complet")}${t(P.filter(formFaite).length,"Formation terminée")}${t(P.filter(p=>passeEq2(p,"carriere")).length,"Plan de carrière")}${t(P.filter(sansCommande).length,"Sans commande 45 j+")}${t(P.filter(p=>p.manager).length,"Managers")}${t(P.filter(p=>p.amethyste27).length,"Objectif Améthyste 2027")}${t(P.filter(p=>p.futManager).length,"Futures managers")}${t(G.length,"Challenges en cours")}</div>`;
+  const t=(n,l,f)=>`<button class="x-pt${f&&filtreEq===f?" on":""}" ${f?`data-feq="${f}"`:""}><b>${n}</b> ${l}</button>`;
+  return `<div class="x-pts" id="fEqT">${t(P.filter(p=>passeEq2(p,"directes")).length,"directes","directes")}${t(P.filter(demComplet).length,"démarrage complet","")}${t(P.filter(p=>!formFaite(p)).length,"formation pas terminée","formpas")}${t(P.filter(p=>passeEq2(p,"carriere")).length,"plan de carrière","carriere")}${t(P.filter(sansCommande).length,"sans commande 45 j+","sanscmd")}${t(P.filter(p=>passeEq2(p,"silence")).length,"sans nouvelles 15 j+","silence")}${G.length?t(G.length,"challenges en cours",""):""}</div>`;
 }
 function blocChallGroupe(P){
   const G=challGroupe();
@@ -1733,7 +1731,7 @@ function reseauxPart(p){ const L=[["instagram","📸 Instagram","https://www.ins
 function vueFiche(p){
   const m=moisVue, al=alertesDe(p), c=chiffresDe(p,m)||{}, chk=((p.check||{})[m])||[], CL=checklistPart(), faits=CL.filter(x=>chk.includes(x)).length;
   const ms3=[0,1,2].map(n=>moisDecale(m,-n));
-  const objs=[["objCourt","À court terme","dans 3 mois"],["objMoyen","À moyen terme","dans 6 mois"],["objLong","À long terme","dans 1 an et plus"]];
+  const objs=[["objCourt","Court terme","3 mois"],["objMoyen","Moyen terme","6 mois"],["objLong","Long terme","1 an et +"]];
   const aObj=objs.some(([k])=>p[k]);
   const XO=blocsOrga(p);
   return `
@@ -1752,7 +1750,7 @@ function vueFiche(p){
   <section class="pf-carte"><div class="pf-t">🎯 Ses objectifs</div>
     ${p.objVise&&(p.objVise.position||p.objVise.type)?`<div class="msg" style="margin-bottom:8px;background:#FBF4E2">💛 <b>Ce qu'elle vise</b> (rempli par elle) : ${esc([p.objVise.type,p.objVise.position,p.objVise.date?"pour le "+frDate(p.objVise.date):""].filter(Boolean).join(" · "))}</div>`:""}
     <div class="field" style="max-width:260px"><label>🏆 Objectif de palier</label><select data-pf-sel="objPalier"><option value="">À définir</option>${RANGS.slice(1).map(r=>`<option ${p.objPalier===r?"selected":""}>${r}</option>`).join("")}</select></div>
-    ${objs.map(([k,l,sous])=>`<div class="field" style="margin-top:8px"><label>${l} <span class="aide">(${sous})</span></label><textarea rows="2" data-pfobj="${k}" placeholder="Pas encore renseigné">${esc(p[k]||"")}</textarea></div>`).join("")}
+    <div class="x-obj3">${objs.map(([k,l,sous])=>`<div class="field"><label>${l} <span class="aide">· ${sous}</span></label><textarea rows="2" data-pfobj="${k}" placeholder="Pas encore renseigné">${esc(p[k]||"")}</textarea></div>`).join("")}</div>
     <div class="aide" style="margin-top:4px">Ce qu'elle remplit dans son appli arrive ici tout seul. Tu peux aussi écrire ou corriger directement, ça s'enregistre quand tu quittes la case.</div>
   </section>
   ${XO.haut}
@@ -1798,6 +1796,10 @@ ${p.notes?`<details style="margin-top:8px"><summary class="small mut">🔒 Mes a
     <div class="pf-check">${CL.map((x,i)=>`<button class="${chk.includes(x)?"on":""}" data-pf="check" data-i="${i}">${chk.includes(x)?"☑":"☐"} ${esc(x)}</button>`).join("")}</div>
   </section>
 
+  <section class="pf-carte"><div class="pf-t">📝 Ses objectifs de ${esc(moisNom(m).toLowerCase())} <span class="aide">à remplir avec elle pendant l'appel</span></div>
+    <textarea rows="3" data-pfmois="${m}" placeholder="Ex : 2 ventes · 1 live · contacter 10 personnes">${esc(((p.objMoisTxt||{})[m])||"")}</textarea>
+    <div class="aide">Une case vide chaque mois. Ça s'enregistre quand tu quittes la case. Change de mois avec les flèches en haut de la fiche.</div></section>
+
   <section class="pf-carte pf-retirer"><div class="pf-t">Retirer de l'équipe</div>
     <div class="aide">Si elle arrête, passe son statut sur « ➜ A arrêté » tout en haut : sa fiche est rangée dans les archives (tu peux la restaurer).</div>
     <div class="actions" style="margin-top:6px"><button class="btn small ghost" style="color:var(--rouge)" data-pf="supprP">Supprimer définitivement</button></div>
@@ -1805,6 +1807,7 @@ ${p.notes?`<details style="margin-top:8px"><summary class="small mut">🔒 Mes a
 }
 function brancherFiche(p){
   brancherOrga(p);
+  $("#main").querySelectorAll("[data-pfmois]").forEach(t=>t.onchange=()=>{ const cur=items.get(p.id)||p, mo=t.dataset.pfmois, v=t.value.trim(); save({...cur, objMoisTxt:{...(cur.objMoisTxt||{}),[mo]:v}}); toast("Objectifs du mois enregistrés ✓"); });
   $("#main").querySelectorAll("[data-pfobj]").forEach(t=>t.onchange=()=>{ const cur=items.get(p.id)||p, k=t.dataset.pfobj, v=t.value.trim(); if((cur[k]||"")===v) return; save({...cur,[k]:v}); toast("Objectif enregistré ✓"); });
   const fn=$("#pfNotes"); if(fn) fn.onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(fn));
     const avant=items.get(p.id)||p, q={...avant, prochainPoint:d.prochainPoint, prochainPointHeure:d.prochainPoint?d.prochainPointHeure:""};
