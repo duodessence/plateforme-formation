@@ -84,6 +84,10 @@ h2::after{content:"";flex:1;height:1px;background:var(--or);opacity:.5}
 @media(max-width:560px){.mj-t span{font-size:.7em!important}.mj-t .btn.small{padding:3px 5px!important;font-size:11px!important}}
 .ia{display:inline-flex;align-items:center;gap:4px;margin:4px 0 0 6px;border:1px solid #D9C38A;background:#FFF7E3;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:700;color:#8A6420;cursor:pointer}.ia[disabled]{opacity:.6;cursor:wait}
 .conseils{border-top:6px solid #8A4FF0}
+.sc-et{border:1px solid #E4DCC8;border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.sc-et.ok{background:#EEF7F1;border-color:#A9D5B8}.sc-et>label{display:flex;gap:8px;align-items:flex-start;font-weight:800;cursor:pointer}.sc-et>label input{width:20px;height:20px;margin-top:2px}.sc-et .dit{background:#FBF7EE;border-left:4px solid #C9A24A;border-radius:8px;padding:8px 10px;margin:6px 0 2px;font-size:14.5px;line-height:1.4;white-space:pre-line}.sc-et .ch{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.sc-et .ch button{border:1px solid #E4DCC8;background:#fff;border-radius:999px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}.sc-et .ch button.on{background:var(--vert);color:#fff;border-color:var(--vert)}
+.obj-l2{border:1px solid #E4DCC8;border-radius:12px;margin:6px 0;background:#fff}.obj-l2 summary{padding:10px 12px;font-weight:800;cursor:pointer;list-style:none}.obj-l2 summary::-webkit-details-marker{display:none}.obj-l2[open] summary{border-bottom:1px dashed #E4DCC8}.obj-l2 .rep{padding:10px 12px;white-space:pre-line;font-size:14.5px;line-height:1.45}.obj-l2 .acts{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 10px}
+.honneur{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 14px}.hon{background:linear-gradient(160deg,#FFF8E6,#fff);border:1px solid #EBCF8A;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px}.hon span{font-size:12px;font-weight:800;color:#8A6420;text-transform:uppercase;letter-spacing:.03em}.hon b{font-family:'Playfair Display',serif;font-size:20px;color:var(--vert)}.hon small{color:#6E7A72;font-size:12.5px}.hon .acts{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+@media(max-width:700px){.honneur{grid-template-columns:1fr}}
 .ia-rep{white-space:pre-line;background:#FBF7EE;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.45;margin-top:8px}
 .demande{display:flex;gap:6px;margin:8px 0}.demande input{flex:1}
 .story{border-top:6px solid #EC5FB4;background:#fff;border-radius:14px;padding:12px 14px;margin:8px 0 12px;border:1px solid #F0DCE8}.conseils ol{margin:6px 0 0;padding-left:20px}.conseils li{margin:6px 0;font-size:14px}.conseils li b{display:block}
@@ -1650,6 +1654,7 @@ function vueEquipe(md){
       <div class="d"><span>Recrues du mois</span><b>${rec}</b><small>inscrites en ${esc(moisNom(m).toLowerCase())}</small></div>
       <div class="d ${ar?"rouge":""}"><span>À recontacter</span><b>${ar}</b><small>sans nouvelles ou à suivre</small>${ar?`<button class="btn small or" data-chaine="partenaires" style="margin-top:4px;align-self:flex-start">▶️ Commencer</button>`:""}</div>
     </div>`; })()}
+    ${tableauHonneur(m)}
     ${tuilesOrga(P)}
     <details class="saisie eq-ajout"><summary>＋ Ajouter une partenaire</summary>
       <form id="qaP" class="row pf-saisie">
@@ -2407,7 +2412,9 @@ function ouvrirMaj(p){
       ${(()=>{ const m=choisirMsg(p,msgsPour(p)); return m?`<button class="btn deja-m or" id="mjSuiv">➡️ Étape suivante <small>(j'ai envoyé « ${esc(m.titre)} »)</small></button>`:""; })()}
       <button class="btn deja-m ghost" id="mjRep">🙋 Elle a répondu</button>
       <button class="btn deja-m ghost" id="mjDeja">✅ Je lui ai déjà envoyé un message</button>
+      ${p.tel?`<button class="btn deja-m or" id="mjScr">📞 L'appeler avec le script</button>`:""}
       <button class="btn deja-m ghost" id="mjApp">📞 Je l'ai appelée / j'écris un commentaire</button>
+      <button class="btn deja-m ghost" id="mjObj">🧩 Réponses aux objections</button>
       ${p.tel?`<a class="btn deja-m ghost" href="${esc(waHref(p.tel))}" target="_blank" rel="noopener">👁 Voir sa conversation WhatsApp</a>`:""}
       <button class="btn deja-m ghost" id="mjEdit">📝 Modifier la fiche (nom, numéro, notes…)</button>
     </div>
@@ -2417,6 +2424,8 @@ function ouvrirMaj(p){
   $("#mjRep").onclick=()=>ouvrirRepondu(p);
   $("#mjDeja").onclick=()=>ouvrirDejaEnvoye(p);
   $("#mjApp").onclick=()=>relance(p);
+  if($("#mjScr")) $("#mjScr").onclick=()=>ouvrirScriptAppel(p);
+  $("#mjObj").onclick=()=>ouvrirObjections(p);
   $("#mjEdit").onclick=()=>{ fermer(); editId=p.id; render(); const c=$("#carte-"+p.id); c&&c.scrollIntoView({behavior:"smooth",block:"center"}); };
 }
 const REPONSES=[["😊","Elle est intéressée","Intéressé(e)"],["📅","Elle a pris RDV / veut le lien","Proposition visio"],["⏳","Plus tard","Plus tard"],["🙅","Pas intéressée","Pas intéressé(e)"]];
@@ -2555,12 +2564,13 @@ function afficherChaine(){
     <div class="ch-actions">
       <a class="btn wa-btn" id="chWa" target="_blank" rel="noopener">🟢 Envoyer sur WhatsApp</a>
       ${EST_MOBILE?`<a class="btn small ghost" id="chSms" target="_blank" rel="noopener">✉️ SMS</a>`:""}
-      <button class="btn small ghost" id="chCp">📋 Copier${EST_MOBILE?"":" (SMS)"}</button>
+      <button class="btn small ghost" id="chCp">📋 Copier${EST_MOBILE?"":" (SMS)"}</button><button class="btn small ghost" id="chObj">🧩 Objections</button>
       <button class="btn small ok-envoi" id="chOk" hidden>✓ C'est envoyé</button>
     </div>
     ${choixPar("parCh",par)}${choixModeWa()}
     <div class="foot"><button class="btn ghost left small" id="chStop">✖ Arrêter</button><button class="btn ghost small" id="chPass">⏭ Passer</button><button class="btn or" id="chNext">Suivant →</button></div>`,true);
   const sel=$("#chM"), ta=$("#chT"), wa=$("#chWa");
+  { const ob=$("#chObj"); if(ob) ob.onclick=()=>{ ouvrirObjections(p); const x=$("#obX"); if(x) x.onclick=()=>afficherChaine(); }; }
   let envoye=false;
   const msgSel=()=>ms.find(m=>m.id===sel.value)||m0;
   const maj=()=>{ wa.href=waTexte(p,ta.value); const sm=$("#chSms"); if(sm) sm.href=smsLien(p.tel,ta.value,p.prenom); };
@@ -3590,6 +3600,68 @@ async function demanderAppli(q){ q=(q||"").trim(); if(!q||!IA) return; const z=$
   let rep; try{ rep=await IA(`Tu es l'assistante de l'appli de suivi d'Émilie (network marketing, équipe Duo d'Essence). Aujourd'hui : ${today()}. Utilise les outils pour trouver la réponse exacte dans ses fiches, puis réponds en français simple, court (3 à 6 lignes), en tutoyant. Donne les chiffres exacts et, si c'est utile, quelques prénoms. N'invente rien.\n\nQuestion : ${q}`,{tools:outils}); }
   catch(e){ if(z) z.innerHTML=`<div class="ia-rep">${e&&e.code==="rate_limited"?"Trop de demandes, réessaie dans un moment.":"Je n'ai pas pu répondre, réessaie."}</div>`; return; }
   derniereDemande=`<div class="ia-rep"><b>${esc(q)}</b>\n${esc(rep&&rep.text||"")}</div>`; const z2=$("#demR"); if(z2) z2.innerHTML=derniereDemande; }
+const OBJECTIONS=[
+ ["« C'est une pyramide ? »","Je comprends tout à fait la question, je me la suis posée aussi au début 😊\nUne pyramide, c'est quand on gagne de l'argent juste en faisant entrer des gens, sans vrai produit : c'est illégal.\nIci, il y a de vrais produits (parfums et cosmétiques) et on est rémunéré uniquement sur les ventes de produits. L'inscription est gratuite et sans obligation d'achat.\nC'est de la vente directe, une activité encadrée et légale en France. Je vous montre tout en visio si vous voulez, sans engagement."],
+ ["« Je n'ai pas le temps »","Je comprends, moi aussi je suis maman et j'ai un emploi du temps bien rempli 😅\nJustement, l'activité se fait à votre rythme : certaines y passent 3 ou 4 heures par semaine, depuis leur téléphone, le soir ou pendant la sieste des enfants.\nLa visio dure 30 minutes, ça vous permet juste de voir si ça peut coller avec votre organisation."],
+ ["« Je ne suis pas commerciale »","Moi non plus, j'étais aide-soignante 😊\nOn ne fait pas de porte-à-porte ni de vente forcée : on fait découvrir des produits qu'on aime, surtout à son entourage et sur les réseaux.\nEt vous êtes formée et accompagnée dès le début, vous n'êtes jamais seule."],
+ ["« Il faut investir de l'argent ? »","L'inscription est gratuite et sans obligation d'achat.\nCertaines prennent un petit kit pour tester les produits et les faire sentir autour d'elles, mais ce n'est pas obligatoire. Je vous explique les différentes façons de démarrer en visio, et vous choisissez ce qui vous convient."],
+ ["« Mon conjoint n'est pas d'accord »","C'est normal qu'il se pose des questions, c'est nouveau 😊\nS'il le souhaite, il peut tout à fait assister à la visio avec vous : comme ça, il voit exactement ce que c'est et vous décidez ensemble.\nMoi je travaille avec mon conjoint, alors je comprends bien l'importance d'être d'accord tous les deux."],
+ ["« Je vais réfléchir »","Bien sûr, prenez le temps 😊\nPour vous aider à réfléchir : qu'est-ce qui vous fait hésiter le plus ? Le temps, l'argent, ou le fait de ne pas savoir si vous allez y arriver ?\nComme ça je peux vous répondre précisément, et vous décidez en connaissant tout."],
+ ["« Combien on gagne ? »","Ça dépend vraiment du temps que vous y consacrez et de votre régularité, je préfère être honnête : il n'y a pas de salaire garanti.\nOn gagne un pourcentage sur ses ventes, et plus tard sur les ventes de son équipe si on en construit une.\nEn visio, je vous montre concrètement comment ça marche, avec des exemples réalistes."],
+ ["« J'ai déjà essayé ce genre de chose »","Je comprends, et merci de me le dire 😊\nQu'est-ce qui n'avait pas marché pour vous la dernière fois ?\nCe qui change souvent tout, c'est l'accompagnement : chez nous il y a des formations, un zoom d'équipe chaque semaine, et je suis disponible pour vous aider personnellement."],
+ ["« Je ne connais personne à qui vendre »","C'est une question qu'on se pose toutes au début !\nOn apprend à vendre aussi en ligne, sur Facebook, Instagram ou TikTok, avec des méthodes simples qu'on vous donne.\nEt souvent, on est surprise de voir combien de personnes autour de nous aiment les parfums 😊"],
+ ["« C'est Indeed, je cherchais un vrai emploi »","Je comprends tout à fait 😊\nCe n'est pas un emploi salarié, c'est une activité indépendante que l'on peut faire à côté d'un travail ou d'une recherche d'emploi, pour avoir un complément de revenu.\nSi ça ne vous correspond pas, aucun souci ! Et si vous êtes curieuse, la visio de 30 minutes vous permet de vous faire une idée, sans engagement."]];
+function ouvrirObjections(p){
+  ouvrir(`<h3>🧩 Réponses aux objections</h3><p class="aide" style="margin-top:-4px">Touche une objection pour voir la réponse. Tu peux la copier telle quelle${IA&&p?" ou l'adapter à "+esc(p.prenom)+" avec ✨":""}.</p>
+    ${OBJECTIONS.map(([q,r],i)=>`<details class="obj-l2"><summary>${esc(q)}</summary><div class="rep" id="obR${i}">${esc(r)}</div><div class="acts"><button class="btn small ghost" data-objc="${i}">📋 Copier</button>${p&&p.tel?`<button class="btn small wa-btn" data-objw="${i}">💬 WhatsApp</button>`:""}${IA&&p?`<button class="btn small ia" style="margin:0" data-obja="${i}">✨ Adapter à ${esc(p.prenom)}</button>`:""}</div></details>`).join("")}
+    <div class="foot"><button class="btn or" id="obX">Fermer</button></div>`);
+  const txt=i=>$("#obR"+i).textContent;
+  modal.querySelectorAll("[data-objc]").forEach(b=>b.onclick=()=>{ try{ navigator.clipboard.writeText(txt(b.dataset.objc)); toast("Réponse copiée ✓"); }catch(e){ toast("Copie impossible"); } });
+  modal.querySelectorAll("[data-objw]").forEach(b=>b.onclick=()=>window.open(waTexte(p,txt(b.dataset.objw)),"_blank","noopener"));
+  modal.querySelectorAll("[data-obja]").forEach(b=>b.onclick=async()=>{ const i=b.dataset.obja; b.disabled=true; b.textContent="✨ …"; const r=await iaJson(`Adapte cette réponse à une objection pour ${p.prenom}, en t'appuyant seulement sur sa fiche (n'invente rien). Garde le vouvoiement, le même fond honnête (aucune promesse de revenu), court, naturel, style WhatsApp. Ne cite aucune marque.\nFICHE :\n${ficheTexte(p)}\nOBJECTION : ${OBJECTIONS[i][0]}\nRÉPONSE DE BASE :\n${OBJECTIONS[i][1]}\nRéponds en JSON : {"message":"..."}`); b.disabled=false; b.textContent=`✨ Adapter à ${p.prenom}`; if(r&&r.message) $("#obR"+i).textContent=r.message; });
+  $("#obX").onclick=fermer; }
+/* ---------- script d'appel en direct ---------- */
+function ouvrirScriptAppel(p){ const E={fait:{},situation:p.situation||"",dispo:p.dispo||"",motivation:p.motivation||"",freins:[...(p.freins||[])],chaleur:p.chaleur||""};
+  const ET=[["1. Se présenter",`Bonjour ${p.prenom}, c'est Émilie de Duo d'Essence 😊 Vous aviez répondu à notre annonce, vous avez 5 minutes pour qu'on en parle ?`,""],
+    ["2. Découvrir sa situation","Qu'est-ce qui vous a donné envie de répondre à l'annonce ?\nVous faites quoi en ce moment ?","situation"],
+    ["3. Ce qu'elle cherche","Vous cherchez plutôt un petit complément de revenu, ou quelque chose qui pourrait devenir votre activité principale ?\nVous auriez combien de temps à y consacrer ?","motiv"],
+    ["4. Présenter en 2 phrases","On est un couple de networkeurs : on fait découvrir des parfums et des cosmétiques, et on accompagne une équipe de personnes qui font la même chose, à leur rythme, depuis leur téléphone.\nL'inscription est gratuite, et on vous forme et vous accompagne dès le départ.",""],
+    ["5. Ses questions et freins","Est-ce que vous avez des questions ou des choses qui vous font hésiter ?","freins"],
+    ["6. Proposer la visio","Le mieux, c'est une petite visio de 30 minutes pour tout vous montrer : en individuel, ou à la présentation collective de 17h. Qu'est-ce qui vous arrange ?",""],
+    ["7. Conclure","Je vous envoie le lien tout de suite par message. Merci beaucoup ${p.prenom}, à très vite 😊",""]];
+  const ch=(k,L,multi)=>`<div class="ch">${L.map(v=>`<button type="button" data-sck="${k}" data-scv="${esc(v)}" class="${(multi?E[k].includes(v):E[k]===v)?"on":""}">${esc(v)}</button>`).join("")}</div>`;
+  const aff=()=>{ ouvrir(`<div class="ch-tete"><b>📞 Appel avec ${esc(p.prenom)} ${esc(p.nom||"")}</b>${p.tel?`<a class="btn small" href="${esc(telHref(p.tel))}">📱 ${esc(p.tel)}</a>`:""}</div>
+    ${ET.map(([t,dit,extra],i)=>`<div class="sc-et ${E.fait[i]?"ok":""}"><label><input type="checkbox" data-scf="${i}" ${E.fait[i]?"checked":""}>${esc(t)}</label><div class="dit">${esc(dit)}</div>
+      ${extra==="situation"?ch("situation",SITUATIONS):extra==="motiv"?ch("motivation",MOTIVS)+ch("dispo",DISPOS):extra==="freins"?ch("freins",FREINS,true)+`<button class="btn small ghost" style="margin-top:6px" id="scObj">🧩 Voir les réponses aux objections</button>`:""}</div>`).join("")}
+    <div class="sc-et"><b>Comment elle était ?</b>${ch("chaleur",["chaud","tiede","froid"]).replace(/>chaud</,">🔥 Chaude<").replace(/>tiede</,">🙂 Tiède<").replace(/>froid</,">❄️ Froide<")}
+      <div class="field" style="margin-top:8px"><label>Ce qu'on s'est dit</label><textarea id="scN" rows="3">${esc(E.note||"")}</textarea></div>
+      <div class="field"><label>Résultat de l'appel</label><select id="scS">${[["","— choisir —"],["Proposition visio","📅 Elle veut une visio (je lui envoie le lien)"],["Intéressé(e)","💚 Intéressée, à rappeler"],["Plus tard","⏳ Plus tard"],["Pas intéressé(e)","🙅 Pas intéressée"],["Pas de réponse","📵 Pas de réponse"]].map(([v,l])=>`<option value="${esc(v)}" ${E.res===v?"selected":""}>${l}</option>`).join("")}</select></div></div>
+    <div class="foot"><button class="btn ghost" id="scX">Annuler</button><button class="btn or" id="scOk">✓ Terminer l'appel</button></div>`,true);
+    modal.querySelectorAll("[data-scf]").forEach(c=>c.onchange=()=>{ E.fait[c.dataset.scf]=c.checked; c.closest(".sc-et").classList.toggle("ok",c.checked); });
+    modal.querySelectorAll("[data-sck]").forEach(b=>b.onclick=()=>{ const k=b.dataset.sck, v=b.dataset.scv; E.note=$("#scN").value; E.res=$("#scS").value; if(k==="freins") E.freins=E.freins.includes(v)?E.freins.filter(x=>x!==v):[...E.freins,v]; else E[k]=E[k]===v?"":v; const y=window.scrollY, mt=ov.scrollTop; aff(); ov.scrollTop=mt; });
+    const so=$("#scObj"); if(so) so.onclick=()=>{ E.note=$("#scN").value; E.res=$("#scS").value; ouvrirObjections(p); const x=$("#obX"); if(x) x.onclick=()=>aff(); };
+    $("#scX").onclick=fermer;
+    $("#scOk").onclick=()=>{ const note=$("#scN").value.trim(), res=$("#scS").value, cur=items.get(p.id)||p, now=new Date().toISOString();
+      let q={...cur,situation:E.situation,dispo:E.dispo,motivation:E.motivation,freins:E.freins,chaleur:E.chaleur,derniereRelance:now,relancePar:"E",relances:[...(cur.relances||[]),{le:now,par:"E",note:"📞 Appel"+(res?" : "+res:"")+(note?" — "+note:"")}]};
+      if(note) q.notes=(cur.notes?cur.notes+"\n":"")+`${frDate(today())} (appel) : ${note}`;
+      if(res&&res!=="Pas de réponse"&&res!==cur.statut) q=ranger(q,res).p; else q.maj=now;
+      save(q); fermer(); toast(`Appel avec ${p.prenom} noté ✓`); if(res==="Proposition visio") setTimeout(()=>ouvrirMessages(items.get(p.id)||q),300); }; };
+  aff(); }
+function tableauHonneur(m){ const P=partenaires().filter(p=>p.statut!=="Inactive"), pm=moisAvant(m); if(!P.length) return "";
+  const top=P.map(p=>({p,v:val(p,m,"points")||0})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v)[0];
+  const prog=P.map(p=>({p,v:(val(p,m,"points")||0)-(val(p,pm,"points")||0),a:val(p,pm,"points")})).filter(x=>x.a!=null&&x.v>0).sort((a,b)=>b.v-a.v)[0];
+  const ins=P.map(p=>({p,f:partenaires().filter(q=>q.marraine===p.id&&(q.inscritLe||"").startsWith(m))})).filter(x=>x.f.length).sort((a,b)=>b.f.length-a.f.length)[0];
+  const nouv=!ins?P.filter(p=>(p.inscritLe||"").startsWith(m)).sort((a,b)=>(a.inscritLe||"").localeCompare(b.inscritLe||""))[0]:null;
+  const mois=nomMois(m).split(" ")[0].toLowerCase();
+  const C=[top&&{k:"top",lab:"⭐ Plus de points",p:top.p,d:`${nb(top.v)} PT en ${mois}`,msg:`Bravo ${top.p.prenom} !! 🌟 Tu es la partenaire qui a fait le plus de points ce mois-ci (${nb(top.v)} PT). Je suis trop fière de toi 💛`,story:`🌟 Bravo à ${top.p.prenom}, notre partenaire du mois avec ${nb(top.v)} points ! La preuve qu'avec de la régularité, ça paye 💛`},
+    prog&&{k:"prog",lab:"📈 Plus belle progression",p:prog.p,d:`+${nb(prog.v)} PT par rapport au mois dernier`,msg:`${prog.p.prenom}, tu as fait +${nb(prog.v)} points par rapport au mois dernier 📈🔥 Quelle progression ! Continue comme ça 💛`,story:`📈 Mention spéciale à ${prog.p.prenom} : +${nb(prog.v)} points en un mois ! On avance ensemble, à son rythme 💛`},
+    ins?{k:"ins",lab:"👑 Inscriptions du mois",p:ins.p,d:`${ins.f.length} personne${ins.f.length>1?"s":""} inscrite${ins.f.length>1?"s":""} dans son équipe`,msg:`${ins.p.prenom}, ${ins.f.length>1?ins.f.length+" personnes inscrites":"une personne inscrite"} dans ton équipe ce mois-ci 👑🎉 Tu deviens une vraie leader ! Bravo 💛`,story:`👑 Bravo à ${ins.p.prenom} qui agrandit son équipe ce mois-ci ! Transmettre, c'est le plus beau de notre métier 💛`}
+      :nouv&&{k:"nouv",lab:"🌱 Bienvenue du mois",p:nouv,d:`inscrite le ${frDate(nouv.inscritLe)}`,msg:`Bienvenue encore ${nouv.prenom} 🌱💛 Je suis tellement contente de t'avoir dans l'équipe, on va faire de belles choses ensemble !`,story:`🌱 Bienvenue à ${nouv.prenom} qui a rejoint l'équipe Duo d'Essence ce mois-ci ! Ravie de t'accompagner 💛`}].filter(Boolean);
+  if(!C.length) return ""; window.__hon=C;
+  return `<div class="pf-t" style="margin-top:6px">🏆 Tableau d'honneur de ${esc(mois)}</div><div class="honneur">${C.map((c,i)=>`<div class="hon"><span>${c.lab}</span><b>${esc(c.p.prenom)} ${esc(c.p.nom||"")}</b><small>${esc(c.d)}</small><div class="acts">${c.p.tel?`<button class="btn small wa-btn" data-honw="${i}">💬 Bravo</button>`:""}<button class="btn small ghost" data-hons="${i}">📣 Texte de story</button></div></div>`).join("")}</div>`; }
+document.addEventListener("click",e=>{ const w=e.target.closest&&e.target.closest("[data-honw]"), st=e.target.closest&&e.target.closest("[data-hons]"); const C=window.__hon||[];
+  if(w){ const c=C[+w.dataset.honw]; if(!c) return; window.open(waTexte(c.p,c.msg),"_blank","noopener"); const cur=items.get(c.p.id)||c.p; save({...cur,appels:[...(cur.appels||[]),{le:today(),type:"Message",note:"🏆 Bravo : "+c.lab,par:cur.conv||"E"}]}); }
+  if(st){ const c=C[+st.dataset.hons]; if(!c) return; try{ navigator.clipboard.writeText(c.story); toast("Texte de story copié ✓"); }catch(x){ ouvrir(`<h3>📣 Texte de story</h3><div class="ia-rep">${esc(c.story)}</div><div class="foot"><button class="btn or" onclick="fermer()">Fermer</button></div>`); } } });
 function ficheTexte(p){ if(!p) return ""; return [`Prénom : ${p.prenom||""}`,p.type==="partenaire"?"C'est une partenaire de l'équipe (on se tutoie).":"C'est une personne qui a postulé à une annonce (on la vouvoie sauf si le message tutoie).",p.statut&&`Étape : ${p.statut}`,p.situation&&`Situation : ${p.situation}`,p.motivation&&`Ce qu'elle cherche : ${p.motivation}`,(p.freins||[]).length&&`Freins : ${p.freins.join(", ")}`,p.poste&&`Poste visé : ${p.poste}`,p.notes&&`Notes : ${String(p.notes).slice(-500)}`,(p.appels||[]).length&&`Derniers échanges : ${p.appels.slice(-3).map(a=>a.le+" "+(a.note||"")).join(" / ").slice(0,500)}`].filter(Boolean).join("\n"); }
 async function personnaliser(t,x,p){ x.disabled=true; x.textContent="✨ …"; const r=await iaJson(`Tu aides Émilie (networkeuse, équipe Duo d'Essence) à écrire sur WhatsApp. Réécris ce message pour qu'il soit plus personnel et naturel pour cette personne, en t'appuyant seulement sur sa fiche (n'invente rien). Garde le même sens, la même longueur environ, le même tutoiement ou vouvoiement, les liens et la signature exactement tels quels. Ne cite aucune marque. Pas plus de 2 émojis en tout.\n\nFICHE :\n${ficheTexte(p)}\n\nMESSAGE :\n${t.value}\n\nRéponds en JSON : {"message":"..."}`);
   x.disabled=false; x.textContent="✨ Personnaliser"; if(r&&r.message){ t.value=r.message; t.dispatchEvent(new Event("input",{bubbles:true})); toast("Message personnalisé ✓ (tu peux encore le modifier)"); } }
