@@ -114,8 +114,10 @@ details.groupe>summary .red{background:var(--rouge);color:#fff;border-radius:12p
 .lg-der{display:block;color:#6B716C;font-size:.78em;margin-top:1px}.deja-liste{display:flex;flex-direction:column;gap:6px;margin:6px 0}.deja-m{text-align:left;justify-content:flex-start}
 .ma-journee{background:var(--blanc,#fff);border:1px solid var(--ligne,#E6DDC8);border-left:4px solid var(--or,#C9A24B);border-radius:16px;padding:12px;margin:10px 0}
 .mj-titre{font-weight:600;margin-bottom:8px}.mj-grille{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.mj-t{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:#F7F1E3;border-radius:12px;padding:10px 6px}
-.mj-t b{font-size:1.7em;line-height:1}.mj-t span{font-size:.82em}.mj-t.vide{opacity:.6}.mj-t small{font-size:.75em;color:#6B716C}
+.mj-t{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;background:#F7F1E3;border-radius:10px;padding:6px 6px}
+.mj-t b{font-size:1.3em;line-height:1}
+.mj-part{display:flex;align-items:center;gap:10px;background:#EAF2EC;border:1px solid #CFE0D4;border-radius:10px;padding:6px 10px;margin-bottom:8px}.mj-part b{font-size:1.3em;color:var(--vert,#1F3D2B)}.mj-part span{flex:1;font-size:.9em}.mj-part.vide{opacity:.6}
+.x-resume{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:10px}.x-r{background:#F7F1E3;border-radius:10px;padding:6px 10px}.x-r span{display:block;font-size:11.5px;color:var(--gris,#6E7A72);font-weight:700}.x-r b{font-size:14px}.x-r.rouge{background:#FDECEA}.x-r.rouge b{color:#B3261E}.mj-t span{font-size:.82em}.mj-t.vide{opacity:.6}.mj-t small{font-size:.75em;color:#6B716C}
 @media(max-width:520px){.mj-t span{font-size:.75em}.mj-t .btn{padding:4px 8px}}
 .statut-gros{margin:8px 0 4px;padding:8px 12px;border-radius:12px;font-size:21px;font-weight:800;line-height:1.2;color:color-mix(in srgb,var(--sg) 75%,#000);background:color-mix(in srgb,var(--sg) 16%,#fff);border-left:6px solid var(--sg)}
 .statut-gros small{font-size:14px;font-weight:600}
@@ -556,9 +558,9 @@ details.groupe>summary .cnt{background:var(--sc,var(--vert))}
   </div>
   <nav id="nav">
     <button data-v="accueil" class="on">🏠 Accueil<span class="badge" id="bAl" hidden></span></button>
-    <button data-v="prospect">🌱 Prospects</button>
+    <button data-v="prospect">🌱 Prospects<span class="badge" id="bPro" hidden></span></button>
     <button data-v="interesses">✨ Intéressés<span class="badge or" id="bInt" hidden></span></button>
-    <button data-v="partenaire">🤝 Partenaires</button>
+    <button data-v="partenaire">🤝 Partenaires<span class="badge" id="bPar" hidden></span></button>
     <button data-v="reseaux">📱 Réseaux</button>
     <button data-v="objectifs">🎯 Objectifs</button>
     <button data-v="calendrier">📅 Calendrier RDV<span class="badge or" id="bCal" hidden></span></button>
@@ -1620,7 +1622,7 @@ function blocsOrga(p){
   const ptsR=val(p,m,"ptReseau"), ptsP=val(p,m,"points"), dir=filleulesDe(p), br=Math.max(dir.length, +p.branches||0);
   const tuile=(v,l)=>`<div class="eq-tuile"><b>${v}</b><span>${l}</span></div>`;
   let h=`<section class="pf-carte"><div class="pf-t">📇 Son profil <span class="x-pc">${pc} %</span></div>
-    <div class="chips">${(()=>{ const v=p.objPalier||(p.objVise&&p.objVise.position)||""; return v?`<span class="chip" style="background:#FBF4E2;border-color:#E8CF8C">🎯 Vise ${esc(v)}${p.objVise&&p.objVise.date&&!p.objPalier?" pour le "+frDate(p.objVise.date):""}</span>`:`<span class="chip">🎯 Palier visé à définir (dans « Ses objectifs »)</span>`; })()}</div>
+    <div class="chips">${(()=>{ const v=p.objPalier||(p.objVise&&p.objVise.position)||""; return v?`<span class="chip" style="${palStyle(v)||"background:#FBF4E2;border-color:#E8CF8C"};font-weight:700">🎯 Vise ${esc(v)}${p.objVise&&p.objVise.date&&!p.objPalier?" pour le "+frDate(p.objVise.date):""}</span>`:`<span class="chip">🎯 Palier visé à définir (dans « Ses objectifs »)</span>`; })()}</div>
     <div class="aide" style="margin-top:6px">${[p.rang||"Rang à renseigner", p.marraine&&items.get(p.marraine)?"parrainée par "+esc(items.get(p.marraine).prenom+" "+(items.get(p.marraine).nom||"")):(p.lien==="Direct"?"parrainée par toi (directe)":""), p.ville?esc(p.ville):"", p.tel?"Tél. "+esc(p.tel):""].filter(Boolean).join(" · ")}
       ${p.email?`<br>${esc(p.email)} <button class="lienb" data-pf="xMail">copier l'adresse</button>`:""}</div>
     <div class="eq-resume x-tuiles" style="margin-top:8px">${tuile(ptsP!=null?nb(ptsP):"–","PT actifs (perso)")}${tuile(ptsR!=null?nb(ptsR):"–","PT réseau")}${tuile(nbDessous(p)||(+p.enDessous||0),"personnes en dessous")}${tuile(p.derniereCommande?frDate(p.derniereCommande):"–","dernière commande")}${tuile(p.inscritLe?frDate(p.inscritLe):"–","inscription")}</div>
@@ -1725,6 +1727,9 @@ function historiqueAppels(p){
   if(!T.length) return `<div class="aide">Aucun appel ni message noté pour l'instant.</div>`;
   return `<ul class="eq-histo">${T.slice(0,25).map(x=>`<li><b>${frDate(x.le)}</b>${x.par?` <span class="pastille-s ${x.par}">${x.par}</span>`:""} <span style="white-space:pre-line">${esc(x.txt)}</span>${x.i!=null?` <button class="lienb" data-pf="supAppel" data-i="${x.i}" title="Supprimer">✕</button>`:""}</li>`).join("")}</ul>`;
 }
+const PAL_COUL={"Partner":"#F29A1A","Junior Leader":"#E5262B","Senior Leader":"#1F4FA8","Team Leader":"#EC5FB4","Améthyste":"#8A4FF0","Amethyste":"#8A4FF0","Onyx":"#222222","Saphir":"#1F4FA8","Emerald":"#14A85A","Ruby":"#E01E37","Diamant":"#2FB1F2","Diamond":"#2FB1F2","Manager":"#F28A4B"};
+function palCoul(n){ n=String(n||"").trim(); const k=Object.keys(PAL_COUL).find(x=>x.toLowerCase()===n.toLowerCase()); return k?PAL_COUL[k]:""; }
+function palStyle(n){ const c=palCoul(n); return c?`border:2px solid ${c};background:color-mix(in srgb,${c} 12%,#fff);color:color-mix(in srgb,${c} 80%,#000)`:""; }
 function lienReseau(v,base){ v=String(v||"").trim(); if(!v) return ""; if(/^https?:\/\//i.test(v)) return v; if(/^(www\.)?(instagram|facebook|fb|tiktok)\.com/i.test(v)) return "https://"+v.replace(/^www\./i,"www."); return base+v.replace(/^@/,""); }
 function reseauxPart(p){ const L=[["instagram","📸 Instagram","https://www.instagram.com/"],["facebook","📘 Facebook","https://www.facebook.com/"],["tiktok","🎵 TikTok","https://www.tiktok.com/@"]].filter(([k])=>p[k]);
   return `<div class="chips pf-res">${L.map(([k,l,b])=>`<a class="chip rdv" href="${esc(lienReseau(p[k],b))}" target="_blank" rel="noopener">${l}</a>`).join("")}${L.length<3?`<button class="lienb" style="margin-left:0" data-pf="editP">＋ ${L.length?"autres réseaux":"ses réseaux (Insta, Facebook, TikTok)"}</button>`:""}</div>`; }
@@ -1744,12 +1749,15 @@ function vueFiche(p){
     </div>
     <div class="chips" style="margin-top:8px">${choix(p,"suivi",SUIVIS)} ${choix(p,"lien",["Direct","Indirect"])} ${choix(p,"objectif",["Complément de revenu","Plan de carrière"])}</div>
     <div class="actions" style="margin-top:8px">${p.tel?`<a class="btn small ghost" href="${esc(telHref(p.tel))}">📱 ${esc(p.tel)}</a><button class="btn small msgb" data-act="message" data-id="${p.id}">💬 Message</button>`:`<span class="aide">Pas de numéro — ajoute-le avec ✏️</span>`}<button class="btn small ghost" data-pf="editP">✏️ Modifier la fiche</button></div>
+    <div class="x-resume">${(()=>{ const dc=dernierContact(p), j=joursDepuis(dc), pts=val(p,m,"points"), ptr=val(p,m,"ptReseau"), dco=p.derniereCommande, jc=joursDepuis(dco);
+      const c=(ic,l,v,rouge)=>`<div class="x-r ${rouge?"rouge":""}"><span>${ic} ${l}</span><b>${v}</b></div>`;
+      return c("🛍️","Dernière commande",dco?frDate(dco)+(jc!=null?` <small>(${jc} j)</small>`:""):"–",jc!=null&&jc>45)+c("⭐","Points du mois",pts!=null?nb(pts)+" PT"+(ptr!=null&&ptr!==pts?` <small>· réseau ${nb(ptr)}</small>`:""):"–")+c("💬","Dernier échange",dc?frDate(dc)+(j!=null?` <small>(${j} j)</small>`:""):"jamais noté",j==null||j>=seuilSilence())+(p.anniversaire?c("🎂","Anniversaire",new Date(p.anniversaire+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"})):""); })()}</div>
     ${al.map(a=>`<div class="msg ${a.niv}" style="margin-top:8px">${esc(a.txt)}</div>`).join("")}
   </section>
 
   <section class="pf-carte"><div class="pf-t">🎯 Ses objectifs</div>
-    ${p.objVise&&(p.objVise.position||p.objVise.type)?`<div class="msg" style="margin-bottom:8px;background:#FBF4E2">💛 <b>Ce qu'elle vise</b> (rempli par elle) : ${esc([p.objVise.type,p.objVise.position,p.objVise.date?"pour le "+frDate(p.objVise.date):""].filter(Boolean).join(" · "))}</div>`:""}
-    <div class="field" style="max-width:260px"><label>🏆 Objectif de palier</label><select data-pf-sel="objPalier"><option value="">À définir</option>${RANGS.slice(1).map(r=>`<option ${p.objPalier===r?"selected":""}>${r}</option>`).join("")}</select></div>
+    ${p.objVise&&(p.objVise.position||p.objVise.type)?`<div class="msg" style="margin-bottom:8px;${palStyle(p.objVise.position)||"background:#FBF4E2"}">💛 <b>Ce qu'elle vise</b> (rempli par elle) : ${esc([p.objVise.type,p.objVise.position,p.objVise.date?"pour le "+frDate(p.objVise.date):""].filter(Boolean).join(" · "))}</div>`:""}
+    <div class="field" style="max-width:260px"><label>🏆 Objectif de palier</label><select data-pf-sel="objPalier" style="${palStyle(p.objPalier)}"><option value="">À définir</option>${RANGS.slice(1).map(r=>`<option ${p.objPalier===r?"selected":""}>${r}</option>`).join("")}</select></div>
     <div class="x-obj3">${objs.map(([k,l,sous])=>`<div class="field"><label>${l} <span class="aide">· ${sous}</span></label><textarea rows="2" data-pfobj="${k}" placeholder="Pas encore renseigné">${esc(p[k]||"")}</textarea></div>`).join("")}</div>
     <div class="aide" style="margin-top:4px">Ce qu'elle remplit dans son appli arrive ici tout seul. Tu peux aussi écrire ou corriger directement, ça s'enregistre quand tu quittes la case.</div>
   </section>
@@ -1796,9 +1804,10 @@ ${p.notes?`<details style="margin-top:8px"><summary class="small mut">🔒 Mes a
     <div class="pf-check">${CL.map((x,i)=>`<button class="${chk.includes(x)?"on":""}" data-pf="check" data-i="${i}">${chk.includes(x)?"☑":"☐"} ${esc(x)}</button>`).join("")}</div>
   </section>
 
-  <section class="pf-carte"><div class="pf-t">📝 Ses objectifs de ${esc(moisNom(m).toLowerCase())} <span class="aide">à remplir avec elle pendant l'appel</span></div>
-    <textarea rows="3" data-pfmois="${m}" placeholder="Ex : 2 ventes · 1 live · contacter 10 personnes">${esc(((p.objMoisTxt||{})[m])||"")}</textarea>
-    <div class="aide">Une case vide chaque mois. Ça s'enregistre quand tu quittes la case. Change de mois avec les flèches en haut de la fiche.</div></section>
+  <section class="pf-carte"><div class="pf-t">📝 Ses objectifs de ${esc(moisNom(m).toLowerCase())} <span class="aide">à remplir avec elle pendant l'appel</span>${(()=>{ const L=((p.objMoisL||{})[m])||[]; return L.length?` <span class="cnt">${L.filter(x=>x.ok).length} / ${L.length}</span>`:""; })()}</div>
+    ${(()=>{ const L=((p.objMoisL||{})[m])||[], old=((p.objMoisTxt||{})[m])||""; return `${old?`<div class="aide" style="white-space:pre-line;margin-bottom:6px">${esc(old)}</div>`:""}${L.map((x,i)=>`<div class="x-ch"><button class="${x.ok?"on":""}" data-pfol="${i}">${x.ok?"☑":"☐"}</button><span class="${x.ok?"ob-done":""}" style="flex:1">${esc(x.t)}</span><button class="lienb" data-pfold="${i}" title="Supprimer">✕</button></div>`).join("")||`<div class="aide">Rien pour l'instant. Ajoute ses objectifs du mois une phrase à la fois.</div>`}
+    <form id="pfOM" class="row" style="gap:6px;margin-top:8px"><input name="t" placeholder="Ex : faire 2 ventes" style="flex:1"><button class="btn small or">＋ Ajouter</button></form>`; })()}
+    <div class="aide">Une nouvelle liste vide chaque mois (change de mois avec les flèches en haut de la fiche).</div></section>
 
   <section class="pf-carte pf-retirer"><div class="pf-t">Retirer de l'équipe</div>
     <div class="aide">Si elle arrête, passe son statut sur « ➜ A arrêté » tout en haut : sa fiche est rangée dans les archives (tu peux la restaurer).</div>
@@ -1807,7 +1816,10 @@ ${p.notes?`<details style="margin-top:8px"><summary class="small mut">🔒 Mes a
 }
 function brancherFiche(p){
   brancherOrga(p);
-  $("#main").querySelectorAll("[data-pfmois]").forEach(t=>t.onchange=()=>{ const cur=items.get(p.id)||p, mo=t.dataset.pfmois, v=t.value.trim(); save({...cur, objMoisTxt:{...(cur.objMoisTxt||{}),[mo]:v}}); toast("Objectifs du mois enregistrés ✓"); });
+  { const mo=moisVue, majL=f=>{ const cur=items.get(p.id)||p, L=[...(((cur.objMoisL||{})[mo])||[])]; f(L); save({...cur, objMoisL:{...(cur.objMoisL||{}),[mo]:L}}); };
+    const fo=$("#pfOM"); if(fo) fo.onsubmit=e=>{ e.preventDefault(); const t=(new FormData(fo).get("t")||"").trim(); if(!t) return; majL(L=>L.push({t,ok:false})); };
+    $("#main").querySelectorAll("[data-pfol]").forEach(b=>b.onclick=()=>majL(L=>{ const x=L[+b.dataset.pfol]; if(x) L[+b.dataset.pfol]={...x,ok:!x.ok}; }));
+    $("#main").querySelectorAll("[data-pfold]").forEach(b=>b.onclick=()=>majL(L=>L.splice(+b.dataset.pfold,1))); }
   $("#main").querySelectorAll("[data-pfobj]").forEach(t=>t.onchange=()=>{ const cur=items.get(p.id)||p, k=t.dataset.pfobj, v=t.value.trim(); if((cur[k]||"")===v) return; save({...cur,[k]:v}); toast("Objectif enregistré ✓"); });
   const fn=$("#pfNotes"); if(fn) fn.onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(fn));
     const avant=items.get(p.id)||p, q={...avant, prochainPoint:d.prochainPoint, prochainPointHeure:d.prochainPoint?d.prochainPointHeure:""};
@@ -1834,6 +1846,7 @@ function editerPartenaire(p){
         <div class="field"><label>Téléphone</label><input name="tel" type="tel" value="${esc(p.tel||"")}"></div>
         <div class="field"><label>Inscrite le</label><input name="inscritLe" type="date" value="${esc(p.inscritLe||"")}"></div>
         <div class="field"><label>Code sponsor / conseillère</label><input name="code" value="${esc(p.code||"")}"></div>
+        <div class="field"><label>🎂 Anniversaire</label><input name="anniversaire" type="date" value="${esc(p.anniversaire||"")}"></div>
         <div class="field"><label>📸 Instagram</label><input name="instagram" value="${esc(p.instagram||"")}" placeholder="@sonpseudo ou lien"></div>
         <div class="field"><label>📘 Facebook</label><input name="facebook" value="${esc(p.facebook||"")}" placeholder="lien de son profil Facebook"></div>
         <div class="field"><label>🎵 TikTok</label><input name="tiktok" value="${esc(p.tiktok||"")}" placeholder="@sonpseudo ou lien"></div>
@@ -1854,7 +1867,7 @@ function editerPartenaire(p){
   brancherConv("peConv");
   $("#peA").onclick=fermer;
   $("#pfE").onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData($("#pfE"))), cur=items.get(p.id)||p;
-    save({...cur, prenom:d.prenom.trim(), nom:d.nom.trim(), tel:d.tel.trim()?enTel(d.tel.trim()):"", inscritLe:d.inscritLe, code:d.code.trim(), instagram:d.instagram.trim(), facebook:(d.facebook||"").trim(), tiktok:(d.tiktok||"").trim(), email:(d.email||"").trim(), ville:(d.ville||"").trim(), rang:d.rang||"", derniereCommande:d.derniereCommande||"", marraine:d.marraine||"", lien:d.marraine?"Indirect":(cur.lien||"Direct"), branches:d.branches||"", conv:$("#peConv").dataset.v||cur.conv||"", suivi:d.suivi||"", objCourt:d.objCourt.trim(), objMoyen:d.objMoyen.trim(), objLong:d.objLong.trim()});
+    save({...cur, prenom:d.prenom.trim(), nom:d.nom.trim(), tel:d.tel.trim()?enTel(d.tel.trim()):"", inscritLe:d.inscritLe, code:d.code.trim(), instagram:d.instagram.trim(), facebook:(d.facebook||"").trim(), tiktok:(d.tiktok||"").trim(), anniversaire:d.anniversaire||"", email:(d.email||"").trim(), ville:(d.ville||"").trim(), rang:d.rang||"", derniereCommande:d.derniereCommande||"", marraine:d.marraine||"", lien:d.marraine?"Indirect":(cur.lien||"Direct"), branches:d.branches||"", conv:$("#peConv").dataset.v||cur.conv||"", suivi:d.suivi||"", objCourt:d.objCourt.trim(), objMoyen:d.objMoyen.trim(), objLong:d.objLong.trim()});
     fermer(); toast("Fiche enregistrée ✓"); };
 }
 function editerNosPts(){ const m=moisVue, np=(config.nosPts||{})[m]||{}, v0=np.T??((np.E!=null||np.C!=null)?(+np.E||0)+(+np.C||0):"");
@@ -2368,6 +2381,28 @@ function fileChaine(mode){
   return P.map(p=>({p,al:alertesDe(p).filter(a=>a.niv==="rouge" && !a.archiver && !a.txt.startsWith("📝") && !a.txt.startsWith("📥"))}))
     .filter(x=>x.al.length && x.p.statut!=="À contacter").sort(triAl).map(x=>x.p.id);
 }
+function fileChainePart(){ return partenaires().filter(p=>p.statut!=="Inactive" && alertesDe(p).some(a=>a.niv==="rouge")).sort((a,b)=>(silenceJours(b)||0)-(silenceJours(a)||0)).map(p=>p.id); }
+function lancerChainePart(){ const ids=fileChainePart(); if(!ids.length){ toast("Toutes tes partenaires sont à jour 🌿"); return; } chainePart={ids,i:0,faits:0}; afficherChainePart(); }
+let chainePart=null;
+function afficherChainePart(){ const C=chainePart; if(!C) return;
+  if(C.i>=C.ids.length){ ouvrir(`<h3>🎉 Terminé</h3><p>${C.faits} partenaire${C.faits>1?"s":""} recontactée${C.faits>1?"s":""}.</p><div class="foot"><button class="btn or" id="cpFin">Fermer</button></div>`); $("#cpFin").onclick=()=>{ chainePart=null; fermer(); render(); }; return; }
+  const p=items.get(C.ids[C.i]); if(!p){ C.i++; afficherChainePart(); return; }
+  const al=alertesDe(p).filter(a=>a.niv==="rouge"), dc=dernierContact(p);
+  const txt=`Coucou ${p.prenom} ! 😊 Comment ça se passe pour toi en ce moment ? Je pense à toi, dis-moi si tu as besoin de quoi que ce soit 💛`;
+  ouvrir(`<div class="aide">${C.i+1} / ${C.ids.length} · partenaires à recontacter</div>
+    <h3 style="margin:4px 0">🤝 ${esc(p.prenom)} ${esc(p.nom||"")}</h3>
+    ${al.map(a=>`<div class="msg rouge" style="margin:4px 0">${esc(a.txt)}</div>`).join("")}
+    <div class="aide">Dernier échange : ${dc?frDate(dc):"jamais noté"}${p.derniereCommande?" · dernière commande le "+frDate(p.derniereCommande):""}</div>
+    <div class="field" style="margin-top:8px"><label>Message (modifiable)</label><textarea id="cpTxt" rows="4">${esc(txt)}</textarea></div>
+    <div class="foot" style="flex-wrap:wrap;gap:6px">${p.tel?`<button class="btn wa-btn" id="cpWa">💬 Envoyer sur WhatsApp</button>`:`<span class="aide">Pas de numéro sur sa fiche</span>`}
+      <button class="btn or" id="cpOk">✓ C'est fait, suivante</button><button class="btn ghost" id="cpFiche">Ouvrir sa fiche</button><button class="btn ghost" id="cpPasse">Passer</button><button class="btn ghost" id="cpStop">Arrêter</button></div>`);
+  const noter=()=>{ const cur=items.get(p.id)||p; save({...cur, appels:[...(cur.appels||[]),{le:today(),type:"Message",note:"Prise de nouvelles",par:cur.conv||"E"}]}); C.faits++; };
+  const wa=$("#cpWa"); if(wa) wa.onclick=()=>{ window.open(waTexte(p,$("#cpTxt").value),"_blank","noopener"); };
+  $("#cpOk").onclick=()=>{ noter(); C.i++; afficherChainePart(); };
+  $("#cpPasse").onclick=()=>{ C.i++; afficherChainePart(); };
+  $("#cpFiche").onclick=()=>{ const id=p.id; chainePart=null; fermer(); ouvrirFiche(id); };
+  $("#cpStop").onclick=()=>{ chainePart=null; fermer(); render(); };
+}
 function lancerChaine(mode){
   const ids=fileChaine(mode);
   if(!ids.length){ toast(mode==="nouveaux"?"Personne à contacter avec un numéro":"Aucune relance à faire 🌿"); return; }
@@ -2444,7 +2479,7 @@ function afficherChaine(){
   $("#chNext").onclick=()=>{ if(clique && !envoye) fait(canalChoisi); chaine.i++; afficherChaine(); };
   $("#chStop").onclick=()=>{ if(clique && !envoye) fait(canalChoisi); const n=chaine.faits; chaine=null; fermer(); if(n) toast(`${n} message${n>1?"s":""} envoyé${n>1?"s":""} ✓`); };
 }
-document.addEventListener("click",e=>{ const b=e.target.closest("[data-chaine]"); if(b) lancerChaine(b.dataset.chaine); });
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-chaine]"); if(b){ if(b.dataset.chaine==="partenaires") lancerChainePart(); else lancerChaine(b.dataset.chaine); } });
 function editerMessages(){
   const ms=mesMessages().map(m=>({...m}));
   const dessiner=()=>{ ouvrir(`<h3>✏️ Mes messages</h3>
@@ -3315,6 +3350,8 @@ function renderInterne(){
   const urgentes=avecAl.filter(x=>x.al.some(a=>a.niv==="rouge"));
   const nUrgP=urgentes.filter(x=>(x.p.type||"prospect")!=="partenaire").length, b=$("#bAl"); b.hidden=!nUrgP; b.textContent=nUrgP;
   const nbInt=actifs.filter(p=>(p.type||"prospect")==="prospect" && ["Intéressé(e)","Autofinancement proposé","A dit oui","Lien d'inscription envoyé"].includes(p.statut)).length, bi2=$("#bInt"); if(bi2){ bi2.hidden=!nbInt; bi2.textContent=nbInt; }
+  { const nPro=urgentes.filter(x=>(x.p.type||"prospect")==="prospect").length, bp=$("#bPro"); if(bp){ bp.hidden=!nPro; bp.textContent=nPro; }
+    const nPar=urgentes.filter(x=>x.p.type==="partenaire" && x.p.statut!=="Inactive").length, bq=$("#bPar"); if(bq){ bq.hidden=!nPar; bq.textContent=nPar; } }
   const nbAuj=actifs.filter(p=>p.rdvDate===today()).length, bc=$("#bCal"); bc.hidden=!nbAuj; bc.textContent=nbAuj;
   const m=$("#main");
 
@@ -3336,9 +3373,11 @@ function renderInterne(){
       <div class="rech-acc"><input id="rechAcc" type="search" placeholder="🔎 Chercher quelqu'un : prénom, nom ou numéro" value="${esc(rechAcc)}" autocomplete="off"></div>
       <div id="zoneRech">${resultatsRecherche()}</div>
       <div id="zoneAcc" style="${rechAcc.trim()?"display:none":""}">
-      ${(()=>{ const n1=fileChaine("nouveaux").length, n2=fileChaine("relances").length, nv=rdvAuj.length;
+      ${(()=>{ const n1=fileChaine("nouveaux").length, n2=fileChaine("relances").length, nv=rdvAuj.length, np=fileChainePart().length;
         const tuile=(n,l,ic,btn)=>`<div class="mj-t ${n?"":"vide"}"><b>${n}</b><span>${ic} ${l}</span>${btn}</div>`;
-        return `<div class="ma-journee"><div class="mj-titre">☀️ Ma journée</div><div class="mj-grille">
+        return `<div class="ma-journee"><div class="mj-titre">☀️ Ma journée</div>
+          <div class="mj-part ${np?"":"vide"}"><b>${np}</b><span>🤝 partenaire${np>1?"s":""} à recontacter</span>${np?`<button class="btn small or" data-chaine="partenaires">▶️ Commencer</button>`:`<small>Toutes sont à jour</small>`}</div>
+          <div class="mj-grille">
           ${tuile(n1,n1>1?"1ers messages à envoyer":"1er message à envoyer","✉️",n1?`<button class="btn small or" data-chaine="nouveaux">▶️ Commencer</button>`:`<small>Rien à envoyer</small>`)}
           ${tuile(n2,n2>1?"relances à faire":"relance à faire","🔁",n2?`<button class="btn small" data-chaine="relances">▶️ Commencer</button>`:`<small>Tout est à jour</small>`)}
           ${tuile(nv,nv>1?"visios aujourd'hui":"visio aujourd'hui","📅",nv?`<button class="btn small ghost" data-go="calendrier">Voir</button>`:`<small>Pas de visio</small>`)}
