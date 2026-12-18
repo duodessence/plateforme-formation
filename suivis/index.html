@@ -1727,7 +1727,7 @@ function historiqueAppels(p){
   const R=(p.relances||[]).map(r=>({le:(r.le||"").slice(0,10),txt:r.note||"Coaching / appel",par:r.par}));
   const W=p.dernierMsgWa?[{le:p.dernierMsgWa,txt:"💬 Dernier message sur WhatsApp"+(p.dernierMsgWaDe?" ("+p.dernierMsgWaDe+")":"")}]:[];
   const T=[...A,...R,...W].filter(x=>x.le).sort((a,b)=>b.le.localeCompare(a.le));
-  if(!T.length) return `<div class="aide">Aucun appel noté pour l'instant.</div>`;
+  if(!T.length) return `<div class="aide">Aucun appel ni message noté pour l'instant.</div>`;
   return `<ul class="eq-histo">${T.slice(0,25).map(x=>`<li><b>${frDate(x.le)}</b>${x.par?` <span class="pastille-s ${x.par}">${x.par}</span>`:""} ${esc(x.txt)}${x.i!=null?` <button class="lienb" data-pf="supAppel" data-i="${x.i}" title="Supprimer">✕</button>`:""}</li>`).join("")}</ul>`;
 }
 function vueFiche(p){
@@ -1755,24 +1755,20 @@ function vueFiche(p){
   </section>
   ${XO.haut}
 
-  <div class="pf-2col">
-    <section class="pf-carte"><div class="pf-t">🔒 Mes notes privées <span class="aide">visibles seulement par toi</span></div>
-      <form id="pfNotes" class="pf-saisie">
-        <textarea name="notes" rows="4" placeholder="Contexte, points forts, ce qui bloque, prochaine étape…">${esc(p.notes||"")}</textarea>
-        <div class="grid2" style="margin-top:8px"><div class="field"><label>📞 Prochain point</label><input type="date" name="prochainPoint" value="${esc(p.prochainPoint||"")}"></div><div class="field"><label>Heure</label><input type="time" name="prochainPointHeure" value="${esc(p.prochainPointHeure||"")}"></div></div>
-        <div class="actions"><button class="btn small or">Enregistrer</button>${p.prochainPoint?(p.gcalId&&p.gcalPour===p.prochainPoint+"T"+(p.prochainPointHeure||"09:00")?`<span class="chip ok">📅 Dans ton Google Agenda</span>`:`<span class="chip">📅 Arrive dans ton Google Agenda dans l'heure</span>`):""}</div>
-      </form>
-    </section>
-    <section class="pf-carte"><div class="pf-t">📞 Mes appels avec ${esc(p.prenom)}</div>
-      <div class="chips">${caseCoche(p,"coaching48","Appel de démarrage fait")} ${caseCoche(p,"planDemarrage","Plan de démarrage complet")}</div>
-      <form id="pfAppel" class="pf-saisie" style="margin-top:8px">
-        <div class="seg" id="pfType">${["Suivi","Démarrage","Appel divers"].map(t=>`<button type="button" data-t="${t}" class="${appelType===t?"on":""}">${t}</button>`).join("")}</div>
-        <div class="grid2" style="margin-top:8px"><div class="field"><label>Le</label><input type="date" name="le" value="${today()}"></div><div class="field"><label>Petite note (facultatif)</label><input name="note" placeholder="Ex : on a revu son plan"></div></div>
-        <button class="btn small or">✓ Noter l'appel</button>
-      </form>
-      ${historiqueAppels(p)}
-    </section>
-  </div>
+  <section class="pf-carte"><div class="pf-t">📞 Appels, messages & notes avec ${esc(p.prenom)} <span class="aide">visibles seulement par toi</span></div>
+    <div class="chips">${caseCoche(p,"coaching48","Appel de démarrage fait")} ${caseCoche(p,"planDemarrage","Plan de démarrage complet")}</div>
+    <form id="pfAppel" class="pf-saisie" style="margin-top:8px">
+      <div class="seg" id="pfType">${["Suivi","Démarrage","Message","Appel divers"].map(t=>`<button type="button" data-t="${t}" class="${appelType===t?"on":""}">${t==="Message"?"💬 Message":t}</button>`).join("")}</div>
+      <div class="grid2" style="margin-top:8px"><div class="field"><label>Le jour de l'appel ou du message</label><input type="date" name="le" value="${today()}"></div><div class="field"><label>Petite note (facultatif)</label><input name="note" placeholder="Ex : on a revu son plan"></div></div>
+      <button class="btn small or">✓ Noter</button>
+    </form>
+    ${historiqueAppels(p)}
+    <form id="pfNotes" class="pf-saisie" style="margin-top:14px;border-top:1px solid #EFE3C8;padding-top:12px">
+      <div class="grid2"><div class="field"><label>📞 Prochain point</label><input type="date" name="prochainPoint" value="${esc(p.prochainPoint||"")}"></div><div class="field"><label>Heure</label><input type="time" name="prochainPointHeure" value="${esc(p.prochainPointHeure||"")}"></div></div>
+      <div class="field" style="margin-top:8px"><label>🔒 Mes notes privées</label><textarea name="notes" rows="4" placeholder="Contexte, points forts, ce qui bloque, prochaine étape…">${esc(p.notes||"")}</textarea></div>
+      <div class="actions"><button class="btn small or">Enregistrer</button>${p.prochainPoint?(p.gcalId&&p.gcalPour===p.prochainPoint+"T"+(p.prochainPointHeure||"09:00")?`<span class="chip ok">📅 Dans ton Google Agenda</span>`:`<span class="chip">📅 Arrive dans ton Google Agenda dans l'heure</span>`):""}</div>
+    </form>
+  </section>
 
   ${(()=>{ const D=p.demD||{}, fait=(i)=>ETAPES_DEM[i][1].every((x,k)=>D[(i+1)+"."+(k+1)]) || (!Object.keys(D).some(c=>c.startsWith((i+1)+"."))&&(p.dem||{})[i+1]);
       const n=ETAPES_DEM.filter((e,i)=>fait(i)).length;
@@ -1816,10 +1812,10 @@ function brancherFiche(p){
   const ty=$("#pfType"); if(ty) ty.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; appelType=b.dataset.t; ty.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); };
   const fa=$("#pfAppel"); if(fa) fa.onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(fa)), cur=items.get(p.id)||p, le=d.le||today();
     const q={...cur, appels:[...(cur.appels||[]),{le,type:appelType,note:(d.note||"").trim(),par:cur.conv||"E"}]};
-    if(!q.dernierCoaching || le>q.dernierCoaching) q.dernierCoaching=le;
+    if(appelType!=="Message" && (!q.dernierCoaching || le>q.dernierCoaching)) q.dernierCoaching=le;
     if(appelType==="Démarrage") q.coaching48=true;
     if(q.prochainPoint && q.prochainPoint<=le){ q.prochainPoint=""; q.prochainPointHeure=""; }
-    save(q); toast("Appel noté ✓"); };
+    save(q); toast(appelType==="Message"?"Message noté ✓":"Appel noté ✓"); };
   const fc=$("#pfChif"); if(fc) fc.onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(fc)), cur=items.get(p.id)||p;
     const v={}, o={}; CHIF.forEach(([k])=>{ v[k]=d["v_"+k]===""?"":+d["v_"+k]; o[k]=d["o_"+k]===""?"":+d["o_"+k]; });
     editChiffres=false; save({...cur, mois:{...(cur.mois||{}),[moisVue]:v}, objMois:o}); toast("Chiffres enregistrés ✓"); };
