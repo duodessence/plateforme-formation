@@ -3195,7 +3195,7 @@ function imageBilan(m){ const A=oReel(m), pts=ptsEquipeMois(m), cv=document.crea
   top.forEach((x,i)=>{ c.fillStyle=CREME; c.font=`600 38px ${SA}`; c.fillText(`${["🥇","🥈","🥉"][i]}  ${x.p.prenom}  ·  ${Math.round(x.v).toLocaleString("fr-FR")} PT`,540,1010+i*70); });
   c.fillStyle=OR; c.font=`italic 400 32px ${PF}`; c.fillText("Merci à toute l'équipe 💛",540,1260);
   const url=cv.toDataURL("image/png");
-  ouvrir(`<h3>🖼️ Bilan de ${esc(nomMois(m).toLowerCase())}</h3><img src="${url}" style="width:100%;border-radius:12px;display:block"><p class="aide">Sur téléphone : appui long sur l'image → « Enregistrer l'image ». Ensuite tu peux la mettre en story ou la montrer au zoom.</p><div class="foot"><a class="btn or" href="${url}" download="bilan-${m}.png">⬇️ Télécharger</a><button class="btn ghost" id="biF">Fermer</button></div>`);
+  ouvrir(`<h3>🖼️ Bilan de ${esc(nomMois(m).toLowerCase())}</h3><img src="${url}" style="width:100%;border-radius:12px;display:block"><p class="aide">Sur téléphone : appui long sur l'image → « Enregistrer l'image ». Ensuite tu peux la mettre en story ou la montrer au zoom.</p><div class="foot">${/github\.io$/.test(location.hostname)?`<a class="btn or" href="${url}" download="bilan-${m}.png">⬇️ Télécharger</a>`:""}<button class="btn ghost" id="biF">Fermer</button></div>`);
   $("#biF").onclick=fermer; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-bilimg]"); if(b) imageBilan(b.dataset.bilimg); });
 /* meilleurs créneaux de visio */
