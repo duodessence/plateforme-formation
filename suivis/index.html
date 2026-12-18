@@ -83,7 +83,10 @@ h2::after{content:"";flex:1;height:1px;background:var(--or);opacity:.5}
 .mj-grille{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}.mj-t{padding:5px 4px!important}.mj-t b{font-size:1.15em!important}.mj-t span{font-size:.76em!important;line-height:1.2}.mj-t .btn.small{min-height:30px!important;padding:4px 8px!important;font-size:12px!important}.mj-t.part{background:#EAF2EC}
 @media(max-width:560px){.mj-t span{font-size:.7em!important}.mj-t .btn.small{padding:3px 5px!important;font-size:11px!important}}
 .ia{display:inline-flex;align-items:center;gap:4px;margin:4px 0 0 6px;border:1px solid #D9C38A;background:#FFF7E3;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:700;color:#8A6420;cursor:pointer}.ia[disabled]{opacity:.6;cursor:wait}
-.conseils{border-top:6px solid #8A4FF0}.conseils ol{margin:6px 0 0;padding-left:20px}.conseils li{margin:6px 0;font-size:14px}.conseils li b{display:block}
+.conseils{border-top:6px solid #8A4FF0}
+.ia-rep{white-space:pre-line;background:#FBF7EE;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.45;margin-top:8px}
+.demande{display:flex;gap:6px;margin:8px 0}.demande input{flex:1}
+.story{border-top:6px solid #EC5FB4;background:#fff;border-radius:14px;padding:12px 14px;margin:8px 0 12px;border:1px solid #F0DCE8}.conseils ol{margin:6px 0 0;padding-left:20px}.conseils li{margin:6px 0;font-size:14px}.conseils li b{display:block}
 .defi{border-top:6px solid #E5262B}
 .cap-z{border:2px dashed #D9C38A;border-radius:14px;padding:18px;text-align:center;cursor:pointer;background:#FFFBF1;display:block}
 .overlay.plein{padding:0}.modal.plein{max-width:none;width:100%;min-height:100dvh;border-radius:0;border-top-width:6px;font-size:16.5px;padding:18px 16px 30px}.modal.plein h3{font-size:24px}.modal.plein textarea{font-size:16px}.modal.plein .btn{min-height:46px;font-size:16px}
@@ -1838,7 +1841,7 @@ function vueFiche(p){
       <div class="pf-statut">${pastille(p)}<select class="statut" data-statut="${p.id}">${optionsStatut(p)}</select></div>
     </div>
     <div class="chips" style="margin-top:8px">${choix(p,"suivi",SUIVIS)} ${choix(p,"lien",["Direct","Indirect"])} ${choix(p,"objectif",["Complément de revenu","Plan de carrière"])}</div>
-    <div class="actions" style="margin-top:8px">${p.tel?`<a class="btn small ghost" href="${esc(telHref(p.tel))}">📱 ${esc(p.tel)}</a><button class="btn small msgb" data-act="message" data-id="${p.id}">💬 Message</button>`:`<span class="aide">Pas de numéro — ajoute-le avec ✏️</span>`}<button class="btn small ghost" data-pf="editP">✏️ Modifier la fiche</button></div>
+    <div class="actions" style="margin-top:8px">${p.tel?`<a class="btn small ghost" href="${esc(telHref(p.tel))}">📱 ${esc(p.tel)}</a><button class="btn small msgb" data-act="message" data-id="${p.id}">💬 Message</button>`:`<span class="aide">Pas de numéro — ajoute-le avec ✏️</span>`}<button class="btn small ghost" data-pf="editP">✏️ Modifier la fiche</button>${IA?`<button class="btn small ia" style="margin:0" id="prepCo">🧾 Préparer mon coaching</button>`:""}</div>
     <div class="x-resume">${(()=>{ const dc=dernierContact(p), j=joursDepuis(dc), pts=val(p,m,"points"), ptr=val(p,m,"ptReseau"), dco=p.derniereCommande, jc=joursDepuis(dco);
       const c=(ic,l,v,rouge)=>`<div class="x-r ${rouge?"rouge":""}"><span>${ic} ${l}</span><b>${v}</b></div>`;
       return c("🛍️","Dernière commande",dco?frDate(dco)+(jc!=null?` <small>(${jc} j)</small>`:""):"–",jc!=null&&jc>45)+c("⭐","Points du mois",pts!=null?nb(pts)+" PT"+(ptr!=null&&ptr!==pts?` <small>· réseau ${nb(ptr)}</small>`:""):"–")+c("💬","Dernier échange",dc?frDate(dc)+(j!=null?` <small>(${j} j)</small>`:""):"jamais noté",j==null||j>=seuilSilence())+(p.anniversaire?c("🎂","Anniversaire",new Date(p.anniversaire+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"})):""); })()}</div>
@@ -1923,6 +1926,7 @@ function brancherFiche(p){
     save(q);
     toast(nouveauPoint?`Enregistré ✓ — point ${txtPoint(q)} · il arrive tout seul dans ton Google Agenda dans l'heure 📅`:"Enregistré ✓"); };
   const ty=$("#pfType"); if(ty) ty.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; appelType=b.dataset.t; ty.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); };
+  const pc=$("#prepCo"); if(pc) pc.onclick=()=>preparerCoaching(p,pc);
   const fa=$("#pfAppel"); if(fa) fa.onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(fa)), cur=items.get(p.id)||p, le=d.le||today();
     const q={...cur, appels:[...(cur.appels||[]),{le,type:appelType,note:(d.note||"").trim(),par:cur.conv||"E"}]}; if(d.pp && d.pp>=today()) q.prochainPoint=d.pp;
     if(appelType!=="Message" && (!q.dernierCoaching || le>q.dernierCoaching)) q.dernierCoaching=le;
@@ -3046,6 +3050,13 @@ function vuePlRegul(){ const F=rtResFait(), auj=today(), m=regulMois||auj.slice(
     <div class="sem-nav"><button class="btn small ghost" data-regm="${prev}">‹</button><b>${esc(nomMois(m))}</b><button class="btn small ghost" data-regm="${next}">›</button></div>
     <div class="small" style="margin-bottom:8px">🎬 <b>${fr}</b> reels · 📱 <b>${fs}</b> jours de stories sur <b>${ouvres}</b> jours passés · 🟢 <b>${pleins}</b> jours complets</div>
     <div class="regul">${["L","M","M","J","V","S","D"].map(x=>`<div class="h">${x}</div>`).join("")}${cases}</div>`; }
+function vueStoryJour(){ if(!IA) return ""; const S=config.story&&config.story.date===today()?config.story:null;
+  return `<div class="story"><div class="row sp"><b class="ob-t" style="font-size:16px">📣 Idée de story du jour</b><button class="btn small ghost" id="stG">${S?"↻ Une autre":"✨ Me proposer une story"}</button></div>
+    ${S?`<div class="ia-rep"><b>${esc(S.idee||"")}</b>\n${esc(S.texte||"")}${S.visuel?`\n\n🎬 <i>${esc(S.visuel)}</i>`:""}</div><button class="btn small ghost" id="stC" style="margin-top:6px">📋 Copier le texte</button>`:`<p class="small mut" style="margin:4px 0 0">Claude regarde ce qui s'est vraiment passé cette semaine (inscriptions, visios, commandes, paliers) et te propose une story, sans donner de noms.</p>`}</div>`; }
+async function genererStory(b){ b.disabled=true; b.textContent="✨ Claude réfléchit…"; const d7=isoDate(new Date(Date.now()-7*JOUR)), P=partenaires(), L=[...items.values()].filter(p=>(p.type||"prospect")==="prospect");
+  const faits=[`Nouvelles partenaires inscrites ces 7 derniers jours : ${P.filter(p=>(p.inscritLe||"")>=d7).length}`,`Visios faites ces 7 jours : ${L.filter(p=>p.presence==="venu"&&(p.rdvDate||"")>=d7).length}`,`Partenaires qui ont commandé ces 7 jours : ${P.filter(p=>(p.derniereCommande||"")>=d7).length}`,`Points de l'équipe ce mois : ${Math.round(ptsEquipeMois(today().slice(0,7)))} (objectif 3500)`,`Moments fêtés : ${aFeter().map(x=>x.txt).join(", ")||"aucun"}`,`Jour : ${new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}`].join("\n");
+  const r=await iaJson(`Tu aides Émilie, maman de 2 jeunes enfants, ancienne aide-soignante, qui travaille avec son conjoint Cédric en network marketing (équipe Duo d'Essence, parfums et cosmétiques). Elle se présente comme networkeuse, sans jamais citer la marque du fournisseur. Elle veut des stories authentiques pour vendre et recruter, sans montrer de prénoms de personnes.\nCe qui s'est passé :\n${faits}\n\nPropose UNE story pour aujourd'hui, basée sur un de ces faits réels (ou sur sa vie de maman entrepreneuse si rien de marquant) : une idée en 1 ligne, le texte à écrire sur la story (court, 2 à 4 lignes, 1 ou 2 émojis, une question ou un appel à réagir), et ce qu'il faut filmer ou photographier.\nRéponds en JSON : {"idee":"","texte":"","visuel":""}`);
+  b.disabled=false; if(r&&r.texte){ config.story={date:today(),idee:String(r.idee||""),texte:String(r.texte||""),visuel:String(r.visuel||"")}; majConfig(); render(); } else b.textContent="✨ Me proposer une story"; }
 function vuePlCycle(){
   const auj=today(); let h="";
   for(let i=0;i<15;i++){ const dt=rtDate(auj); dt.setDate(dt.getDate()+i); const j=isoDate(dt), d=plIdx(j), p=PL_P[d], T=plTaches(d);
@@ -3109,6 +3120,8 @@ function brancherRoutine(){
   m.querySelectorAll("input[data-plres]").forEach(c=>c.onchange=()=>rtCocherRes(c.dataset.plres));
   m.querySelectorAll("[data-plf]").forEach(b=>b.onclick=()=>{ plFiltre=Number(b.dataset.plf); render(); });
   m.querySelectorAll("[data-regm]").forEach(b=>b.onclick=()=>{ regulMois=b.dataset.regm; render(); });
+  const sg=$("#stG"); if(sg) sg.onclick=()=>genererStory(sg);
+  const sc=$("#stC"); if(sc) sc.onclick=()=>{ try{ navigator.clipboard.writeText(config.story.texte); toast("Texte copié ✓"); }catch(e){ toast("Copie impossible"); } };
   m.querySelectorAll("[data-pls]").forEach(b=>b.onclick=()=>{ plSFiltre=b.dataset.pls; render(); });
   const ps=$("#plStart"); if(ps) ps.onchange=()=>{ if(ps.value) rtSetCycle("cycleStart",ps.value); };
   const po=$("#plOn"); if(po) po.onchange=()=>rtSetCycle("planningOff",!po.checked);
@@ -3214,21 +3227,11 @@ function vueConseils(){ const cle=cleSemaine(), X=config.conseils&&config.consei
 async function genererConseils(b){ b.disabled=true; b.textContent="✨ Claude réfléchit…";
   const r=await iaJson(`Tu es une coach en network marketing bienveillante et très concrète. Voici les chiffres d'Émilie (équipe Duo d'Essence, recrutement via Indeed et France Travail, visios individuelles et présentations collectives à 17h).\n${resumeChiffres()}\n\nDonne exactement 3 conseils pour cette semaine, chacun basé sur un chiffre précis ci-dessus, faciles à appliquer, en français simple (pas d'anglais). Titre court (6 mots max) + 1 ou 2 phrases.\nRéponds en JSON : {"conseils":[{"titre":"","detail":""}]}`,{modelTier:"default"});
   b.disabled=false; if(r&&Array.isArray(r.conseils)&&r.conseils.length){ config.conseils={cle:cleSemaine(),liste:r.conseils.slice(0,3).map(c=>({titre:String(c.titre||""),detail:String(c.detail||"")}))}; majConfig(); render(); } else b.textContent="✨ Me donner 3 conseils"; }
-let defiEq=null, defiCharge=0, semPub="";
-async function chargerDefi(){ const F=window.__suivisFB; if(!F||!F.fs) return; defiCharge=Date.now();
-  try{ const q=await F.fs.collection("membres").get(), M=q.docs.map(d=>({...d.data(),uid:d.id})), cle=cleSemaine(), A=M.find(m=>m.defi&&m.defi.cle===cle);
-    if(!A){ defiEq={}; render(); return; } const D=A.defi, L=M.filter(m=>m.semaine&&m.semaine.cle===cle).map(m=>({nom:(m.nom||m.email||"").split(/[ @]/)[0],n:Number(m.semaine[D.type])||0}));
-    defiEq={...D,total:L.reduce((a,x)=>a+x.n,0),top:L.filter(x=>x.n>0).sort((a,b)=>b.n-a.n)}; }catch(e){ defiEq={}; } render(); }
-function publierSemaine(){ const F=window.__suivisFB; if(!F||!F.mref) return; const S=calculStats("semaine",""), B=[cleSemaine(),today()], v=[...listeStats()].filter(p=>p.presence==="venu"&&dansPeriode(p.rdvDate,B)).length;
-  const o={cle:cleSemaine(),inscrits:S.inscrits,contactes:S.contactes,venus:v}, k=JSON.stringify(o); if(k===semPub) return; semPub=k; F.mref.update({semaine:{...o,maj:new Date().toISOString()}}).catch(()=>{}); }
-function vueDefi(){ try{ publierSemaine(); }catch(e){} if(defiEq===null||Date.now()-defiCharge>300000){ if(Date.now()-defiCharge>300000) chargerDefi(); } const D=defiEq; if(!D||!D.cle) return "";
+/* défi de la semaine de l'équipe (réglé dans la version équipe, copié chaque soir) */
+function vueDefi(){ const D=eqObj&&eqObj.defi; if(!D||D.cle!==cleSemaine()) return "";
   const lab={inscrits:"inscrites",contactes:"personnes contactées",venus:"présentes en visio"}[D.type]||D.type, tot=Number(D.total)||0, v=Math.min(100,D.but?tot*100/D.but:0);
   return `<div class="card ob-c defi"><b class="ob-t">🎯 Défi de l'équipe : ${esc(D.txt||"")}</b><div class="obj" style="margin-top:8px"><div class="obj-l"><span>${D.but} ${esc(lab)} cette semaine, toutes ensemble</span><b>${tot} / ${D.but}</b></div><div class="obj-b"><i style="width:${v}%;background:${v>=100?"#23864F":"#E5262B"}"></i></div></div>
-    ${(D.top||[]).length?`<p class="small" style="margin:6px 0 0">🏅 ${D.top.slice(0,3).map(x=>`${esc(x.nom)} (${x.n})`).join(" · ")}</p>`:""}<p class="small mut" style="margin:4px 0 0">Chaque fois que tu ouvres l'appli, tes chiffres de la semaine s'ajoutent au défi.</p></div>`; }
-function formDefi(){ const F=window.__suivisFB; if(!F||!F.admin) return ""; const D=defiEq&&defiEq.cle?defiEq:{};
-  return `<div class="card ob-c defi"><b class="ob-t">🎯 Lancer le défi de la semaine</b><form id="dfF" class="ob-g" style="align-items:end;margin-top:8px"><label class="small">Nom du défi<input name="txt" value="${esc(D.txt||"Semaine de feu 🔥")}"></label><label class="small">On compte<select name="type">${[["inscrits","les inscrites"],["contactes","les personnes contactées"],["venus","les présentes en visio"]].map(([k,l])=>`<option value="${k}" ${D.type===k?"selected":""}>${l}</option>`).join("")}</select></label><label class="small">Objectif de l'équipe<input type="number" name="but" min="1" value="${esc(D.but||10)}"></label><button class="btn small or">${D.cle?"Mettre à jour":"Lancer le défi"}</button></form><p class="small mut" style="margin:6px 0 0">Toute l'équipe le voit dans Objectifs → Mes chiffres, avec la barre qui monte.</p></div>`; }
-document.addEventListener("submit",e=>{ if(e.target.id!=="dfF") return; e.preventDefault(); const F=window.__suivisFB, d=Object.fromEntries(new FormData(e.target)); if(!F||!F.mref) return;
-  F.mref.update({defi:{txt:d.txt||"",type:d.type,but:Math.max(1,+d.but||1),cle:cleSemaine(),maj:new Date().toISOString()}}).then(()=>{ toast("Défi lancé ✓"); chargerDefi(); }).catch(()=>toast("Impossible d'enregistrer le défi")); });
+    ${(D.top||[]).length?`<p class="small" style="margin:6px 0 0">🏅 ${D.top.slice(0,3).map(x=>`${esc(x.nom)} (${x.n})`).join(" · ")}</p>`:""}<p class="small mut" style="margin:4px 0 0">Mis à jour chaque soir.</p></div>`; }
 function moisAvant(m){ const [a,b]=m.split("-").map(Number); return b===1?`${a-1}-12`:`${a}-${String(b-1).padStart(2,"0")}`; }
 function vueBilanMois(m){ if(m<"2026-11") return ""; const A=oReel(m), p=moisAvant(m), B=p>="2026-11"?oReel(p):null, pA=ptsEquipeMois(m), pB=B?ptsEquipeMois(p):null;
   const pc=(a,b)=>b?Math.round(a*100/b):0, fl=(a,b)=>b==null?"":a>b?`<span class="up">↗️ +${(a-b).toLocaleString("fr-FR")}</span>`:a<b?`<span class="down">↘️ ${(a-b).toLocaleString("fr-FR")}</span>`:"=";
@@ -3297,7 +3300,6 @@ function vueObjectifs(){ const O=o27();
       h+=`<div class="cpt" style="background:${q[4]}"><div class="n">${manque?jR:"✓"}</div><div class="t">${manque?`<b>Plus que ${jR} jour${jR>1?"s":""} pour ${esc(q[0])}</b><br>Il manque <b>${manque.toLocaleString("fr-FR")} points</b> (${fait.toLocaleString("fr-FR")} / ${but.toLocaleString("fr-FR")}), soit ${Math.ceil(manque/jR).toLocaleString("fr-FR")} points par jour.${["P","JL","SL"].includes(c.p[1])?`<br><small style="opacity:.9">🎯 Pour Team Leader : il manque ${Math.max(0,QC.TL[2]-fait).toLocaleString("fr-FR")} points, soit ${Math.ceil(Math.max(0,QC.TL[2]-fait)/jR).toLocaleString("fr-FR")} par jour.</small>`:""}`:`<b>${esc(q[0])} atteint ce mois-ci ! 🎉</b><br>${fait.toLocaleString("fr-FR")} points sur ${but.toLocaleString("fr-FR")}.`}</div></div>`; }
     if(Number(auj.slice(8))<=7) h+=vueBilanMois(moisAvant(m));
     h+=vueConseils();
-    h+=vueDefi();
     { const jauge=(n,obj,l,c2,sous)=>{ const v=obj?Math.min(100,Math.round(n*100/obj)):0; return `<div class="ms-j"><div class="rond" style="--p:${v};--c:${v>=100?"#23864F":c2}"><div>${n}/${obj}</div></div><span>${l}</span><small>${sous}</small></div>`; };
       h+=`<div class="card ob-c" style="border-top:6px solid #C9A24A"><b class="ob-t">🗓️ Ma semaine</b><div class="ms-jauges">
         ${jauge(S.contactes,objS,"👋 Contactées","#C9A24A",S.contactes>=objS?"✅ atteint":resteS===1?"dernier jour":`${resteS} jours restants`)}
@@ -3337,7 +3339,7 @@ function vueObjectifs(){ const O=o27();
   }
   if(objOnglet==="prep") h+=vuePrep();
   if(objOnglet==="chaque") h+=vueChaque();
-  if(objOnglet==="equipe") h+=formDefi()+vueEquipeObj();
+  if(objOnglet==="equipe") h+=vueEquipeObj();
   if(objOnglet==="plan"){ const A2=O.act||{};
     h+=`<p class="small mut">Le nombre de personnes est calculé avec ${O.ptsPers} points en moyenne par personne, et vous êtes ${O.membres} aujourd'hui (modifiable dans ⚙️ Réglages).</p>`;
     h+=C.map(c=>{ const q=QC[c.p[1]], m=c.p[0], dn=A2[m]||[];
@@ -3563,6 +3565,30 @@ function ajouterMicros(root){ if(!root||!root.querySelectorAll) return;
   root.querySelectorAll("textarea:not([data-mic]):not(.mm-texte):not(#ckT)").forEach(t=>{ t.dataset.mic="1"; const b=document.createElement("button"); b.type="button"; b.className="mic"; b.textContent="🎤 Dicter"; t.insertAdjacentElement("afterend",b); b.onclick=e=>{ e.preventDefault(); dicter(t,b); };
     if(IA && t.dataset.perso){ const x=document.createElement("button"); x.type="button"; x.className="ia"; x.textContent="✨ Personnaliser"; b.insertAdjacentElement("afterend",x); x.onclick=e=>{ e.preventDefault(); personnaliser(t,x,items.get(t.dataset.perso)); }; }
     if(IA && t.dataset.ranger){ const x=document.createElement("button"); x.type="button"; x.className="ia"; x.textContent="✨ Ranger ma note"; b.insertAdjacentElement("afterend",x); x.onclick=e=>{ e.preventDefault(); rangerNote(t,x,items.get(t.dataset.ranger)); }; } }); }
+async function preparerCoaching(p,b){ b.disabled=true; b.textContent="🧾 Claude prépare…"; const m=today().slice(0,7), dc=dernierContact(p);
+  const ch=[0,1,2].map(i=>{ let k=m; for(let j=0;j<i;j++) k=moisAvant(k); const v=val(p,k,"points"), r=val(p,k,"ptReseau"); return `${k} : ${v??"?"} PT perso, ${r??"?"} PT réseau`; }).join(" ; ");
+  const ctx=[ficheTexte(p),`Inscrite le : ${p.inscritLe||"?"}`,`Palier visé : ${p.objPalier||(p.objVise&&p.objVise.position)||"pas défini"}`,p.objCourt&&`Objectif 3 mois : ${p.objCourt}`,p.objMoyen&&`Objectif 6 mois : ${p.objMoyen}`,p.objLong&&`Objectif 1 an et + : ${p.objLong}`,
+    `Objectifs du mois : ${((p.objMoisL||{})[m]||[]).map(x=>(x.ok?"[fait] ":"[à faire] ")+x.t).join(" ; ")||"aucun"}`,`Points : ${ch}`,`Dernière commande : ${p.derniereCommande||"?"}`,`Dernier échange : ${dc||"jamais"}`,`Démarrage : appel ${p.coaching48?"fait":"pas fait"}, plan ${p.planDemarrage?"complet":"pas complet"}`,
+    (p.appels||[]).length&&`Historique : ${p.appels.slice(-6).map(a=>`${a.le} (${a.type||""}) ${a.note||""}`).join(" | ").slice(0,1500)}`].filter(Boolean).join("\n");
+  const r=await iaJson(`Tu aides Émilie (networkeuse, équipe Duo d'Essence) à préparer un appel de coaching avec sa partenaire ${p.prenom}. Voici tout ce qu'on sait :\n${ctx}\n\nFais en français simple, en tutoyant Émilie :\n- "resume" : 4 ou 5 lignes courtes (où elle en est, ses chiffres, ce qui a été dit la dernière fois, ce qui bloque),\n- "questions" : 3 questions à lui poser pendant l'appel,\n- "action" : 1 action concrète à lui proposer d'ici le prochain point.\nN'invente rien qui n'est pas dans les infos.\nRéponds en JSON : {"resume":["..."],"questions":["..."],"action":"..."}`);
+  b.disabled=false; b.textContent="🧾 Préparer mon coaching"; if(!r) return;
+  ouvrir(`<h3>🧾 Coaching avec ${esc(p.prenom)}</h3><div class="ia-rep"><b>Où elle en est</b>\n${(r.resume||[]).map(x=>"• "+esc(x)).join("\n")}\n\n<b>3 questions à lui poser</b>\n${(r.questions||[]).map((x,i)=>(i+1)+". "+esc(x)).join("\n")}\n\n<b>Action à lui proposer</b>\n${esc(r.action||"")}</div><div class="foot"><button class="btn or" id="pcF">Fermer</button></div>`); $("#pcF").onclick=fermer; }
+let derniereDemande="";
+function ligneFiche(p){ const t=p.type||"prospect", cp=((p.notes||"").match(/Indeed (1803|1903|pro)/)||[""])[0];
+  return {id:p.id,type:t,prenom:p.prenom||"",nom:p.nom||"",statut:p.statut||"",archive:!!p.archive,source:t==="prospect"?((srcDe(p)||"")+(cp?" "+cp.replace("Indeed ",""):"")):undefined,ville:((p.notes||"").match(/^([^(·\n]{2,30})\s*\(/)||["",""])[1].trim()||undefined,
+    cree:(p.creeLe||"").slice(0,10)||undefined,contacte:p.contacteLe||undefined,visio:p.rdvDate||undefined,presence:p.presence||undefined,inscrite:p.inscritLe||p.devenu_partenaire_le||undefined,
+    derniereCommande:p.derniereCommande||undefined,ptsMois:t==="partenaire"?(val(p,today().slice(0,7),"points")??undefined):undefined,dernierEchange:t==="partenaire"?(dernierContact(p)||undefined):undefined,chaleur:p.chaleur||undefined}; }
+async function demanderAppli(q){ q=(q||"").trim(); if(!q||!IA) return; const z=$("#demR"); if(z) z.innerHTML=`<div class="ia-rep">⏳ Je cherche…</div>`;
+  const outils=[{name:"lister_fiches",description:"Liste les fiches de l'appli (prospects, partenaires, clientes) avec des filtres. Renvoie le nombre total et au plus 200 lignes.",inputSchema:{type:"object",properties:{type:{type:"string",enum:["prospect","partenaire","client"]},statut:{type:"string",description:"statut exact, ex. « Intéressé(e) », « Visio réservée », « Inactive »"},source:{type:"string",description:"ex. Indeed, 1803, 1903, pro, France Travail"},archive:{type:"boolean"},texte:{type:"string",description:"mot cherché dans le nom ou les notes"},champDate:{type:"string",enum:["cree","contacte","visio","inscrite","derniereCommande","dernierEchange"]},depuis:{type:"string",description:"AAAA-MM-JJ"},jusqua:{type:"string",description:"AAAA-MM-JJ"}}},
+    execute:(a)=>{ let L=[...items.values()].filter(p=>p.type!=="config"&&p.prenom).map(p=>({p,l:ligneFiche(p)}));
+      if(a.type) L=L.filter(x=>x.l.type===a.type); if(a.statut) L=L.filter(x=>norm(x.l.statut)===norm(a.statut)); if(a.archive!=null) L=L.filter(x=>x.l.archive===a.archive);
+      if(a.source) L=L.filter(x=>norm(x.l.source||"").includes(norm(a.source))); if(a.texte) L=L.filter(x=>norm(x.p.prenom+" "+(x.p.nom||"")+" "+(x.p.notes||"")).includes(norm(a.texte)));
+      if(a.champDate&&(a.depuis||a.jusqua)) L=L.filter(x=>{ const v=x.l[a.champDate]; return v&&(!a.depuis||v>=a.depuis)&&(!a.jusqua||v<=a.jusqua); });
+      return {total:L.length,lignes:L.slice(0,200).map(x=>x.l)}; }},
+    {name:"chiffres_du_mois",description:"Chiffres d'un mois (AAAA-MM) : contactées, visios réservées, présentes, inscrites, points de l'équipe.",inputSchema:{type:"object",properties:{mois:{type:"string"}},required:["mois"]},execute:(a)=>({...oReel(a.mois),pointsEquipe:Math.round(ptsEquipeMois(a.mois))})}];
+  let rep; try{ rep=await IA(`Tu es l'assistante de l'appli de suivi d'Émilie (network marketing, équipe Duo d'Essence). Aujourd'hui : ${today()}. Utilise les outils pour trouver la réponse exacte dans ses fiches, puis réponds en français simple, court (3 à 6 lignes), en tutoyant. Donne les chiffres exacts et, si c'est utile, quelques prénoms. N'invente rien.\n\nQuestion : ${q}`,{tools:outils}); }
+  catch(e){ if(z) z.innerHTML=`<div class="ia-rep">${e&&e.code==="rate_limited"?"Trop de demandes, réessaie dans un moment.":"Je n'ai pas pu répondre, réessaie."}</div>`; return; }
+  derniereDemande=`<div class="ia-rep"><b>${esc(q)}</b>\n${esc(rep&&rep.text||"")}</div>`; const z2=$("#demR"); if(z2) z2.innerHTML=derniereDemande; }
 function ficheTexte(p){ if(!p) return ""; return [`Prénom : ${p.prenom||""}`,p.type==="partenaire"?"C'est une partenaire de l'équipe (on se tutoie).":"C'est une personne qui a postulé à une annonce (on la vouvoie sauf si le message tutoie).",p.statut&&`Étape : ${p.statut}`,p.situation&&`Situation : ${p.situation}`,p.motivation&&`Ce qu'elle cherche : ${p.motivation}`,(p.freins||[]).length&&`Freins : ${p.freins.join(", ")}`,p.poste&&`Poste visé : ${p.poste}`,p.notes&&`Notes : ${String(p.notes).slice(-500)}`,(p.appels||[]).length&&`Derniers échanges : ${p.appels.slice(-3).map(a=>a.le+" "+(a.note||"")).join(" / ").slice(0,500)}`].filter(Boolean).join("\n"); }
 async function personnaliser(t,x,p){ x.disabled=true; x.textContent="✨ …"; const r=await iaJson(`Tu aides Émilie (networkeuse, équipe Duo d'Essence) à écrire sur WhatsApp. Réécris ce message pour qu'il soit plus personnel et naturel pour cette personne, en t'appuyant seulement sur sa fiche (n'invente rien). Garde le même sens, la même longueur environ, le même tutoiement ou vouvoiement, les liens et la signature exactement tels quels. Ne cite aucune marque. Pas plus de 2 émojis en tout.\n\nFICHE :\n${ficheTexte(p)}\n\nMESSAGE :\n${t.value}\n\nRéponds en JSON : {"message":"..."}`);
   x.disabled=false; x.textContent="✨ Personnaliser"; if(r&&r.message){ t.value=r.message; t.dispatchEvent(new Event("input",{bubbles:true})); toast("Message personnalisé ✓ (tu peux encore le modifier)"); } }
@@ -3631,6 +3657,7 @@ function renderInterne(){
         <div class="filtres" id="fc">${[["","Tous"],["E",NOMS_CONV.E],["C",NOMS_CONV.C]].map(([v,l])=>`<button data-f="${v}" class="${filtreConv===v?"on":""}">${l}</button>`).join("")}</div>
       </div>
       <div class="rech-acc"><input id="rechAcc" type="search" placeholder="🔎 Chercher quelqu'un : prénom, nom ou numéro" value="${esc(rechAcc)}" autocomplete="off"></div>
+      ${IA?`<form class="demande" id="demF"><input id="demQ" placeholder="🤖 Demande à ton appli : « Combien d'inscrites viennent du 1903 ce mois-ci ? »" autocomplete="off"><button class="btn small or">Demander</button></form><div id="demR"></div>`:""}
       <div id="zoneRech">${resultatsRecherche()}</div>
       <div id="zoneAcc" style="${rechAcc.trim()?"display:none":""}">
       ${(()=>{ const n1=fileChaine("nouveaux").length, n2=fileChaine("relances").length, nv=rdvAuj.length, np=fileChainePart().length;
@@ -3658,6 +3685,7 @@ function renderInterne(){
       ${!urg.length?`<div class="vide" style="padding:34px 10px">✨ Aucune relance en retard.<br><small>Les nouvelles alertes apparaîtront ici toutes seules.</small></div>`:""}
       </div>`;
     m.querySelectorAll("[data-go]").forEach(t=>t.onclick=()=>{ allerA(t.dataset.go); if(t.dataset.focus) allerAFiche(t.dataset.focus); });
+    { const f=$("#demF"); if(f) f.onsubmit=e=>{ e.preventDefault(); demanderAppli($("#demQ").value); }; if(derniereDemande) { const z=$("#demR"); if(z) z.innerHTML=derniereDemande; } }
     { const L=aFeter(); m.querySelectorAll("[data-fetek]").forEach(b=>b.onclick=()=>{ const x=L.find(y=>y.k===b.dataset.fetek); if(x) feteFaite(x.k,x.v); });
       m.querySelectorAll("[data-fetewa]").forEach(b=>b.onclick=()=>{ const x=L.find(y=>y.k===b.dataset.fetewa); if(!x) return; window.open(waTexte(x.p,x.msg),"_blank","noopener"); const cur=items.get(x.p.id)||x.p; save({...cur,appels:[...(cur.appels||[]),{le:today(),type:"Message",note:"🎉 Félicitations : "+x.txt,par:cur.conv||"E"}]}); feteFaite(x.k,x.v); }); }
     brancherFiltres();
