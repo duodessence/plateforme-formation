@@ -1869,7 +1869,7 @@ function vueFiche(p){
   <section class="pf-carte"><div class="pf-t">🎯 Ses objectifs</div>
     ${p.objVise&&(p.objVise.position||p.objVise.type)?`<div class="msg" style="margin-bottom:8px;${palStyle(p.objVise.position)||"background:#FBF4E2"}">💛 <b>Ce qu'elle vise</b> (rempli par elle) : ${esc([p.objVise.type,p.objVise.position,p.objVise.date?"pour le "+frDate(p.objVise.date):""].filter(Boolean).join(" · "))}</div>`:""}
     <div class="field" style="max-width:260px"><label>🏆 Objectif de palier</label><select data-pf-sel="objPalier" style="${palStyle(p.objPalier)}"><option value="">À définir</option>${RANGS.slice(1).map(r=>`<option ${p.objPalier===r?"selected":""}>${r}</option>`).join("")}</select></div>
-    <div class="x-obj3">${objs.map(([k,l,sous])=>`<div class="field"><label>${l} <span class="aide">· ${sous}</span></label><textarea rows="2" data-pfobj="${k}" placeholder="Pas encore renseigné">${esc(p[k]||"")}</textarea></div>`).join("")}</div>
+    <div class="x-obj3">${objs.map(([k,l,sous])=>`<div class="field"><label>${l} <span class="aide">· ${sous}</span></label><textarea rows="2" data-pfobj="${k}" placeholder="Pas encore renseigné">${esc(p[k]||"")}</textarea></div>`).join("")}</div><div style="text-align:right;margin-top:6px"><button type="button" class="btn small or" id="pfObjOk">💾 Enregistrer les objectifs</button></div>
     <div class="aide" style="margin-top:4px">Ce qu'elle remplit dans son appli arrive ici tout seul. Tu peux aussi écrire ou corriger directement, ça s'enregistre quand tu quittes la case.</div>
   </section>
   ${XO.haut}
@@ -1931,6 +1931,7 @@ function brancherFiche(p){
     const fo=$("#pfOM"); if(fo) fo.onsubmit=e=>{ e.preventDefault(); const t=(new FormData(fo).get("t")||"").trim(); if(!t) return; majL(L=>L.push({t,ok:false})); };
     $("#main").querySelectorAll("[data-pfol]").forEach(b=>b.onclick=()=>majL(L=>{ const x=L[+b.dataset.pfol]; if(x) L[+b.dataset.pfol]={...x,ok:!x.ok}; }));
     $("#main").querySelectorAll("[data-pfold]").forEach(b=>b.onclick=()=>majL(L=>L.splice(+b.dataset.pfold,1))); }
+  { const bo=$("#pfObjOk"); if(bo) bo.onclick=()=>{ const cur=items.get(p.id)||p, q={...cur}; $("#main").querySelectorAll("[data-pfobj]").forEach(t=>{ q[t.dataset.pfobj]=t.value.trim(); }); save(q); toast("Objectifs enregistrés ✓"); }; }
   $("#main").querySelectorAll("[data-pfobj]").forEach(t=>t.onchange=()=>{ const cur=items.get(p.id)||p, k=t.dataset.pfobj, v=t.value.trim(); if((cur[k]||"")===v) return; save({...cur,[k]:v}); toast("Objectif enregistré ✓"); });
   const fn=$("#pfNotes"); if(fn) fn.onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(fn));
     const avant=items.get(p.id)||p, q={...avant, prochainPoint:d.prochainPoint, prochainPointHeure:d.prochainPoint?d.prochainPointHeure:""};
