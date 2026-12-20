@@ -711,7 +711,7 @@ async function initStore(){
     col = F.fs.collection("users").doc(F.uid).collection("suivi");
     col.onSnapshot(snap=>{
       clearTimeout(timer); fini=true;
-      items.clear(); reves.clear(); partcom.clear(); const enMem=configEnAttente?{...config}:null; docsOf(snap).forEach(p=>{ if(p.type==="config"){ config={...config,...p}; } else if(p.type==="prep"){ if(!prepSale) prepDoc={r:{},form:[],cal:{},...p}; } else if(p.type==="reve"){ reves.set(p.id,p); } else if(p.type==="partcom"){ partcom.set(p.id,p); } else if(p.type==="routine"){ routineDocs.set(p.id,p); } else items.set(p.id,p); });
+      prepCharge=true; items.clear(); reves.clear(); partcom.clear(); const enMem=configEnAttente?{...config}:null; docsOf(snap).forEach(p=>{ if(p.type==="config"){ config={...config,...p}; } else if(p.type==="prep"){ prepServeur=p; prepDoc=prepSale?{...p,...prepDoc,r:{...(p.r||{}),...(prepDoc.r||{})}}:{r:{},form:[],cal:{},...p}; } else if(p.type==="reve"){ reves.set(p.id,p); } else if(p.type==="partcom"){ partcom.set(p.id,p); } else if(p.type==="routine"){ routineDocs.set(p.id,p); } else items.set(p.id,p); });
       if(!configCharge){ setTimeout(()=>{ if(!mcpCal) autoArchiverFT(); },15000); configCharge=true; if(configEnAttente){ configEnAttente=false; if(enMem && !config.indeedDepuis && enMem.indeedDepuis) config.indeedDepuis=enMem.indeedDepuis; majConfig(); } }
       $("#sync").textContent="✓ Synchronisé"; renderSafe();
     }, err=>{ console.error(err); $("#sync").textContent="⚠️ Hors ligne"; });
@@ -3484,6 +3484,7 @@ Ex. : Junior Leader avant l'été">${esc(O.perso||"")}</textarea></label><button
 function brancherObjectifs(){ const m=$("#main");
   if(objOnglet==="prep"||objOnglet==="chaque") brancherPrep();
   if(objOnglet==="equipe") brancherEquipeObj();
+  document.querySelectorAll("[data-prepok]").forEach(b=>b.onclick=()=>{ document.querySelectorAll(".pp-in[data-pk]").forEach(x=>{ prepDoc.r={...(prepDoc.r||{}),[x.dataset.pk]:x.value}; }); prepSauver(true,true); });
   m.querySelectorAll("[data-obong]").forEach(b=>b.onclick=()=>{ objOnglet=b.dataset.obong; render(); });
   m.querySelectorAll("[data-obtog]").forEach(c=>c.onchange=()=>{ const [mo,i]=c.dataset.obtog.split("|"), O=o27(), L=O.act[mo]=O.act[mo]||[], k=L.indexOf(+i); if(k>=0) L.splice(k,1); else L.push(+i); majConfig(); render(); });
   m.querySelectorAll("form[data-obm]").forEach(f=>f.onsubmit=e=>{ e.preventDefault(); const O=o27(), d=Object.fromEntries(new FormData(f)); O.mois[f.dataset.obm]=d; majConfig(); toast("Enregistré ✓"); render(); });
@@ -3492,14 +3493,17 @@ function brancherObjectifs(){ const m=$("#main");
   const r=$("#obReg"); if(r) r.onsubmit=e=>{ e.preventDefault(); const O=o27(), d=Object.fromEntries(new FormData(r)); Object.keys(d).forEach(k=>O[k]=(k==="palier"||k==="perso")?d[k]:(Number(d[k])||0)); majConfig(); toast("Réglages enregistrés ✓"); objOnglet="stats"; render(); };
 }
 /* ---------- Préparer 2027 + Chaque mois ---------- */
-let prepDoc={id:"_prep27",type:"prep",r:{},form:[],cal:{}}, prepSale=false, prepTimer=null, prepMois=null, prepEdit=null;
+let prepDoc={id:"_prep27",type:"prep",r:{},form:[],cal:{}}, prepCharge=false, prepServeur=null, prepSale=false, prepTimer=null, prepMois=null, prepEdit=null;
 const reves=new Map(), partcom=new Map();
 
 let partageTimer=null;
 function partagerObjectifs(){ clearTimeout(partageTimer); partageTimer=setTimeout(()=>{ const F=window.__suivisFB; if(!F||!F.mref) return;
   const R=prepDoc.r||{}; const obj={ maj:new Date().toISOString(), type:R.vu_type||"", position:R.vu_pos||"", date:R.vu_date||"", court:R.vu_court||"", moyen:R.vu_moyen||"", long:R.vu_long||"" };
   F.mref.update({objectifs:obj}).catch(e=>console.warn("partage objectifs",e)); },1500); }
-function prepSauver(tout){ partagerObjectifs(); prepSale=true; clearTimeout(prepTimer); prepTimer=setTimeout(()=>{ prepSale=false; if(col) col.doc("_prep27").set({...prepDoc,id:"_prep27",type:"prep"}).catch(()=>toast("⚠️ Enregistrement impossible")); else { try{localStorage.setItem("de_prep27",JSON.stringify(prepDoc));}catch(e){} } }, tout?0:700); }
+function prepSauver(tout,bouton){ partagerObjectifs(); prepSale=true; clearTimeout(prepTimer);
+  if(col && !prepCharge){ prepTimer=setTimeout(()=>prepSauver(tout,bouton),1500); return; }
+  prepTimer=setTimeout(()=>{ const B=prepServeur||{}, doc={...B,...prepDoc,id:"_prep27",type:"prep",r:{...(B.r||{}),...(prepDoc.r||{})}}; prepDoc=doc;
+    if(col) col.doc("_prep27").set(doc).then(()=>{ prepSale=false; prepServeur=doc; if(bouton) toast("Objectifs enregistrés ✓"); }).catch(()=>toast("⚠️ Enregistrement impossible, réessaie")); else { try{localStorage.setItem("de_prep27",JSON.stringify(prepDoc));}catch(e){} } }, tout?0:700); }
 function prepDocSet(id,o){ setTimeout(partagerObjectifs,0); if(col) return col.doc(id).set(o).catch(()=>toast("⚠️ Enregistrement impossible")); try{ const k=o.type==="reve"?"de_reves":"de_partcom", L=JSON.parse(localStorage.getItem(k)||"{}"); L[id]=o; localStorage.setItem(k,JSON.stringify(L)); }catch(e){} }
 function prepDocDel(id,type){ setTimeout(partagerObjectifs,0); if(col) return col.doc(id).delete().catch(()=>{}); try{ const k=type==="reve"?"de_reves":"de_partcom", L=JSON.parse(localStorage.getItem(k)||"{}"); delete L[id]; localStorage.setItem(k,JSON.stringify(L)); }catch(e){} }
 function prepLoadLocal(){ try{ const p=localStorage.getItem("de_prep27"); if(p) prepDoc={...prepDoc,...JSON.parse(p)}; }catch(e){} [["de_reves",reves],["de_partcom",partcom]].forEach(([k,M])=>{ try{ Object.values(JSON.parse(localStorage.getItem(k)||"{}")).forEach(o=>M.set(o.id,o)); }catch(e){} }); }
@@ -3549,7 +3553,7 @@ function vuePrep(){
   <label class="pp-l"><span>🎯 Mon objectif à court terme (dans 3 mois)</span><textarea class="pp-in" rows="2" data-pk="vu_court" placeholder="Ex : faire mes 100 points chaque mois">${esc(PV("vu_court"))}</textarea></label>
   <label class="pp-l"><span>🎯 Mon objectif à moyen terme (dans 6 mois)</span><textarea class="pp-in" rows="2" data-pk="vu_moyen" placeholder="Ex : passer Junior Leader">${esc(PV("vu_moyen"))}</textarea></label>
   <label class="pp-l"><span>🎯 Mon objectif à long terme (dans 1 an et plus)</span><textarea class="pp-in" rows="2" data-pk="vu_long" placeholder="Ex : un vrai complément de salaire chaque mois">${esc(PV("vu_long"))}</textarea></label>
-  <div class="small mut" style="margin-top:4px">🔒 Tout le reste de tes objectifs (bilan, rêves, formations…) et de ton appli reste privé.</div></div><p class="small mut" style="margin:6px 0 4px">À remplir tranquillement d'ici fin décembre. Tout s'enregistre au fur et à mesure que tu écris.</p>`;
+  <div class="small mut" style="margin-top:4px">🔒 Tout le reste de tes objectifs (bilan, rêves, formations…) et de ton appli reste privé.</div></div><div class="row sp" style="margin:6px 0 4px;gap:8px"><p class="small mut" style="margin:0;flex:1">À remplir tranquillement d'ici fin décembre. Ça s'enregistre quand tu écris, et le bouton te le confirme.</p><button type="button" class="btn small or" data-prepok>💾 Enregistrer</button></div>`;
   const kB=[]; BILAN26.forEach((s,i)=>s[2].forEach((q,j)=>kB.push(`b${i}_${j}`)));
   h+=pBloc("bilan","📝 Mon bilan 2026","Prendre du recul avant de se fixer des objectifs.",kB, BILAN26.map((s,i)=>`<div class="pp-s"><b>${s[0]}</b>${s[1]?`<div class="small mut">${s[1]}</div>`:""}${s[2].map((q,j)=>pTa(`b${i}_${j}`,q)).join("")}</div>`).join(""));
   const k6=OBJ6.map(o=>"o_"+o[0]);
@@ -3572,7 +3576,7 @@ function vuePrep(){
       <label class="pp-l"><span>Image (photo de ta galerie)</span><input type="file" name="photo" accept="image/*"></label>
       <button class="btn small or">Enregistrer le rêve</button></form>
     <p class="small mut" style="margin:8px 0 0">Conseil de la formation : mets ton tableau dans un endroit visible et regarde-le régulièrement.</p>`);
-  return h+"</div>";
+  return h+`<div style="text-align:center;margin:14px 0"><button type="button" class="btn or" data-prepok>💾 Enregistrer mes objectifs</button></div></div>`;
 }
 function pcDansMois(d,m){ return !!d && d.slice(0,7)===m; }
 function vueChaque(){
