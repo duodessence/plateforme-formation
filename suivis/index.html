@@ -1095,6 +1095,18 @@ function boiteClasser(p){
     <div class="cl-plustard">Si « Plus tard » : à recontacter le <input type="date" id="cld-${p.id}" value="${dansPlusTard()}"> <span class="aide">(1 mois et demi, modifiable)</span></div>
   </div>`;
 }
+function choixApresVisio(p){
+  const C=[["Intéressé(e)","💚 Intéressée","relance dans 48 h"],["À relancer 48 h","🔁 À relancer 48 h","elle réfléchit"],["Plus tard","⏳ Plus tard","relance dans 45 jours"],["Pas intéressé(e)","🙅 Pas intéressée","part aux archives"]];
+  ouvrir(`<h3>✓ ${esc(p.prenom)} est venue à la visio</h3><p class="aide" style="margin-top:-4px">Alors, ça donne quoi ?</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0">${C.map(([st,l,s])=>`<button class="btn ${st==="Pas intéressé(e)"?"ghost":"or"}" data-av="${esc(st)}" style="flex-direction:column;align-items:center;padding:10px 6px">${l}<small style="font-weight:400;opacity:.85">${s}</small></button>`).join("")}</div>
+    <div class="field"><label>Ce qu'elle a dit (facultatif)</label><textarea id="avN" rows="2" placeholder="Ex. : intéressée mais veut en parler à son mari"></textarea></div>
+    <div class="foot"><button class="btn ghost" id="avL">Je classerai plus tard</button></div>`);
+  const fin=st=>{ const cur=items.get(p.id)||p, com=($("#avN")||{}).value?.trim()||""; fermer();
+    let q={...cur,presence:"venu",reserve:true}; if(com) q.notes=(cur.notes?cur.notes+"\n":"")+`${frDate(today())} · CR RDV : ${com}`;
+    if(st==="Plus tard") q.prochaineRelance=dansPlusTard(); else if(["Intéressé(e)","À relancer 48 h"].includes(st) && !(cur.autofin&&cur.autofinLe)) q.prochaineRelance=isoDate(new Date(Date.now()+2*JOUR));
+    const r=ranger(q,st); save(r.p); toast(r.msg?`${cur.prenom} ${r.msg}`:`${cur.prenom} : ${st}${q.prochaineRelance&&st!=="Pas intéressé(e)"?" · relance le "+frDate(q.prochaineRelance):""} ✓`); render(); };
+  modal.querySelectorAll("[data-av]").forEach(b=>b.onclick=()=>fin(b.dataset.av));
+  $("#avL").onclick=()=>{ fermer(); changerStatut({...(items.get(p.id)||p),reserve:true,presence:"venu"},"RDV fait – à classer"); }; }
 function classer(p, statut){
   const com=($("#clc-"+p.id)||{}).value?.trim()||"";
   const dateRel=($("#cld-"+p.id)||{}).value||dansPlusTard();
@@ -4109,7 +4121,7 @@ function demanderPresence(p){
     </div>
     <div class="foot"><button class="btn ghost" id="prX">Plus tard</button></div>`);
   $("#prX").onclick=fermer;
-  $("#prOui").onclick=()=>{ fermer(); changerStatut({...p,reserve:true,presence:"venu"}, "RDV fait – à classer"); };
+  $("#prOui").onclick=()=>{ fermer(); setTimeout(()=>choixApresVisio(p),50); };
   $("#prNon").onclick=()=>{ fermer(); save(ranger({...p,presence:"absent"},"Pas venu(e) au RDV").p); toast(`${p.prenom} : pas venue → archives 📦`); render(); };
 }
 /* Clics sur les cartes */
@@ -4130,6 +4142,7 @@ document.addEventListener("click",e=>{
   if(a==="conv"){ const c=p.conv==="E"?"C":"E"; save({...p,conv:c}); toast("Conversation : "+NOMS_CONV[c]); }
   if(a==="choix"){ const k=b.dataset.k, v=b.dataset.v, cur=k==="objectif"?objectifCanon(p[k]):p[k];
     const q={...p,[k]:cur===v?"":v};
+    if(k==="presence" && cur!==v && v==="venu" && ["Visio réservée","Pas venu(e) au RDV","RDV fait – à classer"].includes(p.statut)){ choixApresVisio(p); return; }
     if(k==="presence" && cur!==v){ if(v==="absent"){ Object.assign(q,ranger(q,"Pas venu(e) au RDV").p); } else if(["Visio réservée","Pas venu(e) au RDV"].includes(p.statut)){ q.statut="RDV fait – à classer"; q.statutLe=new Date().toISOString(); } }
     save(q); toast(cur===v?"Décoché":"✓ "+(LIB[v]||v)); return; }
   if(a==="case"){ const k=b.dataset.k, v=!p[k]; const q={...p,[k]:v};
@@ -4143,7 +4156,7 @@ document.addEventListener("click",e=>{
     save(q); toast(k==="autofin"&&v?"Coché ✓ — relance prévue dans 72 h 💶":v?"Coché ✓":"Décoché"); }
   if(a==="edit"){ editId=p.id; render(); const c=$("#carte-"+p.id); c&&c.scrollIntoView({behavior:"smooth",block:"center"}); }
   if(a==="relance") relance(p);
-  if(a==="rdvfait"){ changerStatut({...p,reserve:true,presence:"venu"}, "RDV fait – à classer"); return; }
+  if(a==="rdvfait"){ choixApresVisio(p); return; }
   if(a==="pasvenu"){ const com=($("#clc-"+p.id)||{}).value?.trim()||""; save(ranger({...p,presence:"absent",notes:com?(p.notes?p.notes+"\n":"")+`${frDate(today())} · ${com}`:p.notes},"Pas venu(e) au RDV").p); toast(`${p.prenom} : pas venu(e) → rangé(e) dans les archives 📦 (si elle s'excuse, tu la restaures)`); return; }
   if(a==="restaurer"){ const t=TYPES[p.type||"prospect"]; save({...p,archive:false,statut:t.statuts.includes(p.statut)?p.statut:t.defaut,statutLe:new Date().toISOString()}); toast("Restauré(e)"); }
   if(a==="suppr") confirmer(`Supprimer définitivement ${p.prenom} ${p.nom} ?`,()=>{removeP(p.id);toast("Supprimé");});
