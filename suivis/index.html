@@ -80,6 +80,11 @@ h2::after{content:"";flex:1;height:1px;background:var(--or);opacity:.5}
 .md-n{flex:1;min-width:0;display:flex;flex-direction:column}.md-n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.md-n small{color:var(--gris,#6E7A72);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .md-d{min-width:0}.md-vide{background:var(--blanc,#fff);border:1px solid var(--ligne,#E8E0CF);border-radius:14px;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--gris,#6E7A72)}.md-vide b{font-size:20px;color:var(--vert,#1F3D2B)}
 .groupe{margin-top:12px}
+.pp .pp-reve img{height:auto!important;max-height:260px;object-fit:contain!important;background:#F7F1E3;display:block}
+.pp .pp-tete{margin-bottom:6px}
+.modal.plein .btn{min-height:0!important;font-size:inherit!important}.modal.plein{font-size:15px}.modal.plein h3{font-size:20px}
+.psj{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:8px 0}.psj button{border:1px solid #E4DCC8;background:#fff;border-radius:12px;padding:6px 2px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--vert)}.psj button b{font-size:13px;text-transform:capitalize}.psj button small{font-size:11px;color:#6E7A72}.psj button.auj{border-color:#C9A24A}.psj button.on{background:var(--vert);color:#fff;border-color:var(--vert)}.psj button.on small{color:#E8EFE9}.psj i{display:block;width:80%;height:4px;border-radius:3px;background:#EFE8D8;overflow:hidden}.psj i>span{display:block;height:100%;background:#23864F}
+.psl{display:flex;flex-direction:column;gap:6px}.psl .pi{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #EFE8D8;border-left:5px solid var(--pc,#C9A24A);border-radius:10px;padding:8px 10px}.psl .pi.ok{opacity:.55}.psl .pi.ok .tx{text-decoration:line-through}.psl .pi input{width:20px;height:20px;margin-top:2px;flex:0 0 auto}.psl .pi .h{font-weight:800;color:#8A6420;min-width:46px;font-size:13.5px}.psl .pi .tx{flex:1;font-size:14px;line-height:1.35;cursor:pointer}.psl .pi .pl{font-size:11.5px;font-weight:700;color:var(--pc);display:block;margin-bottom:1px}
 .mj-grille{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}.mj-t{padding:5px 4px!important}.mj-t b{font-size:1.15em!important}.mj-t span{font-size:.76em!important;line-height:1.2}.mj-t .btn.small{min-height:30px!important;padding:4px 8px!important;font-size:12px!important}.mj-t.part{background:#EAF2EC}
 @media(max-width:560px){.mj-t span{font-size:.7em!important}.mj-t .btn.small{padding:3px 5px!important;font-size:11px!important}}
 .ia{display:inline-flex;align-items:center;gap:4px;margin:4px 0 0 6px;border:1px solid #D9C38A;background:#FFF7E3;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:700;color:#8A6420;cursor:pointer}.ia[disabled]{opacity:.6;cursor:wait}
@@ -3103,15 +3108,21 @@ function datesCles(){ const a=+today().slice(0,4), D=[];
       ["🛍️ Black Friday",(()=>{ const d=new Date(y,10,30); while(d.getDay()!==5) d.setDate(d.getDate()-1); return d; })(),["Offres de la semaine","Avant de commander : bien choisir son parfum","Compte à rebours en stories"]]); }
   const auj=new Date(today()+"T00:00"); return D.map(([n,d,i])=>({n,d:isoDate(d),j:Math.round((d-auj)/864e5),i})).filter(x=>x.j>=0&&x.j<=14).sort((a,b)=>a.j-b.j); }
 function blocDatesCles(){ const L=datesCles(); if(!L.length) return ""; return L.map(x=>`<div class="cles"><b>${x.n} ${x.j===0?"c'est aujourd'hui !":x.j===1?"c'est demain !":"dans "+x.j+" jours"}</b> (${frDate(x.d)})<div class="small" style="margin-top:4px">💡 ${x.i.map(esc).join(" · ")}</div></div>`).join(""); }
+let psemJour="";
+const PL_COUL={"Stories Instagram + Facebook":"#C13584","Instagram":"#E1306C","Facebook":"#1877F2","TikTok":"#111111","Rendez-vous":"#B3261E","Travail":"#8A6420"};
 function vuePlSemaine(){ const F=rtResFait(), auj=today(), l=new Date(auj+"T12:00"); l.setDate(l.getDate()-((l.getDay()+6)%7)+7*psemDecal);
-  const J=[...Array(7)].map((_,i)=>{ const d=new Date(l); d.setDate(l.getDate()+i); return isoDate(d); }), T=J.map(d=>plTaches(plIdx(d)).map((t,i)=>({t,i,k:`plw-${d}-${i}`})));
-  let fait=0,tot=0; T.forEach(L=>L.forEach(x=>{ if(x.t[5]!=="Rendez-vous"){ tot++; if(F[x.k]) fait++; } }));
+  const J=[...Array(7)].map((_,i)=>{ const d=new Date(l); d.setDate(l.getDate()+i); return isoDate(d); });
+  if(!J.includes(psemJour)) psemJour=J.includes(auj)?auj:J[0];
+  const T=d=>plTaches(plIdx(d)).map((t,i)=>({t,i,k:`plw-${d}-${i}`})).filter(x=>x.t[5]!=="Rendez-vous"||!/Zoom/.test(x.t[2])||true);
+  let fait=0,tot=0; J.forEach(d=>T(d).forEach(x=>{ tot++; if(F[x.k]) fait++; }));
+  const L=T(psemJour).sort((a,b)=>a.t[0].localeCompare(b.t[0])), P=PL_P[plIdx(psemJour)];
   return `<h2>📅 Ma semaine réseaux</h2>${blocDatesCles()}${vuePack()}
-    <div class="sem-nav"><button class="btn small ghost" data-psd="-1">‹ Semaine d'avant</button><b>Semaine du ${frDate(J[0])}</b><button class="btn small ghost" data-psd="1">Semaine d'après ›</button></div>
+    <div class="sem-nav"><button class="btn small ghost" data-psd="-1">‹</button><b>Semaine du ${frDate(J[0])}</b><button class="btn small ghost" data-psd="1">›</button></div>
     ${barreProg(tot?Math.round(fait*100/tot):0,fait,tot,"Contenus faits cette semaine")}
-    <p class="aide">Touche le texte d'une case pour voir le détail (et ✨ faire écrire le texte). Coche quand c'est publié : ça coche aussi « Ma régularité ». Fais glisser le tableau sur le côté sur ton téléphone.</p>
-    <div class="psem-w"><table class="psem"><thead><tr><th class="pl"></th>${J.map((d,i)=>`<th class="${d===auj?"auj":""}">${new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}<br><small style="font-weight:400;color:#6E7A72">${esc(PL_P[plIdx(d)][0])}</small></th>`).join("")}</tr></thead>
-    <tbody>${PL_PLATS.map(pl=>`<tr><th class="pl">${PL_COURT[pl]||esc(pl)}</th>${J.map((d,di)=>`<td class="${d===auj?"auj":""}">${T[di].filter(x=>x.t[5]===pl).sort((a,b)=>a.t[0].localeCompare(b.t[0])).map(x=>`<div class="pt ${F[x.k]?"ok":""}"><input type="checkbox" data-psk="${x.k}" data-psp="${pubCle(x.t)}" data-psj="${d}" ${F[x.k]?"checked":""}><span data-psv="${d}|${x.i}"><b>${x.t[0].replace(":","h")}</b> ${esc(String(x.t[2]).replace(/^(Story \\d ·|Stories? [\\d et]+ ·|REEL ·|POST( \\d| programmé)? ·|Vidéo TikTok \\d ·)\\s*/,"").slice(0,60))}</span></div>`).join("")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
+    <div class="psj">${J.map(d=>{ const X=T(d), f=X.filter(x=>F[x.k]).length; return `<button data-psjour="${d}" class="${d===psemJour?"on":""} ${d===auj?"auj":""}"><b>${new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:"short"})}</b><small>${+d.slice(8)}</small><i><span style="width:${X.length?Math.round(f*100/X.length):0}%"></span></i></button>`; }).join("")}</div>
+    <div class="rs-l" style="margin:0 0 8px"><b>${new Date(psemJour+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</b> · thème : <b>${esc(P[0])}</b> (${esc(P[2])})<div class="small mut" style="margin-top:2px">Accroche : ${esc(P[3])}</div></div>
+    <div class="psl">${L.map(x=>`<div class="pi ${F[x.k]?"ok":""}" style="--pc:${PL_COUL[x.t[5]]||"#C9A24A"}"><input type="checkbox" data-psk="${x.k}" data-psp="${pubCle(x.t)}" data-psj="${psemJour}" ${F[x.k]?"checked":""}><span class="h">${x.t[0].replace(":","h")}</span><span class="tx" data-psv="${psemJour}|${x.i}"><span class="pl">${PL_COURT[x.t[5]]||esc(x.t[5])}</span>${esc(x.t[2])}</span></div>`).join("")}</div>
+    <p class="aide" style="margin-top:8px">Touche un texte pour voir le détail${IA?", ✨ le faire écrire":""} et 🎬 le prompteur. Coche quand c'est publié.</p>`; }
 function ouvrirTachePl(d,i){ const t=plTaches(plIdx(d))[i]; if(!t) return; const P=PL_P[plIdx(d)];
   ouvrir(`<h3>${esc(t[1])} · ${t[0].replace(":","h")}</h3><div class="aide">${new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})} · ${esc(t[5])} · thème : ${esc(P[0])}</div>
     <div class="ia-rep">${esc(t[2])}${t[3]?"\\n\\n💡 "+esc(t[3]):""}${t[4]?"\\n"+esc(t[4]):""}</div>
@@ -3154,7 +3165,8 @@ function vueResStats(){ const R=cfgRes(), cle=cleSemaine(), X=R.stats[cle]||{}, 
     <div class="rs-l"><b>👥 Les personnes venues des réseaux</b><table class="tx-t" style="margin-top:6px"><thead><tr><th>Réseau</th><th>Fiches</th><th>Inscrites</th><th>Messages reçus (12 sem.)</th></tr></thead><tbody>${N.map(([c,l])=>{ const L=srcR(l); return `<tr><td>${l}</td><td>${L.length}</td><td>${ins(L)}</td><td>${K.reduce((a,k)=>a+(+((R.stats[k]||{})[c]||{}).msg||0),0)}</td></tr>`; }).join("")}</tbody></table>
     <p class="small mut" style="margin:6px 0 0">Pour que ce soit juste, choisis la source « Instagram », « Facebook » ou « TikTok » quand tu ajoutes une personne venue des réseaux.</p></div>`; }
 function brancherResPlus(){ const m=$("#main");
-  m.querySelectorAll("[data-psd]").forEach(b=>b.onclick=()=>{ psemDecal+=+b.dataset.psd; render(); });
+  m.querySelectorAll("[data-psd]").forEach(b=>b.onclick=()=>{ psemDecal+=+b.dataset.psd; psemJour=""; render(); });
+  m.querySelectorAll("[data-psjour]").forEach(b=>b.onclick=()=>{ psemJour=b.dataset.psjour; render(); });
   m.querySelectorAll("[data-psk]").forEach(c=>c.onchange=()=>cocherPl(c.dataset.psk,c.dataset.psp,c.dataset.psj));
   m.querySelectorAll("[data-psv]").forEach(x=>x.onclick=()=>{ const [d,i]=x.dataset.psv.split("|"); ouvrirTachePl(d,+i); });
   const lg=$("#lgG"); if(lg) lg.onclick=async()=>{ const d=$("#lgD").value.trim(); if(!d){ toast("Décris d'abord ta photo ou ta vidéo"); return; } lg.disabled=true; lg.textContent="✨ Claude écrit…";
@@ -3454,7 +3466,7 @@ function vueObjectifs(){ const O=o27();
         ${jauge(venusS,vS,"🎥 Présentes en visio","#1F4FA8",venusS>=vS?"✅ atteint":`encore ${vS-venusS}`)}
         ${jauge(S.inscrits,is,"🤝 Inscrites","#E5262B",S.inscrits>=is?"✅ atteint":`encore ${is-S.inscrits}`)}
       </div><div class="small mut" style="text-align:center">Ce mois-ci : <b>${R.inscrits} / ${insM}</b> inscrites · <b>${R.contactes}</b> contactées · <b>${R.venus}</b> présentes en visio</div></div>`; }
-    h+=`<details class="card ob-c" style="border-top:6px solid #2E5A40"><summary><b class="ob-t" style="display:inline">🎯 Tout le détail (jour, semaine, mois)</b></summary>
+    h+=`<div class="card ob-c" style="border-top:6px solid #2E5A40"><b class="ob-t">🎯 Le détail (jour, semaine, mois)</b>
       <p class="small mut" style="margin:2px 0 10px"><b>${cj} nouvelles personnes contactées par jour</b> (du lundi au vendredi), <b>${vS} personnes présentes en visio par semaine</b> (collectives + individuelles) et <b>${is} inscrites par semaine</b> (<b>${oNum(O.insMois,10)} par mois</b>). Modifiable dans ⚙️ Réglages.</p>
       <div style="font-weight:800;margin:6px 0 4px">📅 Aujourd'hui</div>
       ${we?`<p class="small mut" style="margin:0 0 8px">C'est le week-end : pas d'objectif de contacts aujourd'hui${J.contactes?` (tu en as quand même contacté ${J.contactes} 👏)`:""}.</p>`:barre(J.contactes,cj,"👋 Nouvelles personnes contactées",J.contactes>=cj?"✅ objectif du jour atteint":`encore ${cj-J.contactes} aujourd'hui`)}
@@ -3466,7 +3478,7 @@ function vueObjectifs(){ const O=o27();
       ${barre(R.contactes,objM,"👋 Personnes contactées",reste(R.contactes,objM,resteM,"par jour de semaine d'ici la fin du mois"))}
       ${barre(R.venus,vm,"🎥 Présentes en visio (collectives + individuelles)",reste(R.venus,vm,resteM,"par jour de semaine d'ici la fin du mois"))}
       ${barre(R.inscrits,insM,"🤝 Inscrites",R.inscrits>=insM?"✅ objectif du mois atteint":`encore ${insM-R.inscrits} d'ici la fin du mois`)}
-      <p class="small mut" style="margin:6px 0 0">Visios réservées ce mois-ci : <b>${R.rdv}</b>. Pense à cocher « venu » sur les fiches après chaque visio pour que le compteur soit juste.</p></details>`;
+      <p class="small mut" style="margin:6px 0 0">Visios réservées ce mois-ci : <b>${R.rdv}</b>. Pense à cocher « venu » sur les fiches après chaque visio pour que le compteur soit juste.</p></div>`;
     for(const CB of [{but:c.p[2],titre:c.p[3],q,need:c.need},...(PSUIV(c.p[1])?[{but:QC[PSUIV(c.p[1])][2],titre:"La marche d'après : "+QC[PSUIV(c.p[1])][0],q:QC[PSUIV(c.p[1])],need:Math.ceil(QC[PSUIV(c.p[1])][2]/c.pp)}]:[])]){ const q=CB.q, x=O.mois[m]||{}, auto=ptsEquipeMois(m), fait=auto||Number(x.pt)||0, but=CB.but, resteP=Math.max(0,but-fait), jR=oJours(auj,oFinMois(m)), pp=c.pp, nbAuto=partenaires().filter(p=>p.statut!=="Inactive").length, nb=nbAuto||Number(x.membres)||Number(O.membres)||0, v=Math.min(100,fait*100/but);
     h+=`<div class="card ob-c" style="border-top:6px solid ${q[4]}"><div class="row sp"><b class="ob-t">${esc(CB.titre)}</b><span class="ob-chip" style="background:${q[4]}">${q[0]} ${q[1]}</span></div>
       <div class="obj" style="margin-top:10px"><div class="obj-l"><span>⭐ Points de l'équipe ce mois-ci</span><b>${fait.toLocaleString("fr-FR")} / ${but.toLocaleString("fr-FR")}</b></div><div class="obj-b"><i style="width:${v}%;background:${v>=100?"#23864F":q[4]}"></i></div>${auto?`<div class="small mut" style="margin-top:2px">Calculé tout seul avec les chiffres du back office (mis à jour chaque soir).</div>`:""}</div>
@@ -3550,7 +3562,7 @@ const pTa=(k,l,ph,rows)=>`<label class="pp-l">${l?`<span>${l}</span>`:""}<textar
 const pIn=(k,l,type,ph)=>`<label class="pp-l"><span>${l}</span><input class="pp-in" data-pk="${k}" type="${type||"text"}" value="${esc(PV(k))}" placeholder="${esc(ph||"")}"></label>`;
 const pRempli=keys=>keys.filter(k=>String(PV(k)).trim()).length;
 const pBloc=(id,titre,sous,keys,corps)=>{ const n=keys?pRempli(keys):null, ouvert=prepEdit===id||String(prepEdit||"").startsWith(id+":");
-  return `<details class="card ob-c pp-b" data-pb="${id}" ${ouvert?"open":""}><summary><b class="ob-t" style="font-size:16px">${titre}</b>${keys?`<span class="pp-n ${n===keys.length?"ok":""}">${n} / ${keys.length}</span>`:""}${sous?`<div class="small mut" style="margin-top:2px">${sous}</div>`:""}</summary><div class="pp-corps">${corps}</div></details>`; };
+  return `<div class="card ob-c pp-b" data-pb="${id}"><div class="pp-tete"><b class="ob-t" style="font-size:16px">${titre}</b>${keys?`<span class="pp-n ${n===keys.length?"ok":""}">${n} / ${keys.length}</span>`:""}${sous?`<div class="small mut" style="margin-top:2px">${sous}</div>`:""}</div><div class="pp-corps">${corps}</div></div>`; };
 
 const BILAN26=[
  ["1. Mon bilan personnel","Prendre du recul sur son année.",["Quelles ont été mes plus belles réussites ?","De quoi suis-je fière ?","Quelles difficultés ai-je traversées ?","Qu'ai-je appris sur moi-même ?","Qu'est-ce qui m'a rendue heureuse ?","Qu'est-ce qui m'a épuisée ?","Ai-je pris suffisamment de temps pour moi ?","Qu'est-ce que je souhaite améliorer dans ma vie ?"]],
