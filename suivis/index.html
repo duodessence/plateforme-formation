@@ -80,6 +80,7 @@ h2::after{content:"";flex:1;height:1px;background:var(--or);opacity:.5}
 .md-n{flex:1;min-width:0;display:flex;flex-direction:column}.md-n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.md-n small{color:var(--gris,#6E7A72);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .md-d{min-width:0}.md-vide{background:var(--blanc,#fff);border:1px solid var(--ligne,#E8E0CF);border-radius:14px;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--gris,#6E7A72)}.md-vide b{font-size:20px;color:var(--vert,#1F3D2B)}
 .groupe{margin-top:12px}
+.pp textarea.pp-in,.x-obj3 textarea,textarea[data-pfobj]{field-sizing:content;min-height:3.2em;max-height:none;overflow:hidden;resize:vertical}
 .pp .pp-reve img{height:auto!important;max-height:260px;object-fit:contain!important;background:#F7F1E3;display:block}
 .pp .pp-tete{margin-bottom:6px}
 .modal.plein .btn{min-height:0!important;font-size:inherit!important}.modal.plein{font-size:15px}.modal.plein h3{font-size:20px}
@@ -3725,7 +3726,10 @@ let IA=null, DICT=null, DL=null;
 async function iaJson(prompt,opts){ if(!IA) return null; try{ return await IA.json(prompt,opts||{}); }catch(e){ toast(e&&e.code==="rate_limited"?"Trop de demandes, réessaie dans un moment":e&&e.code==="not_granted"?"Tu n'as pas autorisé Claude dans l'appli":"Claude n'a pas pu répondre, réessaie"); return null; } }
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let micEnCours=null;
+function autoHaut(t){ if(!t) return; t.style.height="auto"; t.style.height=(t.scrollHeight+2)+"px"; }
+document.addEventListener("input",e=>{ if(e.target.matches&&e.target.matches(".pp textarea, .x-obj3 textarea, textarea[data-pfobj]")) autoHaut(e.target); });
 function ajouterMicros(root){ if(!root||!root.querySelectorAll) return;
+  if(!CSS.supports||!CSS.supports("field-sizing","content")) root.querySelectorAll(".pp textarea, .x-obj3 textarea, textarea[data-pfobj]").forEach(autoHaut);
   root.querySelectorAll("textarea:not([data-mic]):not(.mm-texte):not(#ckT)").forEach(t=>{ t.dataset.mic="1"; const b=document.createElement("button"); b.type="button"; b.className="mic"; b.textContent="🎤 Dicter"; t.insertAdjacentElement("afterend",b); b.onclick=e=>{ e.preventDefault(); dicter(t,b); };
     if(IA && t.dataset.perso){ const x=document.createElement("button"); x.type="button"; x.className="ia"; x.textContent="✨ Personnaliser"; b.insertAdjacentElement("afterend",x); x.onclick=e=>{ e.preventDefault(); personnaliser(t,x,items.get(t.dataset.perso)); }; }
     if(IA && t.dataset.ranger){ const x=document.createElement("button"); x.type="button"; x.className="ia"; x.textContent="✨ Ranger ma note"; b.insertAdjacentElement("afterend",x); x.onclick=e=>{ e.preventDefault(); rangerNote(t,x,items.get(t.dataset.ranger)); }; } }); }
