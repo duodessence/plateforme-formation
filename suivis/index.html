@@ -1154,7 +1154,7 @@ function carte(p, al, avecType){
     </div>
     ${type==="prospect"&&!p.archive?(()=>{ const dm=[p.derniereRelance,p.contacteLe].filter(Boolean).map(x=>x.slice(0,10)).sort().pop(), j=joursDepuis(dm), r=rdvDT(p), pr=p.prochaineRelance;
       const nx=r&&r.getTime()>Date.now()?`<span class="or">📅 Visio ${frDateHeure(r)}</span>`:pr?`<span class="${pr<=today()?"rouge":"or"}">🔁 Relance ${pr<today()?"en retard ("+frDate(pr)+")":pr===today()?"aujourd'hui":"le "+frDate(pr)}</span>`:"";
-      return `<div class="p-res"><span>📥 ${esc(srcDe(p)||"–")}</span><span class="${j!=null&&j>=3&&!nx?"rouge":""}">💬 Dernier message : ${dm?(j===0?"aujourd'hui":j===1?"hier":"il y a "+j+" j"):"aucun"}</span>${nx}</div>`; })():""}
+      return `<div class="p-res"><span>📥 ${esc(srcDe(p)||"–")}</span>${enSMS(p)?`<span style="background:#E6EDF8;color:#1F4FA8;font-weight:700">✉️ SMS</span>`:""}<span class="${j!=null&&j>=3&&!nx?"rouge":""}">💬 Dernier message : ${dm?(j===0?"aujourd'hui":j===1?"hier":"il y a "+j+" j"):"aucun"}</span>${nx}</div>`; })():""}
 
     ${p.aVerifier&&!p.archive?`<div class="verif-b"><span class="aide">🔍 Vérifié ? Choisis l'étiquette :</span>${[["Intéressé(e)","💚 Intéressé(e)"],["Autofinancement proposé","💶 Autofinancement"],["A dit oui","✨ A dit oui"],["Lien d'inscription envoyé","🎟️ Lien envoyé"],["Plus tard","⏰ Plus tard"],["Pas intéressé(e)","✖️ Pas intéressé(e)"]].map(([v,l])=>`<button class="btn small ${p.statut===v?"or":"ghost"}" data-verif="${p.id}" data-st="${esc(v)}">${l}</button>`).join("")}</div>`:""}
     ${(()=>{ const ch=type==="prospect"?chips.filter(c=>/Doublon|compléter/.test(c)):chips; return ch.length?`<div class="chips">${ch.join("")}</div>`:""; })()}
@@ -2469,8 +2469,9 @@ function ouvrirMessages(p){
       <div class="mm-txt">${esc(txt)}</div>
       <div class="actions">
         <button class="btn small or" data-copie="${m.id}">📋 Copier</button>
-        ${p.tel?`<a class="btn small wa-btn" data-wa="${m.id}" href="${esc(waTexte(p,txt))}" target="_blank" rel="noopener">🟢 Ouvrir WhatsApp</a>`:`<span class="aide">Ajoute son numéro pour WhatsApp</span>`}
-        ${p.tel&&EST_MOBILE?`<a class="btn small ghost" data-sms="${m.id}" href="${esc(smsLien(p.tel,txt,p.prenom))}" target="_blank" rel="noopener">✉️ SMS</a>`:""}
+        ${enSMS(p)&&p.tel&&EST_MOBILE?`<a class="btn small wa-btn" data-sms="${m.id}" href="${esc(smsLien(p.tel,txt,p.prenom))}" target="_blank" rel="noopener" style="background:#1F4FA8;border-color:#1F4FA8">✉️ Envoyer par SMS</a><a class="btn small ghost" data-wa="${m.id}" href="${esc(waTexte(p,txt))}" target="_blank" rel="noopener">🟢 WhatsApp</a>`
+        :`${p.tel?`<a class="btn small wa-btn" data-wa="${m.id}" href="${esc(waTexte(p,txt))}" target="_blank" rel="noopener">🟢 Ouvrir WhatsApp</a>`:`<span class="aide">Ajoute son numéro pour WhatsApp</span>`}
+        ${p.tel&&EST_MOBILE?`<a class="btn small ghost" data-sms="${m.id}" href="${esc(smsLien(p.tel,txt,p.prenom))}" target="_blank" rel="noopener">✉️ SMS</a>`:""}`}
         <button class="btn small ok-envoi" data-ok="${m.id}" hidden>✓ C'est envoyé</button>
       </div></div>`; }).join("")}
     <div class="foot"><button class="btn ghost left small" id="editMsgs">✏️ Modifier mes messages</button><button class="btn ghost" id="fermerMsg">Fermer</button></div>`);
@@ -2535,6 +2536,7 @@ function lancerChaine(mode){
   if(!ids.length){ toast(mode==="nouveaux"?"Personne à contacter avec un numéro":"Aucune relance à faire 🌿"); return; }
   chaine={mode,ids,i:0,faits:0}; afficherChaine();
 }
+const enSMS=p=>p&&p.canal==="SMS"&&(p.statut&&p.statut!=="À contacter");
 function marquerFait(p,m,canal,par){
   par=par||p.conv||"";
   const now=new Date().toISOString(); let q={...p, canal:canal||p.canal, conv:par||p.conv||""};
@@ -2579,9 +2581,10 @@ function afficherChaine(){
     <div class="field"><label>Message</label><select id="chM">${ms.map(m=>`<option value="${esc(m.id)}" ${m.id===m0.id?"selected":""}>${esc(m.titre)}${m.id===m0.id?" (conseillé)":""}</option>`).join("")}</select>
       <textarea id="chT" data-perso="${p.id}" rows="8"></textarea></div>
     <div class="ch-actions">
-      <a class="btn wa-btn" id="chWa" target="_blank" rel="noopener">🟢 Envoyer sur WhatsApp</a>
+      ${enSMS(p)?`<div class="aide" style="width:100%;margin:0 0 4px">✉️ Son 1er message est parti par SMS : on continue par SMS.</div>${EST_MOBILE?`<a class="btn wa-btn" id="chSms" target="_blank" rel="noopener" style="background:#1F4FA8;border-color:#1F4FA8">✉️ Envoyer par SMS</a>`:`<button class="btn wa-btn" id="chCp" style="background:#1F4FA8;border-color:#1F4FA8">📋 Copier pour le SMS</button>`}<a class="btn small ghost" id="chWa" target="_blank" rel="noopener">🟢 WhatsApp</a>${EST_MOBILE?`<button class="btn small ghost" id="chCp">📋 Copier</button>`:""}`
+      :`<a class="btn wa-btn" id="chWa" target="_blank" rel="noopener">🟢 Envoyer sur WhatsApp</a>
       ${EST_MOBILE?`<a class="btn small ghost" id="chSms" target="_blank" rel="noopener">✉️ SMS</a>`:""}
-      <button class="btn small ghost" id="chCp">📋 Copier${EST_MOBILE?"":" (SMS)"}</button><button class="btn small ghost" id="chObj">🧩 Objections</button>
+      <button class="btn small ghost" id="chCp">📋 Copier${EST_MOBILE?"":" (SMS)"}</button>`}<button class="btn small ghost" id="chObj">🧩 Objections</button>
       <button class="btn small ok-envoi" id="chOk" hidden>✓ C'est envoyé</button>
     </div>
     ${choixPar("parCh",par)}${choixModeWa()}
@@ -2595,7 +2598,7 @@ function afficherChaine(){
   sel.onchange=remplirTa; ta.oninput=maj; remplirTa();
   const fait=canal=>{ if(envoye) return; envoye=true; chaine.faits++; marquerFait(items.get(p.id)||p,msgSel(),canal,par);
     $("#chNext").classList.add("pulse"); };
-  let canalChoisi="WhatsApp";
+  let canalChoisi=enSMS(p)?"SMS":"WhatsApp";
   let clique=false;
   const montrer=()=>{ clique=true; const ok=$("#chOk"); ok.hidden=false; ok.classList.add("pulse"); };
   wa.addEventListener("click",()=>{ canalChoisi="WhatsApp"; montrer(); });
