@@ -2360,7 +2360,7 @@ const MESSAGES_DEFAUT=[
   {id:"pa3", cible:"partenaire", titre:"🤝 Rappel de notre point", pour:[], texte:"Coucou {prenom} 😊\n\nPetit rappel : on a notre point {point}.\n\nÀ tout à l'heure !\nÉmilie"},
   {id:"pa4", cible:"partenaire", titre:"🤝 Tes chiffres du mois", pour:[], texte:"Coucou {prenom} !\n\nOn arrive en fin de mois 🗓️ Tu peux m'envoyer tes chiffres (CA, ventes, nouveaux clients, recrues et points) ?\n\nComme ça on fait le bilan ensemble et on prépare le mois prochain 💪\n\nÉmilie"},
   {id:"pa5", cible:"partenaire", titre:"🤝 Bravo !", pour:[], texte:"Bravo {prenom} ! 👏\n\nTu peux être fière de toi, continue comme ça.\n\nPour la suite, on se fixe quoi comme objectif ?\n\nÉmilie"},
-  {id:"m8", titre:"Plus tard – recontacter", pour:["Plus tard"], texte:"Bonjour {prenom},\n\nComme convenu, je reviens vers vous. Où en êtes-vous de votre réflexion ? Est-ce que c'est un meilleur moment pour vous maintenant ?\n\nJe reste disponible si vous avez des questions.\n\nBonne journée 😊\n{signature}"}
+  {id:"m8", titre:"Plus tard – recontacter", pour:["Plus tard"], texte:"Bonjour {prenom},\n\nEn {mois_contact}, vous m'aviez dit que ce n'était pas le bon moment et de revenir vers vous un peu plus tard : comme promis, je reviens vers vous 😊 Est-ce que c'est un meilleur moment pour vous maintenant ?\n\nJe reste disponible si vous avez des questions.\n\nBonne journée 😊\n{signature}"}
 ];
 const ORDRE_MSG=["m1","m1ft","m2","m11","m3","m10","m5","m12","m7","m14","m9","m16","m6","m4","m13","m8","pa1","pa2","pa3","pa4","pa5"];
 const srcDe=p=>/france\s*travail|p[oô]le\s*emploi/i.test(p.source||"")?"France Travail":(p.source||"Indeed");
@@ -2407,7 +2407,7 @@ function txtRdv(p){ const r=rdvDT(p); if(!r) return "pour notre visio";
   return j===auj?"aujourd'hui à "+h : j===dem?"demain à "+h : "le "+r.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})+" à "+h; }
 const REG_DEF={signature:"",calendly:"",zoom:"",inscription:""};
 const reg=k=>((config.reglages||{})[k]||REG_DEF[k]||"");
-const remplir=(t,p)=>String(t||"").replace(/\{signature\}/gi,()=>reg("signature")).replace(/\{calendly\}/gi,()=>reg("calendly")).replace(/\{zoom\}/gi,()=>reg("zoom")).replace(/\{inscription\}/gi,()=>reg("inscription")||"[TON LIEN D'INSCRIPTION]").replace(/\{prenom\}/gi,p.prenom||"").replace(/\{nom\}/gi,p.nom||"").replace(/\{rdv\}/gi,()=>txtRdv(p)).replace(/\{point\}/gi,()=>txtPoint(p));
+const remplir=(t,p)=>String(t||"").replace(/\{mois_contact\}/gi,()=>{ const d=(p.statutLe||p.contacteLe||"").slice(0,10); return d?new Date(d+"T12:00").toLocaleDateString("fr-FR",{month:"long"}):"le mois dernier"; }).replace(/\{signature\}/gi,()=>reg("signature")).replace(/\{calendly\}/gi,()=>reg("calendly")).replace(/\{zoom\}/gi,()=>reg("zoom")).replace(/\{inscription\}/gi,()=>reg("inscription")||"[TON LIEN D'INSCRIPTION]").replace(/\{prenom\}/gi,p.prenom||"").replace(/\{nom\}/gi,p.nom||"").replace(/\{rdv\}/gi,()=>txtRdv(p)).replace(/\{point\}/gi,()=>txtPoint(p));
 function waTexte(p,txt){ return waLien(p.tel,txt); }
 /* qui envoie le message (moi / binôme) */
 let parEnvoi=(()=>{ try{ return localStorage.getItem("de_par")||"E"; }catch(e){ return "E"; } })();
@@ -2528,6 +2528,7 @@ function ouvrirMessages(p){
 let chaine=null;
 function fileChaine(mode){
   const P=[...items.values()].filter(p=>(p.type||"prospect")==="prospect" && !p.archive && p.tel);
+  if(mode==="plustard") return P.filter(p=>p.statut==="Plus tard" && p.prochaineRelance && p.prochaineRelance<=today()).map(p=>p.id);
   if(mode==="nouveaux") return P.filter(p=>p.statut==="À contacter").sort((a,b)=>(rangSrc(a)-rangSrc(b)) || (a.candidatureLe||a.creeLe||"").localeCompare(b.candidatureLe||b.creeLe||"")).map(p=>p.id);
   return P.map(p=>({p,al:alertesDe(p).filter(a=>a.niv==="rouge" && !a.archiver && !a.txt.startsWith("📝") && !a.txt.startsWith("📥"))}))
     .filter(x=>x.al.length && x.p.statut!=="À contacter").sort(triAl).map(x=>x.p.id);
@@ -2628,7 +2629,7 @@ function afficherChaine(){
   const p=items.get(ids[chaine.i]), ms=msgsPour(p), m0=choisirMsg(p,ms);
   let par=p.conv||parEnvoi;
   const al=alertesDe(p).filter(a=>a.niv==="rouge"||a.txt.startsWith("📅")), orig=chipOrigine(p.tel)||"";
-  ouvrir(`<div class="ch-tete"><b>▶️ ${chaine.mode==="nouveaux"?"1ers messages":"Relances"}</b><span>${chaine.i+1} / ${ids.length}</span></div>
+  ouvrir(`<div class="ch-tete"><b>▶️ ${chaine.mode==="nouveaux"?"1ers messages":chaine.mode==="plustard"?"Les « Plus tard » qui reviennent":"Relances"}</b><span>${chaine.i+1} / ${ids.length}</span></div>
     <div class="ch-barre"><i style="width:${Math.round(chaine.i*100/ids.length)}%"></i></div>
     <h3 style="margin:10px 0 2px">${esc(p.prenom)} ${esc(p.nom||"")} <span class="pastille-s ${p.conv||"X"}">${p.conv||"?"}</span></h3>
     <div class="chips"><span class="chip">📱 ${esc(p.tel)}</span><span class="chip">${esc(p.statut)}</span>${orig}</div>
@@ -3359,6 +3360,16 @@ function blocRappel18(){ const h=new Date().getHours(); if(h<18) return ""; cons
 function badges(){ const F=rtResFait(), K=Object.keys(F), nb=re=>K.filter(k=>re.test(k)).length, S=serieJours().n;
   const msgs=[...items.values()].filter(p=>p.contacteLe).length, ins=partenaires().length;
   return [["🔥","7 jours de suite",S>=7],["🔥","30 jours de suite",S>=30],["🎥","10 lives",nb(/^pub-.*-live\d?$/)>=10],["🎥","100 lives",nb(/^pub-.*-live\d?$/)>=100],["📱","100 stories",nb(/^pub-.*-sto\d?$/)>=100],["🎬","30 reels",nb(/^pub-.*-reel$/)>=30],["💬","500 contacts",msgs>=500],["💬","1 000 contacts",msgs>=1000],["👑","10 partenaires",ins>=10],["👑","50 partenaires",ins>=50]]; }
+function vueCalAnnee(){ const F=rtResFait(), act={}; const add=(d,n)=>{ if(!d) return; d=d.slice(0,10); act[d]=(act[d]||0)+n; };
+  Object.keys(F).forEach(k=>{ const m=k.match(/^(?:pub|plw|plx)-(\d{4}-\d{2}-\d{2})/); if(m) add(m[1],1); });
+  items.forEach(p=>{ if(p.contacteLe) add(p.contacteLe,1); (p.relances||[]).forEach(r=>add(r.le,1)); (p.appels||[]).forEach(a=>add(a.le,1)); });
+  const fin=new Date(today()+"T12:00"), deb=new Date(fin); deb.setDate(deb.getDate()-364); deb.setDate(deb.getDate()-((deb.getDay()+6)%7));
+  const J=[]; for(let d=new Date(deb); d<=fin; d.setDate(d.getDate()+1)) J.push(isoDate(d));
+  const coul=n=>!n?"#EEE9DD":n<5?"#CDEBD8":n<15?"#8FD0A6":n<30?"#3FA56A":"#1B6B3E", actifs=J.filter(d=>act[d]).length;
+  const sem=[]; for(let i=0;i<J.length;i+=7) sem.push(J.slice(i,i+7));
+  return `<div class="card ob-c" style="border-top:6px solid #23864F;overflow-x:auto"><b class="ob-t">🟩 Mon année</b><p class="small mut" style="margin:2px 0 6px">Un carré par jour : plus il est vert, plus tu as avancé (messages, relances, appels, publications). <b>${actifs}</b> jours actifs sur les 12 derniers mois.</p>
+    <div style="display:flex;gap:2px;min-width:max-content">${sem.map(w=>`<div style="display:flex;flex-direction:column;gap:2px">${w.map(d=>`<i title="${frDate(d)} : ${act[d]||0}" style="display:block;width:10px;height:10px;border-radius:2px;background:${coul(act[d]||0)}${d===today()?";outline:2px solid #C9A24A":""}"></i>`).join("")}</div>`).join("")}</div>
+    <div class="small mut" style="margin-top:6px;display:flex;gap:4px;align-items:center">Moins ${["#EEE9DD","#CDEBD8","#8FD0A6","#3FA56A","#1B6B3E"].map(c=>`<i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${c}"></i>`).join("")} Plus</div></div>`; }
 function vueBadges(){ const B=badges(); return `<div class="card ob-c" style="border-top:6px solid #C9A24A"><b class="ob-t">🏅 Mes badges (${B.filter(x=>x[2]).length}/${B.length})</b><div class="badges">${B.map(([i,l,ok])=>`<div class="bdg ${ok?"ok":""}"><i>${i}</i>${esc(l)}</div>`).join("")}</div></div>`; }
 /* ===== évolution sur 3 mois ===== */
 function vueEvolution(){ const m0=today().slice(0,7), M=[moisAvant(moisAvant(m0)),moisAvant(m0),m0].filter(m=>m>="2026-11"), F=rtResFait();
@@ -3611,6 +3622,7 @@ function vueObjectifs(){ const O=o27();
       h+=`<div class="cpt" style="background:${q[4]}"><div class="n">${manque?jR:"✓"}</div><div class="t">${manque?`<b>Plus que ${jR} jour${jR>1?"s":""} pour ${esc(q[0])}</b><br>Il manque <b>${manque.toLocaleString("fr-FR")} points</b> (${fait.toLocaleString("fr-FR")} / ${but.toLocaleString("fr-FR")}), soit ${Math.ceil(manque/jR).toLocaleString("fr-FR")} points par jour.${(()=>{ const jE=+auj.slice(8), nbJ=+oFinMois(m).slice(8); if(jE<3||!fait) return ""; const pr=Math.round(fait/jE*nbJ); return `<br><small style="opacity:.95">📈 À ce rythme : environ <b>${pr.toLocaleString("fr-FR")} PT</b> à la fin du mois ${pr>=but?"✅ objectif atteint":"(il manquerait "+(but-pr).toLocaleString("fr-FR")+")"}.</small>`; })()}${PSUIV(c.p[1])?`<br><small style="opacity:.9">🎯 Pour ${QC[PSUIV(c.p[1])][0]} : il manque ${Math.max(0,QC[PSUIV(c.p[1])][2]-fait).toLocaleString("fr-FR")} points, soit ${Math.ceil(Math.max(0,QC[PSUIV(c.p[1])][2]-fait)/jR).toLocaleString("fr-FR")} par jour.</small>`:""}`:`<b>${esc(q[0])} atteint ce mois-ci ! 🎉</b><br>${fait.toLocaleString("fr-FR")} points sur ${but.toLocaleString("fr-FR")}.`}</div></div>`; }
     if(Number(auj.slice(8))<=7) h+=vueBilanMois(moisAvant(m));
     h+=vueConseils();
+    h+=vueCalAnnee();
     h+=vueBadges();
     { const jauge=(n,obj,l,c2,sous)=>{ const v=obj?Math.min(100,Math.round(n*100/obj)):0; return `<div class="ms-j"><div class="rond" style="--p:${v};--c:${v>=100?"#23864F":c2}"><div>${n}/${obj}</div></div><span>${l}</span><small>${sous}</small></div>`; };
       h+=`<div class="card ob-c" style="border-top:6px solid #C9A24A"><b class="ob-t">🗓️ Ma semaine</b><div class="ms-jauges">
@@ -4037,7 +4049,7 @@ function renderInterne(){
           <div class="aide">${(()=>{const n=urg.filter(x=>(x.p.type||"prospect")!=="partenaire").length;return n?`${n} chose${n>1?"s":""} à faire`:"Rien en retard, tout est à jour 🌿";})()}${calEtat.nonRelies.length?` · ${calEtat.nonRelies.length} réservation${calEtat.nonRelies.length>1?"s":""} Calendly à relier`:""}${rdvAuj.length?` · ${rdvAuj.length} visio${rdvAuj.length>1?"s":""} aujourd'hui`:""}</div></div>
         <div class="filtres" id="fc">${[["","Tous"],["E",NOMS_CONV.E],["C",NOMS_CONV.C]].map(([v,l])=>`<button data-f="${v}" class="${filtreConv===v?"on":""}">${l}</button>`).join("")}</div>
       </div>
-      <div class="rech-acc"><input id="rechAcc" type="search" placeholder="🔎 Chercher quelqu'un : prénom, nom ou numéro" value="${esc(rechAcc)}" autocomplete="off"></div>
+      <div class="rech-acc" style="display:flex;gap:6px"><input id="rechAcc" type="search" placeholder="🔎 Chercher quelqu'un : prénom, nom ou numéro" value="${esc(rechAcc)}" autocomplete="off" style="flex:1"><button type="button" class="mic" id="rechMic" style="margin:0" title="Chercher à la voix">🎤</button></div>
       ${IA?`<form class="demande" id="demF"><input id="demQ" placeholder="🤖 Demande à ton appli : « Combien d'inscrites viennent du 1903 ce mois-ci ? »" autocomplete="off"><button class="btn small or">Demander</button></form><div id="demR"></div>`:""}
       <div id="zoneRech">${resultatsRecherche()}</div>
       <div id="zoneAcc" style="${rechAcc.trim()?"display:none":""}">
@@ -4045,6 +4057,7 @@ function renderInterne(){
         const tuile=(n,l,ic,btn)=>`<div class="mj-t ${n?"":"vide"}"><b>${n}</b><span>${ic} ${l}</span>${btn}</div>`;
         return `${blocRappel18()}<div class="ma-journee"><div class="mj-titre" style="display:flex;justify-content:space-between;align-items:center;gap:8px">☀️ Ma journée<button class="btn small or" id="mjGo">▶️ Commencer ma journée</button></div>${IA&&new Date().getDay()===6&&!((config.pack||{})[lundiPack()])?`<div class="fete" style="background:#FFFBF1"><div class="row sp"><span>🎒 <b>C'est samedi :</b> prépare ton pack réseaux de la semaine prochaine</span><button class="btn small or" data-go="reseaux">Y aller</button></div></div>`:""}
           ${(()=>{ const L=aFeter(); return L.length?`<div class="fete"><div class="fete-t">🎉 À fêter (${L.length})</div>${L.map(x=>`<div class="fete-l"><span><b>${esc(x.p.prenom)} ${esc(x.p.nom||"")}</b> ${esc(x.txt)}</span>${x.p.tel?`<button class="btn small wa-btn" data-fetewa="${esc(x.k)}">💬 Féliciter</button>`:""}<button class="btn small ghost" data-fetek="${esc(x.k)}">✓ C'est fait</button></div>`).join("")}</div>`:""; })()}
+          ${(()=>{ const n=fileChaine("plustard").length; return n?`<div class="fete" style="background:#FFF6E5;border-color:#F2C98A"><div class="row sp"><span>⏳ <b>${n} « Plus tard »</b> ${n>1?"reviennent":"revient"} aujourd'hui : c'est le moment de les recontacter</span><button class="btn small or" data-chaine="plustard">▶️ Commencer</button></div></div>`:""; })()}
           <div class="mj-grille">
           ${tuile(n1,n1>1?"1ers messages à envoyer":"1er message à envoyer","✉️",n1?`<button class="btn small or" data-chaine="nouveaux">▶️ Commencer</button>`:`<small>Rien à envoyer</small>`)}
           ${tuile(n2,n2>1?"relances à faire":"relance à faire","🔁",n2?`<button class="btn small" data-chaine="relances">▶️ Commencer</button>`:`<small>Tout est à jour</small>`)}
@@ -4067,6 +4080,7 @@ function renderInterne(){
       </div>`;
     m.querySelectorAll("[data-go]").forEach(t=>t.onclick=()=>{ if(t.dataset.regul) rtOnglet="regul"; allerA(t.dataset.go); if(t.dataset.focus) allerAFiche(t.dataset.focus); });
     { const g=$("#mjGo"); if(g) g.onclick=lancerJournee; }
+    { const mi=$("#rechMic"), ri=$("#rechAcc"); if(mi&&ri) mi.onclick=e=>{ e.preventDefault(); ri.value=""; dicter(ri,mi); setTimeout(()=>{ if(mi.textContent.startsWith("🎤 Dicter")) mi.textContent="🎤"; },50); }; }
     { const f=$("#demF"); if(f) f.onsubmit=e=>{ e.preventDefault(); demanderAppli($("#demQ").value); }; if(derniereDemande) { const z=$("#demR"); if(z) z.innerHTML=derniereDemande; } }
     { const L=aFeter(); m.querySelectorAll("[data-fetek]").forEach(b=>b.onclick=()=>{ const x=L.find(y=>y.k===b.dataset.fetek); if(x) feteFaite(x.k,x.v); });
       m.querySelectorAll("[data-fetewa]").forEach(b=>b.onclick=()=>{ const x=L.find(y=>y.k===b.dataset.fetewa); if(!x) return; window.open(waTexte(x.p,x.msg),"_blank","noopener"); const cur=items.get(x.p.id)||x.p; save({...cur,appels:[...(cur.appels||[]),{le:today(),type:"Message",note:"🎉 Félicitations : "+x.txt,par:cur.conv||"E"}]}); feteFaite(x.k,x.v); }); }
