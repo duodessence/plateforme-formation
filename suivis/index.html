@@ -616,7 +616,7 @@ details.groupe>summary .cnt{background:var(--sc,var(--vert))}
 .ob .ob-chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid #EFE7D3;font-size:14px}.ob .ob-chk input{width:20px;height:20px;flex:none;margin-top:1px}
 .ob .ob-done{text-decoration:line-through;opacity:.55}.ob .ob-tab{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;min-width:340px}
 .ob .ob-tab th{text-align:left;padding:4px}.ob .ob-tab td{border-top:1px solid #EFE7D3;padding:5px 4px}.ob .ob-mois button{margin-top:8px}
-</style>
+.seul-em{display:none!important}</style>
 </head>
 <body>
 <header>
@@ -940,30 +940,59 @@ const caseCoche=(p,k,label,date)=>`<button class="case ${p[k]?"on":""}" data-act
 
 /* ---------- Mode d'emploi & réglages ---------- */
 function vueAide(){
-  return `<div class="aide-page">
-    <h2>❓ Comment ça marche</h2>
-    <div class="aide-bloc"><h3>La règle des 48 h</h3><ol>
-      <li><b>Tu envoies un message</b> (bouton 💬) → l'étiquette change toute seule et la fiche part dans 🌱 Prospects.</li>
-      <li><b>48 h sans réponse</b> → elle revient sur l'🏠 Accueil avec le bon message de relance déjà prêt.</li>
-      <li><b>Tu envoies la relance</b> → elle repart dans Prospects.</li>
-      <li><b>Encore 48 h sans réponse</b> → elle part toute seule dans 🗄️ Archives.</li>
-      <li><b>Elle répond ?</b> Change son étiquette (Proposition visio, Lien Calendly…) et ça repart pour 48 h.</li>
-    </ol></div>
-    <div class="aide-bloc"><h3>L'Accueil en 4 blocs</h3><ol>
-      <li>📅 <b>Visios d'aujourd'hui</b> — bouton 🟢 pour envoyer le lien Zoom.</li>
-      <li>✨ <b>Inscriptions</b> — lien à envoyer ou inscription à vérifier.</li>
-      <li>🔔 <b>À faire maintenant</b> — tout le reste, le plus urgent en haut.</li>
-      <li>📥 <b>Nouvelles candidatures</b> — envoie le 1er message.</li>
-    </ol><p>Quand l'Accueil est vide, tout est à jour 🌿</p></div>
-    <div class="aide-bloc"><h3>Sur chaque fiche</h3><ul>
-      <li>Le <b>gros bouton</b> = l'action conseillée (le bon message est déjà choisi).</li>
-      <li>Après WhatsApp ou SMS, appuie sur <b>✓ C'est envoyé</b> pour que ce soit noté.</li>
-      <li><b>•••</b> = autres actions : relance par téléphone, modifier la fiche.</li>
-      <li><b>📋 Plus d'infos</b> = notes, historique, détails.</li>
-    </ul></div>
-    <div class="aide-bloc"><h3>Les couleurs</h3>${legendeFamilles()}</div>
-    <div class="aide-bloc"><h3>Avant de commencer</h3><p>Va dans <b>⚙️ Réglages</b> et mets ta signature, ton lien Calendly, ton lien Zoom et ton lien d'inscription : tous les messages se remplissent tout seuls.</p></div>
-  </div>`;
+  const B=(id,ic,t,items,em)=>`<div class="aide-bloc ${em?"seul-em":""}" id="ga-${id}"><h3>${ic} ${t}</h3><ul>${items.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+  const S=[
+   ["jour","☀️","Ma journée type (15 min le matin)",[
+    "Ouvre l'<b>🏠 Accueil</b> et touche <b>▶️ Commencer ma journée</b> : l'appli enchaîne les 1ers messages, puis les relances, puis tes partenaires.",
+    "Pour chaque personne : le message est déjà prêt. Tu touches <b>🟢 WhatsApp</b> (ou <b>✉️ SMS</b>), tu envoies, puis <b>✓ C'est envoyé</b> et <b>Suivant</b>.",
+    "Le soir, regarde <b>Ma régularité</b> dans Réseaux : 🎬 1 reel, 📱 5 stories, 🎥 2 lives. Après 18 h, un rappel te dit ce qu'il manque."]],
+   ["accueil","🏠","L'Accueil",[
+    "<b>Ma journée</b> : 4 cases (1ers messages, relances, visios du jour, partenaires à recontacter), chacune avec ▶️ Commencer.",
+    "<b>⏳ Les « Plus tard »</b> qui reviennent aujourd'hui et <b>🎉 À fêter</b> (1re commande, palier, 1re inscription) apparaissent juste au-dessus.",
+    "<b>🔎 Chercher quelqu'un</b> : tape un prénom ou touche 🎤 pour le dire à la voix.",
+    "<span class=\"seul-em\"><b>🤖 Demande à ton appli</b> : pose une question comme « Combien d'inscrites ce mois-ci ? ».</span>"]],
+   ["prospects","🌱","Les prospects",[
+    "Les fiches sont rangées par étape (repliées). Touche une étape pour l'ouvrir.",
+    "Sur chaque fiche : la ligne résumé (📥 source, 💬 dernier message, 🔁 prochaine relance, ✉️ SMS si elle préfère les SMS).",
+    "En bas : <b>💬 Message</b>, <b>➡️ Étape suivante</b> (si tu as déjà écrit sur WhatsApp) et le <b>✏️ crayon</b> pour mettre à jour, l'appeler avec le script ou voir les réponses aux objections.",
+    "<b>La règle des 48 h</b> : sans réponse après 48 h, la personne revient dans les relances avec le bon message. Après 2 relances sans réponse, elle part aux archives.",
+    "<b>🧹 Nettoyer</b> (en haut) : doublons, numéros à vérifier, personnes sans réponse depuis 2 mois."]],
+   ["visio","📅","Les visios",[
+    "<b>Calendrier RDV</b> : en liste ou en <b>🗓️ Semaine</b> (vert = visio, rouge = collective de 17h, violet = coaching).",
+    "Après la visio, touche <b>✓ Venu(e)</b> : choisis tout de suite <b>Intéressée / À relancer 48 h / Plus tard / Pas intéressée</b> et note ce qu'elle a dit.",
+    "<b>✗ Pas venu(e)</b> : la fiche part aux archives. Si elle s'excuse et t'écrit, tu la restaures depuis ⚙️ Plus → Archives."]],
+   ["interesses","✨","Les intéressés",[
+    "Les plus chaudes en premier (visio faite, puis 🔥, 🙂, ❄️), avec des onglets par étape.",
+    "Envoie le lien d'inscription au bon moment, puis passe la fiche en <b>Filleul(e) inscrit(e)</b> : elle rejoint tes partenaires."]],
+   ["partenaires","🤝","Les partenaires",[
+    "En haut : CA, points de l'équipe, recrues du mois, partenaires à recontacter.",
+    "Sur une fiche : le résumé (commande, points, dernier échange, anniversaire), la courbe de ses points, ses objectifs (court, moyen, long terme, avec 💾 Enregistrer) et sa liste d'objectifs du mois.",
+    "<b>📞 Appels, messages & notes</b> : note chaque échange (tu peux dicter 🎤). Le <b>prochain point</b> crée un rappel.",
+    "Rouge = elle n'a pas eu de nouvelles depuis 15 jours. Les « Inactive » restent en bas de la liste, en rouge."]],
+   ["reseaux","📱","Les réseaux",[
+    "<b>📅 Ma semaine</b> (ou <b>🗓️ Mon planning</b>) : ce qu'il y a à publier chaque jour, à cocher quand c'est fait.",
+    "<b>✅ Ma régularité</b> : touche « 🎬 Reel », « 📱 Story » ou « 🎥 Live » pour ajouter 1. Un jour complet passe en vert, et la 🔥 série compte les jours de suite.",
+    "<b>🛟 Ma réserve</b> : 10 contenus d'avance pour les jours difficiles (touche « Utiliser » le jour où tu en as besoin).",
+    "<b>💡 Idées</b> : 📌 tes trouvailles (captures, prompts) et 101 idées de stories, avec 🎲 Au hasard.",
+    "<b>⭐ Mes réussites</b> et <b>📊 Mes stats</b> : ce qui marche et tes abonnés semaine après semaine."]],
+   ["claude","✨","Ce que Claude fait pour toi",[
+    "<b>🎒 Pack du samedi</b> : tous les textes de la semaine (scripts, légendes, stories).",
+    "<b>✍️ Légende & recyclage</b>, <b>📣 Idée de story du jour</b>, <b>✨ Ma version</b> d'une trouvaille.",
+    "<b>📸 Capture</b> (bouton doré ＋) : une capture d'écran devient une fiche.",
+    "<b>✨ Personnaliser</b> un message, <b>✨ Ranger ma note</b> après un appel, <b>🧾 Préparer mon coaching</b>, <b>💡 Mes conseils de la semaine</b>."],true],
+   ["objectifs","🎯","Les objectifs",[
+    "<b>Mes chiffres</b> : le compte à rebours vers ton palier, la prévision de fin de mois, « Ma semaine » en 3 jauges, tes badges et ton année en carrés verts.",
+    "<b>Préparer 2027</b> et <b>Mes rêves</b> : écris tranquillement, puis touche <b>💾 Enregistrer</b>.",
+    "<b>Mois par mois</b> : ton évolution, tes taux réels et tes meilleurs créneaux de visio.",
+    "<b>Le 1er du mois</b> : le bilan du mois dernier, que tu peux transformer en image 🖼️ pour l'équipe."]],
+   ["astuces","💡","Les petites astuces",[
+    "Le <b>bouton doré ＋</b> en bas à droite ajoute vite un prospect, une partenaire, une cliente ou une note, sur n'importe quelle page.",
+    "<b>⚙️ Plus</b> (en haut) : Archives, Import Excel, ce mode d'emploi et les Réglages (tes liens Calendly, inscription, signature).",
+    "Partout où tu vois <b>🎤 Dicter</b>, tu peux parler au lieu d'écrire.",
+    "Si quelque chose ne s'affiche pas à jour : ferme l'appli et rouvre-la."]]];
+  return `<div class="aide-page"><h2>❓ Mode d'emploi</h2><p class="aide">Tout ce que fait ton appli, en un coup d'œil. Touche un sujet pour y aller.</p>
+    <div class="etapes" style="flex-wrap:wrap">${S.map(([id,ic,t,,em])=>`<button class="${em?"seul-em":""}" onclick="document.getElementById('ga-${id}').scrollIntoView({behavior:'smooth',block:'start'})">${ic} ${t.replace(/ \(.*\)/,"")}</button>`).join("")}</div>
+    ${S.map(([id,ic,t,it,em])=>B(id,ic,t,it,em)).join("")}</div>`;
 }
 function vueReglages(){
   const r=config.reglages||{}, ch=(k,l,ph,aide)=>`<div class="field"><label>${l}</label><input id="rg_${k}" value="${esc(r[k]||REG_DEF[k]||"")}" placeholder="${esc(ph)}">${aide?`<div class="aide">${aide}</div>`:""}</div>`;
