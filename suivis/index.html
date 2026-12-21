@@ -3314,7 +3314,7 @@ function vueModelesStory(){ return `<h2>🗂️ Modèles de stories (2 minutes)<
 function brancherModeles(){ document.querySelectorAll("[data-msc]").forEach(b=>b.onclick=()=>{ try{ navigator.clipboard.writeText(MODELES_STORY[+b.dataset.msc][1]); toast("Copié ✓"); }catch(e){} });
   document.querySelectorAll("[data-mss]").forEach(b=>b.onclick=()=>{ const [t,d]=MODELES_STORY[+b.dataset.mss]; choisirJour("Mettre dans ma semaine",(dd,h)=>ajouterASemaine(dd,h,`📱 Story · ${t} : ${d}`)); }); }
 /* ===== rappel de 18h ===== */
-function blocRappel18(){ const h=new Date().getHours(); if(h<18) return ""; const F=rtResFait(), d=today(), M=REGUL.map(([t,l,n])=>[l,n-regN(F,d,t,n)]).filter(x=>x[1]>0); if(!M.length) return "";
+function blocRappel18(){ return ""; const h=new Date().getHours(); if(h<18) return ""; const F=rtResFait(), d=today(), M=REGUL.map(([t,l,n])=>[l,n-regN(F,d,t,n)]).filter(x=>x[1]>0); if(!M.length) return "";
   return `<div class="rappel18"><span>⏰ Il te manque aujourd'hui : <b>${M.map(([l,n])=>n+" "+l.replace(/^\S+ /,"").toLowerCase()+(n>1?"s":"")).join(", ")}</b></span><button class="btn small or" data-go="reseaux" data-regul="1">Voir ma régularité</button></div>`; }
 /* ===== badges ===== */
 function badges(){ const F=rtResFait(), K=Object.keys(F), nb=re=>K.filter(k=>re.test(k)).length, S=serieJours().n;
