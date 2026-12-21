@@ -80,6 +80,8 @@ h2::after{content:"";flex:1;height:1px;background:var(--or);opacity:.5}
 .md-n{flex:1;min-width:0;display:flex;flex-direction:column}.md-n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.md-n small{color:var(--gris,#6E7A72);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .md-d{min-width:0}.md-vide{background:var(--blanc,#fff);border:1px solid var(--ligne,#E8E0CF);border-radius:14px;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--gris,#6E7A72)}.md-vide b{font-size:20px;color:var(--vert,#1F3D2B)}
 .groupe{margin-top:12px}
+.regul .rg{display:block;width:100%;border:0;background:#F3EEE2;border-radius:6px;margin:2px 0;padding:3px 2px;font:inherit;font-size:11px;cursor:pointer;white-space:nowrap;overflow:hidden;color:#4A4A4A}.regul .rg.ok{background:#CDEBD8;color:#1B6B3E;font-weight:700}.regul .d.part{background:#FFFBF1}
+@media(max-width:560px){.regul{gap:3px}.regul .d{padding:2px}.regul .rg{font-size:10px;padding:2px 1px}}
 .card .actions.pact{display:flex!important;flex-wrap:nowrap!important;gap:6px;align-items:center}.card .actions.pact>.btn{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}.card .actions.pact>.crayon{flex:0 0 36px;margin-left:0}
 @media(max-width:700px){.modal.plein{padding:10px 12px 0}.modal.plein #chT,.modal.plein #cpTxt{min-height:0;height:8.5em}.modal.plein .notes{max-height:4.6em;overflow:auto}.modal.plein .ch-actions{gap:5px}.modal.plein .ch-actions .btn{padding:7px 10px;font-size:14px}}
 .modal.plein .foot{position:sticky;bottom:0;background:#fff;margin:8px -16px 0;padding:10px 16px;box-shadow:0 -6px 14px rgba(0,0,0,.07);z-index:3}
@@ -3120,17 +3122,24 @@ function brancherMesIdees(){ const m=$("#main"), C=rsCfg();
   m.querySelectorAll("[data-rsf]").forEach(c=>c.onchange=()=>{ const [ji,ii]=c.dataset.rsf.split("|").map(Number), j=C.planningRS&&C.planningRS.jours[ji]; if(!j) return; j.fait=j.fait||[]; const k=j.fait.indexOf(ii); if(c.checked&&k<0) j.fait.push(ii); if(!c.checked&&k>=0) j.fait.splice(k,1); majConfig(); render(); });
 }
 let regulMois="";
+const REGUL=[["reel","🎬 Reel",1],["sto","📱 Stories",5],["live","🎥 Lives",2]];
+const regKeys=(d,t,n)=>[...Array(n)].map((_,i)=>`pub-${d}-${t}${i?i+1:""}`);
+function regN(F,d,t,n){ return regKeys(d,t,n).filter(k=>F[k]).length; }
+async function regulSet(d,t){ const R=REGUL.find(x=>x[0]===t); if(!R) return; const anc=routineDocs.get("rt-reseaux")||{id:"rt-reseaux",type:"routine",fait:{}}, fait={...(anc.fait||{})}, K=regKeys(d,t,R[2]), n=K.filter(k=>fait[k]).length;
+  if(n<R[2]) fait[K.find(k=>!fait[k])]=new Date().toISOString(); else K.forEach(k=>delete fait[k]);
+  const doc={...anc,id:"rt-reseaux",type:"routine",fait}; routineDocs.set("rt-reseaux",doc); render(); if(col){ try{ await col.doc("rt-reseaux").set(doc); }catch(e){ toast("⚠️ Enregistrement impossible"); } } else rtSaveLocal(); }
 function vuePlRegul(){ const F=rtResFait(), auj=today(), m=regulMois||auj.slice(0,7), [y,mm]=m.split("-").map(Number), nbJ=new Date(y,mm,0).getDate(), dec=(new Date(y,mm-1,1).getDay()+6)%7;
-  const T=[["reel","🎬 Reel"],["sto","📱 Stories"],["live","🎥 Live"]]; let pleins=0, fr=0, fs=0, ouvres=0;
+  const tot={reel:0,sto:0,live:0}; let pleins=0, passes=0;
   let cases=[...Array(dec)].map(()=>`<div class="d vide"></div>`).join("");
-  for(let i=1;i<=nbJ;i++){ const d=`${m}-${String(i).padStart(2,"0")}`, k=t=>`pub-${d}-${t}`, ok=T.filter(([t])=>F[k(t)]).length; if(d<=auj){ if(F[k("reel")]) fr++; if(F[k("sto")]) fs++; ouvres++; } if(ok>=2) pleins++;
-    cases+=`<div class="d ${d===auj?"auj":""} ${ok>=2?"full":""}"><b>${i}</b>${T.map(([t,l])=>`<label><input type="checkbox" data-plres="${k(t)}" ${F[k(t)]?"checked":""}>${l}</label>`).join("")}</div>`; }
-  const mp=m=>{ const [a,b]=m.split("-").map(Number); const d=new Date(a,b-1,15); return d; };
-  const prev=(()=>{ const d=mp(m); d.setMonth(d.getMonth()-1); return isoDate(d).slice(0,7); })(), next=(()=>{ const d=mp(m); d.setMonth(d.getMonth()+1); return isoDate(d).slice(0,7); })();
-  return `<h2>✅ Ma régularité</h2><p class="aide">Coche chaque jour ce que tu as publié. Un jour avec au moins 2 cases cochées passe en vert.</p>
+  for(let i=1;i<=nbJ;i++){ const d=`${m}-${String(i).padStart(2,"0")}`, N=REGUL.map(([t,,n])=>regN(F,d,t,n)), full=REGUL.every(([t,,n],j)=>N[j]>=n), some=N.some(x=>x>0);
+    if(d<=auj){ passes++; REGUL.forEach(([t],j)=>tot[t]+=N[j]); if(full) pleins++; }
+    cases+=`<div class="d ${d===auj?"auj":""} ${full?"full":some?"part":""}"><b>${i}</b>${REGUL.map(([t,l,n],j)=>`<button type="button" class="rg ${N[j]>=n?"ok":""}" data-regd="${d}" data-regt="${t}" title="${l}">${l.split(" ")[0]} ${N[j]}/${n}</button>`).join("")}</div>`; }
+  const prev=(()=>{ const d=new Date(y,mm-2,15); return isoDate(d).slice(0,7); })(), next=(()=>{ const d=new Date(y,mm,15); return isoDate(d).slice(0,7); })();
+  return `<h2>✅ Ma régularité</h2><p class="aide">Chaque jour : <b>1 reel, 5 stories et 2 lives</b>. Touche une ligne pour ajouter 1 (quand c'est plein, toucher remet à zéro). Un jour complet passe en vert.</p>
     <div class="sem-nav"><button class="btn small ghost" data-regm="${prev}">‹</button><b>${esc(nomMois(m))}</b><button class="btn small ghost" data-regm="${next}">›</button></div>
-    <div class="small" style="margin-bottom:8px">🎬 <b>${fr}</b> reels · 📱 <b>${fs}</b> jours de stories sur <b>${ouvres}</b> jours passés · 🟢 <b>${pleins}</b> jours complets</div>
+    <div class="small" style="margin-bottom:8px">Sur ${passes} jours : 🎬 <b>${tot.reel}</b>/${passes} reels · 📱 <b>${tot.sto}</b>/${passes*5} stories · 🎥 <b>${tot.live}</b>/${passes*2} lives · 🟢 <b>${pleins}</b> jours complets</div>
     <div class="regul">${["L","M","M","J","V","S","D"].map(x=>`<div class="h">${x}</div>`).join("")}${cases}</div>`; }
+
 function vueStoryJour(){ if(!IA) return ""; const S=config.story&&config.story.date===today()?config.story:null;
   return `<div class="story"><div class="row sp"><b class="ob-t" style="font-size:16px">📣 Idée de story du jour</b><button class="btn small ghost" id="stG">${S?"↻ Une autre":"✨ Me proposer une story"}</button></div>
     ${S?`<div class="ia-rep"><b>${esc(S.idee||"")}</b>\n${esc(S.texte||"")}${S.visuel?`\n\n🎬 <i>${esc(S.visuel)}</i>`:""}</div><button class="btn small ghost" id="stC" style="margin-top:6px">📋 Copier le texte</button>`:`<p class="small mut" style="margin:4px 0 0">Claude regarde ce qui s'est vraiment passé cette semaine (inscriptions, visios, commandes, paliers) et te propose une story, sans donner de noms.</p>`}</div>`; }
@@ -3187,7 +3196,7 @@ function ouvrirTachePl(d,i){ const t=plTaches(plIdx(d))[i]; if(!t) return; const
   const w=$("#ptW"); if(w) w.onclick=async()=>{ w.disabled=true; w.textContent="✨ Claude écrit…"; const r=await iaJson(`Tu écris pour Émilie, maman de 2 enfants, ancienne aide-soignante, networkeuse (équipe Duo d'Essence : parfums et cosmétiques). Elle ne cite jamais la marque du fournisseur. Style : simple, chaleureux, authentique, phrases courtes, 2 ou 3 émojis max.\\nContenu à préparer pour ${t[5]} (${t[1]}) : ${t[2]}\\nThème du jour : ${P[0]}. Accroche du jour : ${P[3]}. Idée : ${P[4]}. Appel à l'action : ${P[5]}.\\nÉcris le texte prêt à utiliser (pour une story : 1 à 3 lignes à mettre sur l'image ; pour un reel ou une vidéo : un script de 20 à 30 secondes à dire ; pour une publication : la légende complète avec accroche, 3 à 5 lignes, appel à l'action et 5 hashtags).\\nRéponds en JSON : {"texte":"..."}`);
     w.disabled=false; w.textContent="✨ Une autre version"; if(r&&r.texte){ $("#ptIA").innerHTML=`<div class="ia-rep" style="border:2px solid #C9A24A">${esc(r.texte)}</div><button class="btn small ghost" id="ptC" style="margin-top:6px">📋 Copier</button>`; $("#ptC").onclick=()=>{ try{ navigator.clipboard.writeText(r.texte); toast("Copié ✓"); }catch(e){} }; } }; }
 async function cocherPl(k,pub,d){ const anc=routineDocs.get("rt-reseaux")||{id:"rt-reseaux",type:"routine",fait:{}}, fait={...(anc.fait||{})}; const on=!fait[k];
-  if(on){ fait[k]=new Date().toISOString(); if(pub&&!fait[`pub-${d}-${pub}`]) fait[`pub-${d}-${pub}`]=fait[k]; } else delete fait[k];
+  if(on){ fait[k]=new Date().toISOString(); const R=REGUL.find(x=>x[0]===pub); if(R){ const kk=regKeys(d,pub,R[2]).find(x=>!fait[x]); if(kk) fait[kk]=fait[k]; } } else delete fait[k];
   const doc={...anc,id:"rt-reseaux",type:"routine",fait}; routineDocs.set("rt-reseaux",doc); render(); if(col){ try{ await col.doc("rt-reseaux").set(doc); }catch(e){ toast("⚠️ Enregistrement impossible"); } } else rtSaveLocal(); }
 /* prompteur */
 function prompteur(txt){ const z=document.createElement("div"); z.className="prompteur"; z.innerHTML=`<div class="txt"><div id="prT"></div></div><div class="bar"><button data-pv="-1">🐢 Moins vite</button><button class="go" id="prGo">▶️ Lancer</button><button data-pv="1">🐇 Plus vite</button><button id="prRe">⏮ Début</button><button id="prX">✖ Fermer</button></div>`; document.body.appendChild(z);
@@ -3333,6 +3342,7 @@ function brancherRoutine(){
   m.querySelectorAll("input[data-plres]").forEach(c=>c.onchange=()=>rtCocherRes(c.dataset.plres));
   m.querySelectorAll("[data-plf]").forEach(b=>b.onclick=()=>{ plFiltre=Number(b.dataset.plf); render(); });
   m.querySelectorAll("[data-regm]").forEach(b=>b.onclick=()=>{ regulMois=b.dataset.regm; render(); });
+  m.querySelectorAll("[data-regd]").forEach(b=>b.onclick=()=>regulSet(b.dataset.regd,b.dataset.regt));
   const sg=$("#stG"); if(sg) sg.onclick=()=>genererStory(sg);
   const sc=$("#stC"); if(sc) sc.onclick=()=>{ try{ navigator.clipboard.writeText(config.story.texte); toast("Texte copié ✓"); }catch(e){ toast("Copie impossible"); } };
   m.querySelectorAll("[data-pls]").forEach(b=>b.onclick=()=>{ plSFiltre=b.dataset.pls; render(); });
