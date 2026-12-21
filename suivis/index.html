@@ -80,6 +80,11 @@ h2::after{content:"";flex:1;height:1px;background:var(--or);opacity:.5}
 .md-n{flex:1;min-width:0;display:flex;flex-direction:column}.md-n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.md-n small{color:var(--gris,#6E7A72);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .md-d{min-width:0}.md-vide{background:var(--blanc,#fff);border:1px solid var(--ligne,#E8E0CF);border-radius:14px;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--gris,#6E7A72)}.md-vide b{font-size:20px;color:var(--vert,#1F3D2B)}
 .groupe{margin-top:12px}
+.card .actions.pact{display:flex!important;flex-wrap:nowrap!important;gap:6px;align-items:center}.card .actions.pact>.btn{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}.card .actions.pact>.crayon{flex:0 0 36px;margin-left:0}
+@media(max-width:700px){.modal.plein{padding:10px 12px 0}.modal.plein #chT,.modal.plein #cpTxt{min-height:0;height:8.5em}.modal.plein .notes{max-height:4.6em;overflow:auto}.modal.plein .ch-actions{gap:5px}.modal.plein .ch-actions .btn{padding:7px 10px;font-size:14px}}
+.modal.plein .foot{position:sticky;bottom:0;background:#fff;margin:8px -16px 0;padding:10px 16px;box-shadow:0 -6px 14px rgba(0,0,0,.07);z-index:3}
+.ch-hist{margin:6px 0;padding:6px 10px;background:#F7F4EC;border-radius:10px;font-size:12.5px;line-height:1.45}.ch-hist div{display:flex;gap:8px}.ch-hist b{min-width:52px;color:#8A6420}
+.nt-s{border:1px solid #E4DCC8;border-radius:12px;padding:10px 12px;margin:8px 0}.nt-s h4{margin:0 0 6px}.nt-l{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0;border-top:1px dashed #EFE8D8;font-size:13.5px}
 .pp textarea.pp-in,.x-obj3 textarea,textarea[data-pfobj]{field-sizing:content;min-height:3.2em;max-height:none;overflow:hidden;resize:vertical}
 .pp .pp-reve img{height:auto!important;max-height:260px;object-fit:contain!important;background:#F7F1E3;display:block}
 .pp .pp-tete{margin-bottom:6px}
@@ -655,6 +660,7 @@ const DEPLACE = {
   "Devient partenaire":    {type:"partenaire", statut:"Démarrage", msg:"rejoint tes partenaires 🎉"},
   "Pas intéressé(e)":      {archive:true, msg:"est rangé(e) dans les archives"},
   "2 relances":            {archive:true, msg:"(2 relances sans réponse) est rangé(e) dans les archives"},
+  "Pas venu(e) au RDV":    {archive:true, msg:"(pas venu(e) à la visio) est rangé(e) dans les archives"},
   "Plus intéressé(e)":     {archive:true, msg:"est rangé(e) dans les archives"},
   "A arrêté":              {archive:true, msg:"est rangé(e) dans les archives"},
 };
@@ -1163,7 +1169,7 @@ function carte(p, al, avecType){
     ${type==="prospect" && !(ouvertsAcc.has(p.id)&&vue==="accueil")
       ? (cases.length||det.length||p.notes?`<details class="det-carte"><summary>📋 Plus d'infos${p.notes?" · notes":""}</summary>${cases.length?`<div class="chips">${cases.join("")}</div>`:""}${det.length?`<div class="chips">${det.join("")}</div>`:""}${p.notes?`<div class="notes" data-act="notes">${esc(p.notes)}</div>`:""}</details>`:"")
       : `${cases.length?`<div class="chips">${cases.join("")}</div>`:""}${det.length?`<details class="det-carte"><summary>détails</summary><div class="chips">${det.join("")}</div></details>`:""}${p.notes?`<div class="notes" data-act="notes">${esc(p.notes)}</div>`:""}`}
-    <div class="actions">
+    <div class="actions ${type==="prospect"&&!p.archive?"pact":""}">
       ${p.archive
         ? `<button class="btn small" data-act="restaurer" data-id="${p.id}">↩ Restaurer</button><button class="btn small ghost" data-act="suppr" data-id="${p.id}">Supprimer</button>`
         : `${al.some(a=>a.archiver) ? `<button class="btn grand danger" data-act="archiver2" data-id="${p.id}">📦 Ranger dans les archives</button>`
@@ -1670,7 +1676,6 @@ function vueEquipe(md){
       <div class="d"><span>Recrues du mois</span><b>${rec}</b><small>inscrites en ${esc(moisNom(m).toLowerCase())}</small></div>
       <div class="d ${ar?"rouge":""}"><span>À recontacter</span><b>${ar}</b><small>sans nouvelles ou à suivre</small>${ar?`<button class="btn small or" data-chaine="partenaires" style="margin-top:4px;align-self:flex-start">▶️ Commencer</button>`:""}</div>
     </div>`; })()}
-    ${tableauHonneur(m)}
     ${tuilesOrga(P)}
     <details class="saisie eq-ajout"><summary>＋ Ajouter une partenaire</summary>
       <form id="qaP" class="row pf-saisie">
@@ -2513,7 +2518,7 @@ function fileChainePart(){ return partenaires().filter(p=>p.statut!=="Inactive" 
 function lancerChainePart(){ const ids=fileChainePart(); if(!ids.length){ toast("Toutes tes partenaires sont à jour 🌿"); return; } chainePart={ids,i:0,faits:0}; afficherChainePart(); }
 let chainePart=null;
 function afficherChainePart(){ const C=chainePart; if(!C) return;
-  if(C.i>=C.ids.length){ ouvrir(`<h3>🎉 Terminé</h3><p>${C.faits} partenaire${C.faits>1?"s":""} recontactée${C.faits>1?"s":""}.</p><div class="foot"><button class="btn or" id="cpFin">Fermer</button></div>`); $("#cpFin").onclick=()=>{ chainePart=null; fermer(); render(); }; return; }
+  if(C.i>=C.ids.length){ ouvrir(`<h3>🎉 Terminé</h3><p>${C.faits} partenaire${C.faits>1?"s":""} recontactée${C.faits>1?"s":""}.</p><div class="foot">${boutonSuite()}<button class="btn ${journeeQ.length?"ghost":"or"}" id="cpFin">Fermer</button></div>`); $("#cpFin").onclick=()=>{ chainePart=null; journeeQ=[]; fermer(); render(); }; return; }
   const p=items.get(C.ids[C.i]); if(!p){ C.i++; afficherChainePart(); return; }
   const al=alertesDe(p).filter(a=>a.niv==="rouge"), dc=dernierContact(p);
   const txt=`Coucou ${p.prenom} ! 😊 Comment ça se passe pour toi en ce moment ? Je pense à toi, dis-moi si tu as besoin de quoi que ce soit 💛`;
@@ -2531,6 +2536,39 @@ function afficherChainePart(){ const C=chainePart; if(!C) return;
   $("#cpFiche").onclick=()=>{ const id=p.id; chainePart=null; fermer(); ouvrirFiche(id); };
   $("#cpStop").onclick=()=>{ chainePart=null; fermer(); render(); };
 }
+
+function histoCourt(p){ const E=[]; const d=x=>(x||"").slice(0,10);
+  if(p.candidatureLe||p.creeLe) E.push([d(p.candidatureLe||p.creeLe),"📥 Candidature"+(srcDe(p)?" ("+srcDe(p)+")":"")]);
+  if(p.contacteLe) E.push([d(p.contacteLe),"💬 1er message"+(p.canal==="SMS"?" par SMS":"")]);
+  (p.relances||[]).forEach(r=>E.push([d(r.le),"🔁 "+String(r.note||"Relance").replace(/^Message : /,"")]));
+  if(p.rdvDate) E.push([p.rdvDate,"📅 Visio"+(p.presence==="venu"?" ✓ venue":p.presence==="absent"?" ✗ pas venue":"")]);
+  const L=E.filter(x=>x[0]).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,4); if(!L.length) return "";
+  return `<div class="ch-hist">${L.map(([a,t])=>`<div><b>${frDate(a).slice(0,5)}</b><span>${esc(t)}</span></div>`).join("")}</div>`; }
+/* journée enchaînée */
+let journeeQ=[];
+function lancerJournee(){ journeeQ=[["nouveaux","1ers messages",fileChaine("nouveaux").length],["relances","Relances",fileChaine("relances").length],["partenaires","Partenaires",fileChainePart().length]].filter(x=>x[2]>0);
+  if(!journeeQ.length){ toast("Tout est fait pour aujourd'hui 🌿"); return; } journeeSuivante(); }
+function journeeSuivante(){ const x=journeeQ.shift(); if(!x){ fermer(); allerA("reseaux"); toast("🎉 Bravo ! Il reste ta story du jour"); return; } if(x[0]==="partenaires") lancerChainePart(); else lancerChaine(x[0]); }
+function boutonSuite(){ return journeeQ.length?`<button class="btn or" id="jSuite">▶️ Continuer : ${esc(journeeQ[0][1])} (${journeeQ[0][2]})</button>`:""; }
+document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#jSuite")){ chaine=null; chainePart=null; journeeSuivante(); } });
+/* nettoyage */
+function ouvrirNettoyage(){ const tn=t=>{ let x=String(t||"").replace(/\D/g,""); if(x.startsWith("33")) x="0"+x.slice(2); return x; };
+  const L=[...items.values()].filter(p=>(p.type||"prospect")==="prospect"&&!p.archive&&p.prenom);
+  const G={}; L.forEach(p=>{ const k=tn(p.tel).slice(-9); if(k.length===9) (G[k]=G[k]||[]).push(p); }); const dup=Object.values(G).filter(g=>g.length>1);
+  const bad=L.filter(p=>{ const x=String(p.tel||"").replace(/[\s.]/g,""); if(!x) return true; if(/^\+32/.test(x)) return false; const y=tn(x); return !(y.length===10&&/^0[1-9]/.test(y)); });
+  const der=p=>[p.derniereRelance,p.contacteLe,p.statutLe].filter(Boolean).map(x=>x.slice(0,10)).sort().pop()||"", lim=isoDate(new Date(Date.now()-60*JOUR));
+  const vieux=L.filter(p=>["Message envoyé","Relance envoyée","Proposition visio","Relance proposition envoyée","Lien Calendly envoyé","Relance Calendly envoyée","Reprogrammation envoyée","RDV annulé"].includes(p.statut)&&der(p)&&der(p)<lim);
+  ouvrir(`<h3>🧹 Nettoyer mes prospects</h3>
+    <div class="nt-s"><h4>👯 Doublons (${dup.length})</h4>${dup.length?dup.map((g,i)=>`<div class="nt-l"><span>${g.map(p=>`${esc(p.prenom)} ${esc(p.nom||"")} <small class="mut">(${esc(p.statut)})</small>`).join(" · ")}</span><button class="btn small ghost" data-ntd="${i}">Garder la plus avancée</button></div>`).join(""):`<div class="small mut">Aucun doublon 👍</div>`}</div>
+    <div class="nt-s"><h4>📵 Numéros à vérifier (${bad.length})</h4>${bad.length?bad.slice(0,40).map(p=>`<div class="nt-l"><span>${esc(p.prenom)} ${esc(p.nom||"")} · <b>${esc(p.tel||"pas de numéro")}</b></span><button class="btn small ghost" data-ntf="${p.id}">Ouvrir</button></div>`).join(""):`<div class="small mut">Tous les numéros ont l'air bons 👍</div>`}</div>
+    <div class="nt-s"><h4>💤 Sans réponse depuis plus de 2 mois (${vieux.length})</h4>${vieux.length?`<div class="small mut">${vieux.slice(0,12).map(p=>esc(p.prenom+" "+(p.nom||""))).join(", ")}${vieux.length>12?"…":""}</div><button class="btn small or" style="margin-top:6px" id="ntV">📦 Ranger les ${vieux.length} dans les archives</button>`:`<div class="small mut">Personne 👍</div>`}</div>
+    <div class="foot"><button class="btn ghost" id="ntX">Fermer</button></div>`);
+  $("#ntX").onclick=fermer;
+  modal.querySelectorAll("[data-ntf]").forEach(b=>b.onclick=()=>{ fermer(); allerAFiche(b.dataset.ntf); });
+  const rang=p=>TYPES.prospect.statuts.indexOf(p.statut);
+  modal.querySelectorAll("[data-ntd]").forEach(b=>b.onclick=()=>{ const g=dup[+b.dataset.ntd].slice().sort((a,c)=>rang(c)-rang(a)||String(c.maj||c.statutLe||"").localeCompare(String(a.maj||a.statutLe||""))); const now=new Date().toISOString();
+    g.slice(1).forEach(p=>save({...p,archive:true,archiveLe:now,notes:(p.notes?p.notes+"\n":"")+frDate(today())+" : doublon de "+g[0].prenom+" "+(g[0].nom||"")+" → archivé"})); toast("Doublon rangé ✓"); setTimeout(ouvrirNettoyage,400); });
+  const v=$("#ntV"); if(v) v.onclick=()=>confirmer(`Ranger ${vieux.length} personnes sans réponse depuis plus de 2 mois dans les archives ? (tu pourras les restaurer)`,()=>{ const now=new Date().toISOString(); vieux.forEach(p=>save({...p,archive:true,archiveLe:now,statut:"2 relances",statutLe:now})); toast(`${vieux.length} fiches rangées 📦`); setTimeout(ouvrirNettoyage,400); }); }
 function lancerChaine(mode){
   const ids=fileChaine(mode);
   if(!ids.length){ toast(mode==="nouveaux"?"Personne à contacter avec un numéro":"Aucune relance à faire 🌿"); return; }
@@ -2566,8 +2604,8 @@ function afficherChaine(){
   const ids=chaine.ids;
   while(chaine.i<ids.length && !items.get(ids[chaine.i])) chaine.i++;
   if(chaine.i>=ids.length){
-    ouvrir(`<h3>🎉 C'est fini !</h3><p>${chaine.faits} message${chaine.faits>1?"s":""} envoyé${chaine.faits>1?"s":""}. Les fiches ont été mises à jour toutes seules.</p><div class="foot"><button class="btn or" id="chFin">Fermer</button></div>`);
-    $("#chFin").onclick=()=>{ chaine=null; fermer(); }; return;
+    ouvrir(`<h3>🎉 C'est fini !</h3><p>${chaine.faits} message${chaine.faits>1?"s":""} envoyé${chaine.faits>1?"s":""}. Les fiches ont été mises à jour toutes seules.</p><div class="foot">${boutonSuite()}<button class="btn ${journeeQ.length?"ghost":"or"}" id="chFin">Fermer</button></div>`);
+    $("#chFin").onclick=()=>{ chaine=null; journeeQ=[]; fermer(); }; return;
   }
   const p=items.get(ids[chaine.i]), ms=msgsPour(p), m0=choisirMsg(p,ms);
   let par=p.conv||parEnvoi;
@@ -2577,6 +2615,7 @@ function afficherChaine(){
     <h3 style="margin:10px 0 2px">${esc(p.prenom)} ${esc(p.nom||"")} <span class="pastille-s ${p.conv||"X"}">${p.conv||"?"}</span></h3>
     <div class="chips"><span class="chip">📱 ${esc(p.tel)}</span><span class="chip">${esc(p.statut)}</span>${orig}</div>
     ${al.map(a=>`<div class="msg rouge">${esc(a.txt)}</div>`).join("")}
+    ${histoCourt(p)}
     ${p.notes?`<div class="notes">${esc(p.notes)}</div>`:""}
     <div class="field"><label>Message</label><select id="chM">${ms.map(m=>`<option value="${esc(m.id)}" ${m.id===m0.id?"selected":""}>${esc(m.titre)}${m.id===m0.id?" (conseillé)":""}</option>`).join("")}</select>
       <textarea id="chT" data-perso="${p.id}" rows="8"></textarea></div>
@@ -3461,7 +3500,7 @@ function vueObjectifs(){ const O=o27();
     const barre=(n,obj,l,sous)=>{ const v=Math.min(100,obj?n*100/obj:100); return `<div class="obj"><div class="obj-l"><span>${l}</span><b>${n} / ${obj}</b></div><div class="obj-b"><i style="width:${v}%;background:${v>=100?"#23864F":q[4]}"></i></div>${sous?`<div class="small mut" style="margin:2px 0 8px">${sous}</div>`:""}</div>`; };
     const reste=(fait,obj,jours,u)=>obj<=fait?"✅ objectif atteint":jours===1?`il en reste <b>${obj-fait} à faire aujourd'hui</b> (dernier jour)`:jours?`il reste ${obj-fait}, soit environ <b>${Math.ceil((obj-fait)/jours)} ${u}</b>`:`il en manque ${obj-fait}`;
     { const x=O.mois[m]||{}, fait=ptsEquipeMois(m)||Number(x.pt)||0, but=c.p[2], manque=Math.max(0,but-fait), jR=oJours(auj,oFinMois(m));
-      h+=`<div class="cpt" style="background:${q[4]}"><div class="n">${manque?jR:"✓"}</div><div class="t">${manque?`<b>Plus que ${jR} jour${jR>1?"s":""} pour ${esc(q[0])}</b><br>Il manque <b>${manque.toLocaleString("fr-FR")} points</b> (${fait.toLocaleString("fr-FR")} / ${but.toLocaleString("fr-FR")}), soit ${Math.ceil(manque/jR).toLocaleString("fr-FR")} points par jour.${PSUIV(c.p[1])?`<br><small style="opacity:.9">🎯 Pour ${QC[PSUIV(c.p[1])][0]} : il manque ${Math.max(0,QC[PSUIV(c.p[1])][2]-fait).toLocaleString("fr-FR")} points, soit ${Math.ceil(Math.max(0,QC[PSUIV(c.p[1])][2]-fait)/jR).toLocaleString("fr-FR")} par jour.</small>`:""}`:`<b>${esc(q[0])} atteint ce mois-ci ! 🎉</b><br>${fait.toLocaleString("fr-FR")} points sur ${but.toLocaleString("fr-FR")}.`}</div></div>`; }
+      h+=`<div class="cpt" style="background:${q[4]}"><div class="n">${manque?jR:"✓"}</div><div class="t">${manque?`<b>Plus que ${jR} jour${jR>1?"s":""} pour ${esc(q[0])}</b><br>Il manque <b>${manque.toLocaleString("fr-FR")} points</b> (${fait.toLocaleString("fr-FR")} / ${but.toLocaleString("fr-FR")}), soit ${Math.ceil(manque/jR).toLocaleString("fr-FR")} points par jour.${(()=>{ const jE=+auj.slice(8), nbJ=+oFinMois(m).slice(8); if(jE<3||!fait) return ""; const pr=Math.round(fait/jE*nbJ); return `<br><small style="opacity:.95">📈 À ce rythme : environ <b>${pr.toLocaleString("fr-FR")} PT</b> à la fin du mois ${pr>=but?"✅ objectif atteint":"(il manquerait "+(but-pr).toLocaleString("fr-FR")+")"}.</small>`; })()}${PSUIV(c.p[1])?`<br><small style="opacity:.9">🎯 Pour ${QC[PSUIV(c.p[1])][0]} : il manque ${Math.max(0,QC[PSUIV(c.p[1])][2]-fait).toLocaleString("fr-FR")} points, soit ${Math.ceil(Math.max(0,QC[PSUIV(c.p[1])][2]-fait)/jR).toLocaleString("fr-FR")} par jour.</small>`:""}`:`<b>${esc(q[0])} atteint ce mois-ci ! 🎉</b><br>${fait.toLocaleString("fr-FR")} points sur ${but.toLocaleString("fr-FR")}.`}</div></div>`; }
     if(Number(auj.slice(8))<=7) h+=vueBilanMois(moisAvant(m));
     h+=vueConseils();
     { const jauge=(n,obj,l,c2,sous)=>{ const v=obj?Math.min(100,Math.round(n*100/obj)):0; return `<div class="ms-j"><div class="rond" style="--p:${v};--c:${v>=100?"#23864F":c2}"><div>${n}/${obj}</div></div><span>${l}</span><small>${sous}</small></div>`; };
@@ -3895,7 +3934,7 @@ function renderInterne(){
       <div id="zoneAcc" style="${rechAcc.trim()?"display:none":""}">
       ${(()=>{ const n1=fileChaine("nouveaux").length, n2=fileChaine("relances").length, nv=rdvAuj.length, np=fileChainePart().length;
         const tuile=(n,l,ic,btn)=>`<div class="mj-t ${n?"":"vide"}"><b>${n}</b><span>${ic} ${l}</span>${btn}</div>`;
-        return `<div class="ma-journee"><div class="mj-titre">☀️ Ma journée</div>${IA&&new Date().getDay()===6&&!((config.pack||{})[lundiPack()])?`<div class="fete" style="background:#FFFBF1"><div class="row sp"><span>🎒 <b>C'est samedi :</b> prépare ton pack réseaux de la semaine prochaine</span><button class="btn small or" data-go="reseaux">Y aller</button></div></div>`:""}
+        return `<div class="ma-journee"><div class="mj-titre" style="display:flex;justify-content:space-between;align-items:center;gap:8px">☀️ Ma journée<button class="btn small or" id="mjGo">▶️ Commencer ma journée</button></div>${IA&&new Date().getDay()===6&&!((config.pack||{})[lundiPack()])?`<div class="fete" style="background:#FFFBF1"><div class="row sp"><span>🎒 <b>C'est samedi :</b> prépare ton pack réseaux de la semaine prochaine</span><button class="btn small or" data-go="reseaux">Y aller</button></div></div>`:""}
           ${(()=>{ const L=aFeter(); return L.length?`<div class="fete"><div class="fete-t">🎉 À fêter (${L.length})</div>${L.map(x=>`<div class="fete-l"><span><b>${esc(x.p.prenom)} ${esc(x.p.nom||"")}</b> ${esc(x.txt)}</span>${x.p.tel?`<button class="btn small wa-btn" data-fetewa="${esc(x.k)}">💬 Féliciter</button>`:""}<button class="btn small ghost" data-fetek="${esc(x.k)}">✓ C'est fait</button></div>`).join("")}</div>`:""; })()}
           <div class="mj-grille">
           ${tuile(n1,n1>1?"1ers messages à envoyer":"1er message à envoyer","✉️",n1?`<button class="btn small or" data-chaine="nouveaux">▶️ Commencer</button>`:`<small>Rien à envoyer</small>`)}
@@ -3918,6 +3957,7 @@ function renderInterne(){
       ${!urg.length?`<div class="vide" style="padding:34px 10px">✨ Aucune relance en retard.<br><small>Les nouvelles alertes apparaîtront ici toutes seules.</small></div>`:""}
       </div>`;
     m.querySelectorAll("[data-go]").forEach(t=>t.onclick=()=>{ allerA(t.dataset.go); if(t.dataset.focus) allerAFiche(t.dataset.focus); });
+    { const g=$("#mjGo"); if(g) g.onclick=lancerJournee; }
     { const f=$("#demF"); if(f) f.onsubmit=e=>{ e.preventDefault(); demanderAppli($("#demQ").value); }; if(derniereDemande) { const z=$("#demR"); if(z) z.innerHTML=derniereDemande; } }
     { const L=aFeter(); m.querySelectorAll("[data-fetek]").forEach(b=>b.onclick=()=>{ const x=L.find(y=>y.k===b.dataset.fetek); if(x) feteFaite(x.k,x.v); });
       m.querySelectorAll("[data-fetewa]").forEach(b=>b.onclick=()=>{ const x=L.find(y=>y.k===b.dataset.fetewa); if(!x) return; window.open(waTexte(x.p,x.msg),"_blank","noopener"); const cur=items.get(x.p.id)||x.p; save({...cur,appels:[...(cur.appels||[]),{le:today(),type:"Message",note:"🎉 Félicitations : "+x.txt,par:cur.conv||"E"}]}); feteFaite(x.k,x.v); }); }
@@ -3985,6 +4025,7 @@ function renderInterne(){
       ${vue==="prospect"?blocIndeed()+blocStats():vue==="partenaire"?blocStatsPartenaires():""}
       ${barreFiltres()}
       ${vue==="prospect"?barreRapide()+legendeCouleurs():""}
+      ${vue==="prospect"?`<div style="text-align:right;margin:4px 0"><button class="btn small ghost" id="nettoyer">🧹 Nettoyer</button></div>`:""}
       ${false?`<div class="etapes" id="etapes"><button data-etape="" class="${!etapeP?"on":""}">Toutes <b>${liste.length}</b></button>${groupes.map(g=>{ const nr=g.ps.filter(p=>alertesDe(p).some(a=>a.niv==="rouge")).length; return `<button data-etape="${esc(g.s)}" class="${etapeP===g.s?"on":""}" style="--sc:${COULEUR[g.s]||"#2E5A40"}"><i></i>${esc(g.s)} <b>${g.ps.length}</b>${nr?`<b class="r">${nr}</b>`:""}</button>`; }).join("")}</div>`:`<div class="aide">${liste.length} ${liste.length>1?t.label.toLowerCase():t.un}</div>`}
       ${groupes.length?groupes.map(g=>{
         const nbR=g.ps.filter(p=>alertesDe(p).some(a=>a.niv==="rouge")).length;
@@ -4017,6 +4058,7 @@ function renderInterne(){
     }));
     $("#copy").onclick=()=>copierTableau(liste);
     m.querySelectorAll("[data-etape]").forEach(b=>b.onclick=()=>{ etapeP=b.dataset.etape; render(); });
+    { const n=$("#nettoyer"); if(n) n.onclick=ouvrirNettoyage; }
     if(vue==="prospect") brancherStats();
     brancherFiltres();
   }
@@ -4068,7 +4110,7 @@ function demanderPresence(p){
     <div class="foot"><button class="btn ghost" id="prX">Plus tard</button></div>`);
   $("#prX").onclick=fermer;
   $("#prOui").onclick=()=>{ fermer(); changerStatut({...p,reserve:true,presence:"venu"}, "RDV fait – à classer"); };
-  $("#prNon").onclick=()=>{ fermer(); save({...p,presence:"absent",statut:"Pas venu(e) au RDV",statutLe:new Date().toISOString()}); toast(`${p.prenom} : absente ✓`); render(); };
+  $("#prNon").onclick=()=>{ fermer(); save(ranger({...p,presence:"absent"},"Pas venu(e) au RDV").p); toast(`${p.prenom} : pas venue → archives 📦`); render(); };
 }
 /* Clics sur les cartes */
 document.addEventListener("click",e=>{
@@ -4088,7 +4130,7 @@ document.addEventListener("click",e=>{
   if(a==="conv"){ const c=p.conv==="E"?"C":"E"; save({...p,conv:c}); toast("Conversation : "+NOMS_CONV[c]); }
   if(a==="choix"){ const k=b.dataset.k, v=b.dataset.v, cur=k==="objectif"?objectifCanon(p[k]):p[k];
     const q={...p,[k]:cur===v?"":v};
-    if(k==="presence" && cur!==v){ if(v==="absent"){ q.statut="Pas venu(e) au RDV"; q.statutLe=new Date().toISOString(); } else if(["Visio réservée","Pas venu(e) au RDV"].includes(p.statut)){ q.statut="RDV fait – à classer"; q.statutLe=new Date().toISOString(); } }
+    if(k==="presence" && cur!==v){ if(v==="absent"){ Object.assign(q,ranger(q,"Pas venu(e) au RDV").p); } else if(["Visio réservée","Pas venu(e) au RDV"].includes(p.statut)){ q.statut="RDV fait – à classer"; q.statutLe=new Date().toISOString(); } }
     save(q); toast(cur===v?"Décoché":"✓ "+(LIB[v]||v)); return; }
   if(a==="case"){ const k=b.dataset.k, v=!p[k]; const q={...p,[k]:v};
     if(k==="inscriptionEnvoyee") q.inscriptionLe=v?today():"";
@@ -4102,7 +4144,7 @@ document.addEventListener("click",e=>{
   if(a==="edit"){ editId=p.id; render(); const c=$("#carte-"+p.id); c&&c.scrollIntoView({behavior:"smooth",block:"center"}); }
   if(a==="relance") relance(p);
   if(a==="rdvfait"){ changerStatut({...p,reserve:true,presence:"venu"}, "RDV fait – à classer"); return; }
-  if(a==="pasvenu"){ const com=($("#clc-"+p.id)||{}).value?.trim()||""; save({...p,presence:"absent",statut:"Pas venu(e) au RDV",statutLe:new Date().toISOString(),notes:com?(p.notes?p.notes+"\n":"")+`${frDate(today())} · ${com}`:p.notes}); toast("Noté : pas venu(e) — rangé dans Prospects, revient dans les relances dans 48 h"); return; }
+  if(a==="pasvenu"){ const com=($("#clc-"+p.id)||{}).value?.trim()||""; save(ranger({...p,presence:"absent",notes:com?(p.notes?p.notes+"\n":"")+`${frDate(today())} · ${com}`:p.notes},"Pas venu(e) au RDV").p); toast(`${p.prenom} : pas venu(e) → rangé(e) dans les archives 📦 (si elle s'excuse, tu la restaures)`); return; }
   if(a==="restaurer"){ const t=TYPES[p.type||"prospect"]; save({...p,archive:false,statut:t.statuts.includes(p.statut)?p.statut:t.defaut,statutLe:new Date().toISOString()}); toast("Restauré(e)"); }
   if(a==="suppr") confirmer(`Supprimer définitivement ${p.prenom} ${p.nom} ?`,()=>{removeP(p.id);toast("Supprimé");});
 });
