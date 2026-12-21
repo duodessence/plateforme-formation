@@ -84,6 +84,9 @@ h2::after{content:"";flex:1;height:1px;background:var(--or);opacity:.5}
 @media(max-width:560px){.mj-t span{font-size:.7em!important}.mj-t .btn.small{padding:3px 5px!important;font-size:11px!important}}
 .ia{display:inline-flex;align-items:center;gap:4px;margin:4px 0 0 6px;border:1px solid #D9C38A;background:#FFF7E3;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:700;color:#8A6420;cursor:pointer}.ia[disabled]{opacity:.6;cursor:wait}
 .conseils{border-top:6px solid #8A4FF0}
+#liveBan{position:fixed;left:50%;transform:translateX(-50%);top:8px;z-index:1500;width:min(560px,94vw);background:#B3261E;color:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);padding:10px 14px;font-size:14px}#liveBan b{font-size:15.5px}#liveBan .lb-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}#liveBan button{border:0;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer;background:#fff;color:#B3261E}#liveBan button.x{background:rgba(255,255,255,.2);color:#fff}#liveBan ol{margin:6px 0 0;padding-left:20px}
+.serie{display:inline-flex;align-items:center;gap:6px;background:#FFF1DE;color:#A35A00;border:1px solid #F2C98A;border-radius:999px;padding:5px 12px;font-weight:800;margin:4px 0 8px}
+.pack{border:1px solid #D9C38A;background:#FFFBF1;border-radius:14px;padding:12px 14px;margin:8px 0}.pack details{border-top:1px dashed #E4D3A8;padding:6px 0}.pack summary{font-weight:800;cursor:pointer}.pack .ia-rep{margin-top:6px}
 .psem-w{overflow-x:auto;margin:8px 0;-webkit-overflow-scrolling:touch}.psem{border-collapse:separate;border-spacing:4px;min-width:980px;width:100%;table-layout:fixed}.psem th{font-size:12.5px;color:var(--vert);text-transform:capitalize;padding:4px}.psem th.auj{background:#FFF1D0;border-radius:8px}.psem th.pl{width:92px;text-align:left;font-size:12px;color:#6E7A72;position:sticky;left:0;background:#F7F1E3;z-index:1}.psem td{vertical-align:top;background:#fff;border:1px solid #EFE8D8;border-radius:10px;padding:4px}.psem td.auj{border:2px solid #C9A24A}
 .pt{display:flex;gap:4px;align-items:flex-start;font-size:11.5px;line-height:1.25;padding:3px 2px;border-radius:6px;cursor:pointer}.pt:hover{background:#F7F1E3}.pt input{margin:1px 0 0;flex:0 0 auto}.pt.ok{opacity:.55;text-decoration:line-through}.pt b{color:#8A6420}
 .cles{background:#FFF1F7;border:1px solid #F3C6DE;border-radius:12px;padding:10px 12px;margin:8px 0}.cles b{color:#B0306F}
@@ -3103,7 +3106,7 @@ function blocDatesCles(){ const L=datesCles(); if(!L.length) return ""; return L
 function vuePlSemaine(){ const F=rtResFait(), auj=today(), l=new Date(auj+"T12:00"); l.setDate(l.getDate()-((l.getDay()+6)%7)+7*psemDecal);
   const J=[...Array(7)].map((_,i)=>{ const d=new Date(l); d.setDate(l.getDate()+i); return isoDate(d); }), T=J.map(d=>plTaches(plIdx(d)).map((t,i)=>({t,i,k:`plw-${d}-${i}`})));
   let fait=0,tot=0; T.forEach(L=>L.forEach(x=>{ if(x.t[5]!=="Rendez-vous"){ tot++; if(F[x.k]) fait++; } }));
-  return `<h2>📅 Ma semaine réseaux</h2>${blocDatesCles()}
+  return `<h2>📅 Ma semaine réseaux</h2>${blocDatesCles()}${vuePack()}
     <div class="sem-nav"><button class="btn small ghost" data-psd="-1">‹ Semaine d'avant</button><b>Semaine du ${frDate(J[0])}</b><button class="btn small ghost" data-psd="1">Semaine d'après ›</button></div>
     ${barreProg(tot?Math.round(fait*100/tot):0,fait,tot,"Contenus faits cette semaine")}
     <p class="aide">Touche le texte d'une case pour voir le détail (et ✨ faire écrire le texte). Coche quand c'est publié : ça coche aussi « Ma régularité ». Fais glisser le tableau sur le côté sur ton téléphone.</p>
@@ -3112,7 +3115,7 @@ function vuePlSemaine(){ const F=rtResFait(), auj=today(), l=new Date(auj+"T12:0
 function ouvrirTachePl(d,i){ const t=plTaches(plIdx(d))[i]; if(!t) return; const P=PL_P[plIdx(d)];
   ouvrir(`<h3>${esc(t[1])} · ${t[0].replace(":","h")}</h3><div class="aide">${new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})} · ${esc(t[5])} · thème : ${esc(P[0])}</div>
     <div class="ia-rep">${esc(t[2])}${t[3]?"\\n\\n💡 "+esc(t[3]):""}${t[4]?"\\n"+esc(t[4]):""}</div>
-    <div id="ptIA"></div>
+    <div id="ptIA">${(()=>{ const x=(((config.pack||{})[cleSemaine(d)])||{})[d]; if(!x) return ""; const st=plTaches(plIdx(d)).filter(z=>/Story/.test(z[1])).indexOf(t); const txt=/Story/.test(t[1])?(x.stories||[])[st]:/Légende/.test(t[1])?x.legende:/Reel|Post/.test(t[1])?x.script+(t[5]==="Instagram"||t[5]==="Facebook"?"\n\n"+x.legende:""):""; return txt?`<div class="ia-rep" style="border:2px solid #C9A24A"><b>🎒 Ton pack :</b>\n${esc(txt)}</div>`:""; })()}</div>
     <div class="foot" style="flex-wrap:wrap">${IA?`<button class="btn or" id="ptW">✨ Écris-la-moi</button>`:""}<button class="btn ghost" id="ptPr">🎬 Prompteur</button><button class="btn ghost" id="ptX">Fermer</button></div>`);
   $("#ptX").onclick=fermer; $("#ptPr").onclick=()=>prompteur(($("#ptIA").textContent||"").trim()||t[2]);
   const w=$("#ptW"); if(w) w.onclick=async()=>{ w.disabled=true; w.textContent="✨ Claude écrit…"; const r=await iaJson(`Tu écris pour Émilie, maman de 2 enfants, ancienne aide-soignante, networkeuse (équipe Duo d'Essence : parfums et cosmétiques). Elle ne cite jamais la marque du fournisseur. Style : simple, chaleureux, authentique, phrases courtes, 2 ou 3 émojis max.\\nContenu à préparer pour ${t[5]} (${t[1]}) : ${t[2]}\\nThème du jour : ${P[0]}. Accroche du jour : ${P[3]}. Idée : ${P[4]}. Appel à l'action : ${P[5]}.\\nÉcris le texte prêt à utiliser (pour une story : 1 à 3 lignes à mettre sur l'image ; pour un reel ou une vidéo : un script de 20 à 30 secondes à dire ; pour une publication : la légende complète avec accroche, 3 à 5 lignes, appel à l'action et 5 hashtags).\\nRéponds en JSON : {"texte":"..."}`);
@@ -3166,6 +3169,40 @@ function brancherResPlus(){ const m=$("#main");
     if(r&&r.idees) sortieIA("rsO"+x.id,r.idees.map((y,i)=>`${i+1}. ${y.format} : ${y.idee}\\n   Accroche : ${y.accroche}`).join("\\n\\n")); });
   const sf=$("#rstF"); if(sf) sf.onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(sf)), R=cfgRes(), o={}; ["insta","fb","tt"].forEach(c=>{ o[c]={ab:d[c+"_ab"]===""?"":+d[c+"_ab"],msg:d[c+"_msg"]===""?"":+d[c+"_msg"]}; }); R.stats[cleSemaine()]=o; majRes(); toast("Stats enregistrées ✓"); };
 }
+
+/* ===== série de jours ===== */
+function serieJours(){ const F=rtResFait(), a=d=>Object.keys(F).some(k=>k.startsWith(`pub-${d}-`)||k.startsWith(`plw-${d}-`)); let d=new Date(today()+"T12:00"); if(!a(isoDate(d))) d.setDate(d.getDate()-1); let n=0; while(n<400&&a(isoDate(d))){ n++; d.setDate(d.getDate()-1); } return {n,auj:a(today())}; }
+function blocSerie(){ const S=serieJours(); return `<div class="serie">🔥 ${S.n} jour${S.n>1?"s":""} de suite${S.auj?" ✓ aujourd'hui":S.n?" · publie aujourd'hui pour continuer !":" · commence ta série aujourd'hui !"}</div>`; }
+/* ===== pack de la semaine (préparé le samedi) ===== */
+function lundiPack(){ const d=new Date(today()+"T12:00"), j=d.getDay(); d.setDate(d.getDate()+(j===6?2:j===0?1:-(j-1))); return isoDate(d); }
+function vuePack(){ if(!IA) return ""; const L=lundiPack(), P=((config.pack||{})[L])||null, J=[...Array(7)].map((_,i)=>{ const d=new Date(L+"T12:00"); d.setDate(d.getDate()+i); return isoDate(d); });
+  return `<div class="pack"><div class="row sp"><b>🎒 Pack de la semaine du ${frDate(L)}</b><button class="btn small or" id="pkG">${P?"↻ Refaire le pack":"✨ Préparer tout le pack"}</button></div>
+    <p class="small mut" style="margin:4px 0 0">Le samedi matin, Claude écrit tous les textes de la semaine (script du reel, légende, stories). Tu n'as plus qu'à filmer et publier.</p><div id="pkE" class="small" style="margin-top:4px"></div>
+    ${P?J.filter(d=>P[d]).map(d=>{ const x=P[d]; return `<details><summary>${new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"})} · ${esc(PL_P[plIdx(d)][0])}</summary><div class="ia-rep"><b>🎬 Reel / vidéo</b>\n${esc(x.script||"")}\n\n<b>✍️ Légende</b>\n${esc(x.legende||"")}\n\n<b>📱 Stories</b>\n${(x.stories||[]).map((s,i)=>(i+1)+". "+esc(s)).join("\n")}</div><div class="lb-a" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn small ghost" data-pkc="${d}|script">📋 Script</button><button class="btn small ghost" data-pkc="${d}|legende">📋 Légende</button><button class="btn small ghost" data-pkc="${d}|stories">📋 Stories</button><button class="btn small ghost" data-pkp="${d}">🎬 Prompteur</button></div></details>`; }).join(""):""}</div>`; }
+async function genererPack(b){ const L=lundiPack(), out={}; b.disabled=true; const e=$("#pkE");
+  for(let i=0;i<7;i++){ const d=new Date(L+"T12:00"); d.setDate(d.getDate()+i); const ds=isoDate(d), k=plIdx(ds), P=PL_P[k], T=plTaches(k);
+    if(e) e.textContent=`⏳ Claude écrit ${d.toLocaleDateString("fr-FR",{weekday:"long"})} (${i+1}/7)…`;
+    const st=T.filter(t=>/Story/.test(t[1])).map(t=>t[0]+" "+t[2]).join("\n"), main=T.filter(t=>/Reel|Post/.test(t[1])&&t[5]==="Instagram").map(t=>t[2]).join(" / ");
+    const r=await iaJson(`${STYLE_EM}\nJour : ${d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}. Thème : ${P[0]}. Format principal : ${P[2]}. Accroche : ${P[3]}. Idée : ${P[4]}. Appel à l'action : ${P[5]}.\nContenu principal prévu : ${main}\nStories prévues :\n${st}\n\nÉcris : "script" = le texte à dire face caméra pour le reel ou la vidéo (20 à 30 secondes, phrases courtes ; si c'est une publication photo, le texte à mettre sur l'image) ; "legende" = la légende complète (accroche, 3 à 5 lignes, appel à l'action, 5 hashtags) ; "stories" = le texte de chaque story prévue, dans l'ordre (1 à 2 lignes chacune, avec l'idée de sticker entre crochets).\nRéponds en JSON : {"script":"","legende":"","stories":["..."]}`);
+    if(!r){ b.disabled=false; if(e) e.textContent="Le pack s'est arrêté, réessaie."; break; } out[ds]={script:String(r.script||""),legende:String(r.legende||""),stories:(r.stories||[]).map(String)};
+    config.pack={...(config.pack||{}),[L]:{...(((config.pack||{})[L])||{}),...out}}; }
+  const K=Object.keys(config.pack||{}).sort(); if(K.length>3){ const nv={}; K.slice(-3).forEach(k=>nv[k]=config.pack[k]); config.pack=nv; }
+  majConfig(); b.disabled=false; if(e&&Object.keys(out).length===7) e.textContent="✅ Pack prêt !"; render(); }
+function brancherPack(){ const g=$("#pkG"); if(g) g.onclick=()=>genererPack(g); const L=lundiPack(), P=((config.pack||{})[L])||{};
+  document.querySelectorAll("[data-pkc]").forEach(b=>b.onclick=()=>{ const [d,k]=b.dataset.pkc.split("|"), x=P[d]||{}, t=k==="stories"?(x.stories||[]).map((s,i)=>(i+1)+". "+s).join("\n"):x[k]||""; try{ navigator.clipboard.writeText(t); toast("Copié ✓"); }catch(e){} });
+  document.querySelectorAll("[data-pkp]").forEach(b=>b.onclick=()=>prompteur((P[b.dataset.pkp]||{}).script||"")); }
+/* ===== compte à rebours avant le live ===== */
+let liveFerme="";
+const LIVE_POINTS=["Dis bonjour, présente-toi en 1 phrase et annonce le thème","Montre 2 ou 3 produits ou raconte une histoire vraie liée au thème, et réponds aux commentaires","Termine par une question et l'appel à l'action : message privé, lien boutique ou visio"];
+function verifLive(){ try{ if(!plActif()) return; const now=new Date(), auj=today(), L=rtTaches("E",auj).filter(x=>/🎥 Live/.test(x.txt)&&x.de);
+  const n=L.map(x=>({x,t:new Date(auj+"T"+x.de+":00")})).find(o=>{ const m=(o.t-now)/60000; return m>0&&m<=15; });
+  let z=document.getElementById("liveBan"); if(!n||liveFerme===auj+n.x.de){ if(z) z.remove(); return; }
+  const min=Math.ceil((n.t-now)/60000), th=(n.x.det||"").replace(/^Thème[^:]*:\s*/,""), story=`🔴 EN LIVE dans ${min} min !\n${th?th+"\n":""}Viens me rejoindre, je réponds à toutes tes questions 💬`;
+  if(!z){ z=document.createElement("div"); z.id="liveBan"; document.body.appendChild(z); }
+  z.innerHTML=`<b>🔴 Live à ${n.x.de.replace(":","h")} dans ${min} min</b>${th?`<div>Thème : ${esc(th)}</div>`:""}<ol>${LIVE_POINTS.map(p=>`<li>${esc(p)}</li>`).join("")}</ol><div class="lb-a"><button id="lbC">📋 Copier la story d'annonce</button><button class="x" id="lbX">Fermer</button></div>`;
+  z.querySelector("#lbC").onclick=()=>{ try{ navigator.clipboard.writeText(story); toast("Story copiée ✓ Colle-la dans ta story"); }catch(e){ toast(story); } };
+  z.querySelector("#lbX").onclick=()=>{ liveFerme=auj+n.x.de; z.remove(); }; }catch(e){} }
+setInterval(verifLive,30000); setTimeout(verifLive,4000);
 function vuePlCycle(){
   const auj=today(); let h="";
   for(let i=0;i<15;i++){ const dt=rtDate(auj); dt.setDate(dt.getDate()+i); const j=isoDate(dt), d=plIdx(j), p=PL_P[d], T=plTaches(d);
@@ -3839,7 +3876,7 @@ function renderInterne(){
       <div id="zoneAcc" style="${rechAcc.trim()?"display:none":""}">
       ${(()=>{ const n1=fileChaine("nouveaux").length, n2=fileChaine("relances").length, nv=rdvAuj.length, np=fileChainePart().length;
         const tuile=(n,l,ic,btn)=>`<div class="mj-t ${n?"":"vide"}"><b>${n}</b><span>${ic} ${l}</span>${btn}</div>`;
-        return `<div class="ma-journee"><div class="mj-titre">☀️ Ma journée</div>
+        return `<div class="ma-journee"><div class="mj-titre">☀️ Ma journée</div>${IA&&new Date().getDay()===6&&!((config.pack||{})[lundiPack()])?`<div class="fete" style="background:#FFFBF1"><div class="row sp"><span>🎒 <b>C'est samedi :</b> prépare ton pack réseaux de la semaine prochaine</span><button class="btn small or" data-go="reseaux">Y aller</button></div></div>`:""}
           ${(()=>{ const L=aFeter(); return L.length?`<div class="fete"><div class="fete-t">🎉 À fêter (${L.length})</div>${L.map(x=>`<div class="fete-l"><span><b>${esc(x.p.prenom)} ${esc(x.p.nom||"")}</b> ${esc(x.txt)}</span>${x.p.tel?`<button class="btn small wa-btn" data-fetewa="${esc(x.k)}">💬 Féliciter</button>`:""}<button class="btn small ghost" data-fetek="${esc(x.k)}">✓ C'est fait</button></div>`).join("")}</div>`:""; })()}
           <div class="mj-grille">
           ${tuile(n1,n1>1?"1ers messages à envoyer":"1er message à envoyer","✉️",n1?`<button class="btn small or" data-chaine="nouveaux">▶️ Commencer</button>`:`<small>Rien à envoyer</small>`)}
