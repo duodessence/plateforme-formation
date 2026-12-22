@@ -28,7 +28,7 @@
       ["Une cliente demande s'ils sont bio. Tu réponds quoi ?", "Non, certaines essences peuvent être de synthèse", ["Oui, ils sont tous bio et naturels à 100 %", "Oui, mais seulement les parfums pour femme"], "On dit toujours la vérité : c'est pareil chez les grandes marques."]
     ],
     "parrainage": [
-      ["Combien coûte l'inscription ?", "Rien, elle est gratuite", ["35 €", "100 €"], "Elle est gratuite et sans engagement."],
+      ["Que faut-il prendre pour démarrer l'activité ?", "Un kit", ["Rien, c'est gratuit", "Un stock complet de parfums"], "Il faut prendre le kit. On le dit dès le début, avec son prix, et on peut parler de l'autofinancement."],
       ["Sous combien de temps fais-tu le suivi après une présentation ?", "48 h", ["2 semaines", "1 mois"], "Tu réponds aux questions, tu rassures et tu proposes de démarrer."],
       ["Qu'est-ce qu'il ne faut surtout pas oublier à l'inscription ?", "Ton code sponsor", ["Une photo de toi", "Ta liste de parfums"], "C'est ce qui la relie à ton équipe."]
     ],
