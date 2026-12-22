@@ -29,23 +29,29 @@
   const deci = t => { const d = document.createElement("div"); d.innerHTML = t; return d.textContent; };
 
   /* ---- affichage ---- */
-  const outils = (x) => gerer ? `<div class="aj-g"><button data-aj="haut" data-id="${esc(x.id)}" aria-label="Avancer">⬅️</button><button data-aj="bas" data-id="${esc(x.id)}" aria-label="Reculer">➡️</button><button data-aj="modif" data-id="${esc(x.id)}" aria-label="Modifier">✏️</button></div>` : "";
+  const outils = (x) => gerer ? `${x.type === "image" ? `<button class="aj-m" data-aj="remplacer" data-id="aj_${esc(x.id)}">🔄 Remplacer</button>` : ""}<div class="aj-g"><button data-aj="haut" data-id="${esc(x.id)}" aria-label="Avancer">⬅️</button><button data-aj="bas" data-id="${esc(x.id)}" aria-label="Reculer">➡️</button><button data-aj="modif" data-id="${esc(x.id)}" aria-label="Modifier">✏️</button></div>` : "";
   function injecter(){
     document.body.classList.toggle("admin", admin);
     document.querySelectorAll(".aj,.aj-b,.aj-m,.aj-acc").forEach(e => e.remove());
     const h = page(), masq = new Set(L.filter(x => x.type === "masque").map(x => x.cle));
     if (!h) {
       if (auth.currentUser) { const c = document.createElement("p"); c.className = "aj-acc small"; c.style.cssText = "text-align:center;color:var(--gris);margin:22px 0"; c.innerHTML = `Connectée : ${esc(auth.currentUser.email || "")}<br><button type="button" class="btn ghost" data-aj="sortir" style="margin-top:8px">Changer de compte</button>`; const v = document.querySelector("#v-home"); if (v) v.appendChild(c); }
-      const n = L.filter(x => recent(x) && /^(image|texte|lien)$/.test(x.type)), P = {}; n.forEach(x => P[x.page] = (P[x.page] || 0) + 1);
+      const n = L.filter(x => recent(x) && /^(image|texte|lien|remplace)$/.test(x.type)), P = {}; n.forEach(x => P[x.page] = (P[x.page] || 0) + 1);
       const noms = new Map(feuilles()), d = document.createElement("div"); d.className = "aj-acc key";
       const li = Object.keys(P).filter(k => noms.has(k)).map(k => `<a class="lnk" href="#${esc(k)}"><span>🆕</span>${noms.get(k)} (${P[k]})<i>›</i></a>`).join("");
       if (li) { d.innerHTML = `<b>🆕 Nouveau cette semaine</b>${li}`; const s = document.querySelector("#v-home .srch"); if (s) s.after(d); }
       return;
     }
     const sec = document.querySelector("section.on"); if (!sec || !/^(visuels|[vf]-)/.test(h)) return;
-    sec.querySelectorAll("figure[data-zoom]").forEach(f => { const k = f.dataset.zoom, m = masq.has(k); f.classList.toggle("masq", m && admin);
+    const rempl = new Map(L.filter(x => x.type === "remplace").map(x => [x.cle, x]));
+    sec.querySelectorAll("figure[data-zoom]").forEach(f => { const im = f.querySelector("img"), cap = f.querySelector("figcaption");
+      if (f.dataset.orig) { f.dataset.zoom = f.dataset.orig; if (im) im.src = BON[f.dataset.orig]; if (cap && f._cap != null) cap.innerHTML = f._cap; delete f.dataset.orig; f.querySelectorAll(".aj-n").forEach(e => e.remove()); }
+      const x = rempl.get(f.dataset.zoom); if (!x) return; f.dataset.orig = f.dataset.zoom; f.dataset.zoom = "aj_" + x.id; if (!BON["aj_" + x.id]) BON["aj_" + x.id] = x.mini; if (im) im.src = x.mini;
+      if (cap) { f._cap = cap.innerHTML; if (x.titre && !f.dataset.deck) cap.textContent = x.titre; } if (recent(x) && !f.hidden) { f.style.position = "relative"; const n = document.createElement("span"); n.className = "aj-n"; n.textContent = "Mis à jour"; f.appendChild(n); } });
+    sec.querySelectorAll("figure[data-zoom]").forEach(f => { const k = f.dataset.orig || f.dataset.zoom; if (/^aj_/.test(k)) return; const m = masq.has(k); f.classList.toggle("masq", m && admin);
       if (m && !admin) { f.remove(); return; }
-      if (admin && gerer && !f.hidden && !f.dataset.deck) { const b = document.createElement("button"); b.className = "aj-m"; b.dataset.aj = "masque"; b.dataset.id = k; b.textContent = m ? "👁️ Remettre pour l'équipe" : "🙈 Masquer à l'équipe"; f.appendChild(b); } });
+      if (admin && gerer && !f.hidden && !f.dataset.deck) { const b = document.createElement("button"); b.className = "aj-m"; b.dataset.aj = "masque"; b.dataset.id = k; b.textContent = m ? "👁️ Remettre pour l'équipe" : "🙈 Masquer à l'équipe"; f.appendChild(b);
+        if (!/\.pdf$/i.test(BON[k] || "")) { const c = document.createElement("button"); c.className = "aj-m"; c.dataset.aj = "remplacer"; c.dataset.id = k; c.textContent = "🔄 Remplacer"; f.insertBefore(c, b); if (f.dataset.orig) { const o = document.createElement("button"); o.className = "aj-m"; o.dataset.aj = "ancienne"; o.dataset.id = k; o.textContent = "↩️ Remettre l'ancienne"; f.insertBefore(o, b); } } } });
     const pg = sec.querySelector(".page"), bar = document.createElement("div"); bar.className = "aj-b";
     if (/^[vf]-/.test(h) && pg) {
       const M = tri(L.filter(x => x.page === h)), im = M.filter(x => x.type === "image"), tx = M.filter(x => x.type === "texte"), li = M.filter(x => x.type === "lien" && okUrl(x.url)), d = document.createElement("div"); d.className = "aj";
@@ -57,7 +63,7 @@
       if (!M.length && charge && !admin && !pg.textContent.trim()) d.innerHTML = '<p class="small">Les visuels arrivent bientôt ici.</p>';
       pg.appendChild(d);
       if (admin) { const cat = L.find(x => x.type === "cat" && "v-" + x.id === h);
-        bar.innerHTML = `<b>👑 Ajouter sur cette page</b><div class="bts"><button class="btn" data-aj="image">🖼️ Des images</button><button class="btn" data-aj="texte">📝 Un texte</button><button class="btn" data-aj="lien">🔗 Un lien</button><button class="btn ghost" data-aj="gerer">${gerer ? "✅ J'ai fini" : "⚙️ Ranger ou modifier"}</button>${cat ? `<button class="btn ghost" data-aj="modif" data-id="${esc(cat.id)}">✏️ La catégorie</button>` : ""}</div>`; pg.appendChild(bar); }
+        bar.innerHTML = `<b>👑 Ajouter sur cette page</b><div class="bts"><button class="btn" data-aj="image">🖼️ Des images</button><button class="btn" data-aj="texte">📝 Un texte</button><button class="btn" data-aj="lien">🔗 Un lien</button><button class="btn ghost" data-aj="gerer">${gerer ? "✅ J'ai fini" : "⚙️ Remplacer, ranger, modifier"}</button>${cat ? `<button class="btn ghost" data-aj="modif" data-id="${esc(cat.id)}">✏️ La catégorie</button>` : ""}</div>`; pg.appendChild(bar); }
     } else if (admin && (h === "visuels" || /^v-/.test(h))) { bar.innerHTML = `<b>👑 Toi seule vois ceci</b><div class="bts"><button class="btn" data-aj="cat">📁 Nouvelle catégorie ici</button></div>`; sec.querySelector("#vwrap").appendChild(bar); }
     if (admin && erreur && bar.isConnected) bar.insertAdjacentHTML("beforeend", `<p class="small" style="color:var(--rouge)">${esc(erreur)}</p>`);
   }
@@ -86,9 +92,14 @@
   const fin = p => Math.max(0, ...L.filter(x => x.page === p).map(x => x.ordre || 0)) + 1;
   const exige = (v, m) => { v = (v || "").trim(); if (!v) throw { moi: m }; return v; };
   const lien = u => { u = exige(u, "Colle le lien."); if (!/^[a-z]+:/i.test(u)) u = "https://" + u; if (!okUrl(u)) throw { moi: "Ce lien ne marche pas." }; return u; };
-  const image = f => new Promise((ok, ko) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { const r = (M, q) => { const s = Math.min(1, M / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.width * s)); c.height = Math.max(1, Math.round(im.height * s)); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", q); }; let g = ""; for (const [M, q] of [[1600, .85], [1500, .75], [1300, .7], [1000, .65], [800, .6]]) { g = r(M, q); if (g.length < 900000) break; } URL.revokeObjectURL(u); g.length < 1000000 ? ok({ src: g, mini: r(380, .7) }) : ko({ moi: "Cette image est trop lourde." }); }; im.onerror = () => ko({ moi: "Je n'arrive pas à lire « " + f.name + " ». Essaie avec une capture d'écran." }); im.src = u; });
+  const image = f => new Promise((ok, ko) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { const r = (M, q) => { const s = Math.min(1, M / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.width * s)); c.height = Math.max(1, Math.round(im.height * s)); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", q); }; let g = ""; for (const [M, q] of [[2200, .84], [1900, .82], [1600, .82], [1500, .75], [1300, .7], [1000, .65], [800, .6]]) { g = r(M, q); if (g.length < 900000) break; } URL.revokeObjectURL(u); g.length < 1000000 ? ok({ src: g, mini: r(380, .7) }) : ko({ moi: "Cette image est trop lourde." }); }; im.onerror = () => ko({ moi: "Je n'arrive pas à lire « " + f.name + " ». Essaie avec une capture d'écran." }); im.src = u; });
 
   const A = {
+    remplacer(k){ const mien = /^aj_/.test(k), x = mien ? L.find(y => y.id === k.slice(3)) : null, fig = [...document.querySelectorAll("section.on figure")].find(f => (f.dataset.orig || f.dataset.zoom) === k), cap = fig && fig.querySelector("figcaption"), p = page(); if (mien && !x) return;
+      fenetre("🔄 Remplacer l'image", `<p class="small">La nouvelle image prend exactement la place de l'ancienne.</p><label>Choisis la nouvelle image</label><input type="file" name="f" accept="image/*">` + champ("Titre", "titre", x ? x.titre : cap ? cap.textContent.trim() : ""), async f => {
+        const F = f.f.files[0]; if (!F) throw { moi: "Choisis une image." }; const g = await image(F), id = mien ? x.id : "r_" + k, b = fs.batch(), c = new Date().toISOString(), t = f.titre.value.trim(); b.set(CI.doc(id), { src: g.src });
+        if (mien) b.update(C.doc(id), { mini: g.mini, titre: t || x.titre, cree: c }); else b.set(C.doc(id), { type: "remplace", cle: k, page: p, titre: t, mini: g.mini, cree: c }); await b.commit(); }); },
+    ancienne(k){ const x = L.find(y => y.type === "remplace" && y.cle === k); if (x) fenetre("↩️ Remettre l'ancienne image", "<p>Ta nouvelle image sera effacée et l'ancienne reviendra pour toute l'équipe.</p>", async () => { const b = fs.batch(); b.delete(C.doc(x.id)); b.delete(CI.doc(x.id)); await b.commit(); }); },
     image(){ const p = page(); fenetre("🖼️ Ajouter des images", `<label>Choisis une ou plusieurs photos</label><input type="file" name="f" accept="image/*" multiple>${champ("Titre", "titre", "")}<p class="small">Plusieurs photos ? Elles prennent le même titre avec un numéro.</p>`, async (f, er) => {
       const F = [...f.f.files]; if (!F.length) throw { moi: "Choisis au moins une photo." }; const t = exige(f.titre.value, "Écris un titre."); let o = fin(p);
       for (let i = 0; i < F.length; i++) { if (F[i]._ok) continue; er.textContent = `Image ${i + 1} sur ${F.length}…`; const g = await image(F[i]), id = nid(), b = fs.batch(); b.set(CI.doc(id), { src: g.src }); b.set(C.doc(id), { type: "image", page: p, titre: F.length > 1 ? t + " " + (i + 1) : t, mini: g.mini, ordre: o++, cree: new Date().toISOString() }); await b.commit(); F[i]._ok = true; } }); },
@@ -114,7 +125,7 @@
   auth.onAuthStateChanged(u => {
     if (stop) { stop(); stop = null; } admin = !!u && String(u.email || "").toLowerCase() === ADMIN; if (!u) { L = []; return; }
     let essais = 0;
-    const ecoute = () => { stop = C.onSnapshot(s => { charge = true; erreur = ""; L = s.docs.map(d => ({ ...d.data(), id: d.id })); majCats(); const h = page(); if (h === "visuels" || h.startsWith("v-")) { const [t, b] = renderVisuels(h); $("#ttl").textContent = deci(t); backTo = b; } injecter(); },
+    const ecoute = () => { stop = C.onSnapshot(s => { charge = true; erreur = ""; const av = new Map(L.map(x => [x.id, x.cree])); L = s.docs.map(d => ({ ...d.data(), id: d.id })); L.forEach(x => { if (av.has(x.id) && av.get(x.id) !== x.cree) { delete pleine[x.id]; delete BON["aj_" + x.id]; } }); majCats(); const h = page(); if (h === "visuels" || h.startsWith("v-")) { const [t, b] = renderVisuels(h); $("#ttl").textContent = deci(t); backTo = b; } injecter(); },
       e => { erreur = dit(e); injecter(); if (essais++ < 5) setTimeout(ecoute, 20000); }); };
     ecoute(); apres();
   });
