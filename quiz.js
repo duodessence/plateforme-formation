@@ -39,7 +39,7 @@
     ],
     "mallette-voyageuse": [
       ["Combien de temps la mallette reste-t-elle chez quelqu'un ?", "48 à 72 h", ["2 semaines", "1 mois"], "Quelques jours seulement, pour qu'elle tourne et que les commandes arrivent."],
-      ["À partir de combien de ventes offres-tu un parfum ?", "6", ["2", "20"], "Un parfum offert dès 6 ventes, ou 10 % en cash du montant des commandes."],
+      ["Qui décide de la récompense donnée pour la mallette ?", "Toi, car elle sort de ta commission", ["Chogan, c'est le même montant pour tous", "La personne qui garde la mallette chez elle"], "Choisis ton pourcentage avant de prêter la mallette, et vérifie ce qu'il te reste."],
       ["Qu'est-ce que tu notes à chaque prêt ?", "Le nom, la date et les commandes", ["Seulement la couleur de la mallette", "Rien, tu t'en souviendras"], "C'est ce qui te permet de la reprêter dans les 3 mois."]
     ],
     "porte-a-porte": [
