@@ -109,6 +109,15 @@
       (!M.length ? `<p style="text-align:center;color:var(--gris)">Personne pour l'instant.</p>` : "");
   }
 
+  function ligneCompte(mail){
+    const h = g("v-home"); if (!h || g("cptLigne")) return;
+    const d = document.createElement("div"); d.id = "cptLigne"; d.style.cssText = "text-align:center;color:var(--gris);font-size:13px;margin:18px 0 8px;line-height:1.7";
+    d.innerHTML = `Compte : <b style="overflow-wrap:anywhere">${esc(mail)}</b><br><button type="button" id="cptBtn" style="background:none;border:none;color:var(--vert2);text-decoration:underline;font-size:14px;min-height:44px;padding:0 14px;cursor:pointer">Changer de compte</button><div id="cptConf" hidden>L'appli Stock &amp; Ventes changera de compte aussi sur ce téléphone. Rien n'est effacé.<br><button type="button" class="btn" id="cptOui" style="margin-top:8px">Oui, changer</button></div>`;
+    h.appendChild(d);
+    g("cptBtn").onclick = () => { g("cptConf").hidden = !g("cptConf").hidden; if (!g("cptConf").hidden) g("cptOui").scrollIntoView({ block: "center" }); };
+    g("cptOui").onclick = async () => { await auth.signOut(); location.reload(); };
+  }
+
   function modeAdmin(uid){
     document.body.classList.add("admin");
     const hdr = document.querySelector("header .in > div");
@@ -127,6 +136,7 @@
     unlock();
     try { await mref.update({ formationVu: new Date().toISOString(), formationNb: firebase.firestore.FieldValue.increment(1) }); }
     catch (e) { try { await mref.update({ formationVu: new Date().toISOString() }); } catch (_) {} }
-    if (ADMIN_MAILS.includes(String(u.email || "").toLowerCase())) modeAdmin(u.uid);
+    ligneCompte(mail);
+    if (ADMIN_MAILS.includes(String(mail).trim().toLowerCase())) modeAdmin(u.uid);
   });
 })();
