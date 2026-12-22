@@ -35,6 +35,7 @@
     document.querySelectorAll(".aj,.aj-b,.aj-m,.aj-acc").forEach(e => e.remove());
     const h = page(), masq = new Set(L.filter(x => x.type === "masque").map(x => x.cle));
     if (!h) {
+      if (auth.currentUser) { const c = document.createElement("p"); c.className = "aj-acc small"; c.style.cssText = "text-align:center;color:var(--gris);margin:22px 0"; c.innerHTML = `Connectée : ${esc(auth.currentUser.email || "")}<br><button type="button" class="btn ghost" data-aj="sortir" style="margin-top:8px">Changer de compte</button>`; const v = document.querySelector("#v-home"); if (v) v.appendChild(c); }
       const n = L.filter(x => recent(x) && /^(image|texte|lien)$/.test(x.type)), P = {}; n.forEach(x => P[x.page] = (P[x.page] || 0) + 1);
       const noms = new Map(feuilles()), d = document.createElement("div"); d.className = "aj-acc key";
       const li = Object.keys(P).filter(k => noms.has(k)).map(k => `<a class="lnk" href="#${esc(k)}"><span>🆕</span>${noms.get(k)} (${P[k]})<i>›</i></a>`).join("");
@@ -94,6 +95,7 @@
     texte(){ const p = page(); fenetre("📝 Ajouter un texte", champ("Titre", "titre", "") + champ("Texte à copier", "texte", "", "area"), f => C.doc(nid()).set({ type: "texte", page: p, titre: exige(f.titre.value, "Écris un titre."), texte: exige(f.texte.value, "Écris le texte."), ordre: fin(p), cree: new Date().toISOString() })); },
     lien(){ const p = page(); fenetre("🔗 Ajouter un lien", champ("Titre", "titre", "") + champ("Lien (vidéo, document, site…)", "url", ""), f => C.doc(nid()).set({ type: "lien", page: p, titre: exige(f.titre.value, "Écris un titre."), url: lien(f.url.value), ordre: fin(p), cree: new Date().toISOString() })); },
     cat(){ const p = page() === "visuels" ? "visuels" : page().slice(2); fenetre("📁 Nouvelle catégorie", champ("Nom de la catégorie", "titre", ""), f => C.doc(nid()).set({ type: "cat", page: p, titre: exige(f.titre.value, "Écris un nom."), ordre: fin(p), cree: new Date().toISOString() })); },
+    async sortir(){ await auth.signOut(); location.reload(); },
     gerer(){ gerer = !gerer; injecter(); },
     async copier(id){ const x = L.find(y => y.id === id); try { await navigator.clipboard.writeText(x.texte); toast("Texte copié"); } catch (e) { toast("Copie impossible ici"); } },
     async masque(k){ const m = L.find(x => x.type === "masque" && x.cle === k); try { if (m) await C.doc(m.id).delete(); else await C.doc("m_" + k).set({ type: "masque", cle: k, page: page() }); } catch (e) { toast(dit(e)); } },
@@ -105,7 +107,7 @@
   async function bouge(id, s){ const x = L.find(y => y.id === id), M = tri(L.filter(y => y.page === x.page && y.type === x.type)), i = M.indexOf(x), y = M[i + s]; if (!y) return; M.splice(i, 1); M.splice(i + s, 0, x); try { const b = fs.batch(), o = tri(M).map(z => z.ordre || 0); M.forEach((z, j) => b.update(C.doc(z.id), { ordre: j + 1 })); await b.commit(); } catch (e) { toast(dit(e)); } }
   /* avant les autres clics de la page, pour ne pas ouvrir l'image en touchant un bouton */
   window.addEventListener("click", e => {
-    const b = e.target.closest && e.target.closest("[data-aj]"); if (b) { e.preventDefault(); e.stopPropagation(); if (b.dataset.aj === "copier" || admin) A[b.dataset.aj](b.dataset.id); return; }
+    const b = e.target.closest && e.target.closest("[data-aj]"); if (b) { e.preventDefault(); e.stopPropagation(); if (/^(copier|sortir)$/.test(b.dataset.aj) || admin) A[b.dataset.aj](b.dataset.id); return; }
     const d = e.target.closest && e.target.closest("[data-dl]"); if (d && /^aj_/.test(d.dataset.dl)) { e.preventDefault(); e.stopPropagation(); grande(d.dataset.dl).then(u => { const a = document.createElement("a"); a.href = u; a.download = d.dataset.fn || "visuel.jpg"; document.body.appendChild(a); a.click(); a.remove(); toast("Image enregistrée"); }).catch(() => toast("Pas de connexion")); }
   }, true);
 
