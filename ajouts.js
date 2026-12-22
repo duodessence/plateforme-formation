@@ -2,7 +2,7 @@
    Base : contenu/<id> (fiche + miniature) et contenuImg/<id> (grande image). L'équipe lit, seule Emilie écrit (règles Firestore). */
 (function(){
   if (!window.firebase || !firebase.apps || !firebase.apps.length) return;
-  const ADMIN = "boutyemiliepro@gmail.com", auth = firebase.auth(), fs = firebase.firestore(), C = fs.collection("contenu"), CI = fs.collection("contenuImg");
+  const ADMIN = ["boutyemiliepro@gmail.com", "boutyemilie1803@gmail.com"], auth = firebase.auth(), fs = firebase.firestore(), C = fs.collection("contenu"), CI = fs.collection("contenuImg");
   let L = [], admin = false, gerer = false, stop = null, erreur = "", charge = false;
   const recent = x => x.cree && Date.now() - new Date(x.cree).getTime() < 7 * 864e5;
   const nid = () => "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -123,7 +123,7 @@
   }, true);
 
   auth.onAuthStateChanged(u => {
-    if (stop) { stop(); stop = null; } admin = !!u && String(u.email || "").toLowerCase() === ADMIN; if (!u) { L = []; return; }
+    if (stop) { stop(); stop = null; } admin = !!u && ADMIN.includes(String(u.email || "").toLowerCase()); if (!u) { L = []; return; }
     let essais = 0;
     const ecoute = () => { stop = C.onSnapshot(s => { charge = true; erreur = ""; const av = new Map(L.map(x => [x.id, x.cree])); L = s.docs.map(d => ({ ...d.data(), id: d.id })); L.forEach(x => { if (av.has(x.id) && av.get(x.id) !== x.cree) { delete pleine[x.id]; delete BON["aj_" + x.id]; } }); majCats(); const h = page(); if (h === "visuels" || h.startsWith("v-")) { const [t, b] = renderVisuels(h); $("#ttl").textContent = deci(t); backTo = b; } injecter(); },
       e => { erreur = dit(e); injecter(); if (essais++ < 5) setTimeout(ecoute, 20000); }); };

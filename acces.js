@@ -1,6 +1,6 @@
 /* ============ Duo d'Essence – accès réservé à l'équipe (même connexion que l'appli Stock & Ventes) ============ */
 (function(){
-  const ADMIN_MAIL = "boutyemiliepro@gmail.com";
+  const ADMIN_MAILS = ["boutyemiliepro@gmail.com", "boutyemilie1803@gmail.com"];
   const CFG = {
     apiKey: "AIzaSyAzd7v3wbfpUfio_Taaavp4A-sLhP_I7Js",
     authDomain: "duo-essence-stock.firebaseapp.com",
@@ -121,6 +121,6 @@
     unlock();
     try { await mref.update({ formationVu: new Date().toISOString(), formationNb: firebase.firestore.FieldValue.increment(1) }); }
     catch (e) { try { await mref.update({ formationVu: new Date().toISOString() }); } catch (_) {} }
-    if (String(u.email || "").toLowerCase() === ADMIN_MAIL) modeAdmin(u.uid);
+    if (ADMIN_MAILS.includes(String(u.email || "").toLowerCase())) modeAdmin(u.uid);
   });
 })();

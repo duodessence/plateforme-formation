@@ -1,6 +1,6 @@
 /* ============ Duo d'Essence – Mes suivis : accès réservé à l'équipe (même connexion et même code que la plateforme formation) ============ */
 (function(){
-  const ADMIN_MAIL = "boutyemiliepro@gmail.com";
+  const ADMIN_MAILS = ["boutyemiliepro@gmail.com", "boutyemilie1803@gmail.com"];
   const CFG = {
     apiKey: "AIzaSyAzd7v3wbfpUfio_Taaavp4A-sLhP_I7Js",
     authDomain: "duo-essence-stock.firebaseapp.com",
@@ -120,7 +120,7 @@
     if (d && d.bloque) { bloque(); return; }
     if (!d) { ecranCode(mail, mref); return; }
     unlock();
-    const admin = String(u.email || "").toLowerCase() === ADMIN_MAIL;
+    const admin = ADMIN_MAILS.includes(String(u.email || "").toLowerCase());
     window.__suivisFB = { uid: u.uid, fs, mref, mail, admin, nom: (d && d.nom) || u.displayName || "" };
     window.dispatchEvent(new Event("suivis-fb"));
     try { await mref.update({ suivisVu: new Date().toISOString(), suivisNb: firebase.firestore.FieldValue.increment(1) }); }
