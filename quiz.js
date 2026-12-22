@@ -27,6 +27,10 @@
       ["Pourquoi sont-ils moins chers ?", "On ne paie ni la publicité ni les magasins", ["Les essences sont moins bonnes", "Les flacons sont plus petits"], "On économise sur le superflu, pas sur la qualité."],
       ["Une cliente demande s'ils sont bio. Tu réponds quoi ?", "Non, certaines essences peuvent être de synthèse", ["Oui, ils sont tous bio et naturels à 100 %", "Oui, mais seulement les parfums pour femme"], "On dit toujours la vérité : c'est pareil chez les grandes marques."]
     ],
+    "badge-coins": [
+      ["Quand peux-tu utiliser tes Badge Coins ?", "Du 18 au 25 du mois", ["Quand tu veux", "Du 1er au 7 du mois"], "La sélection de produits est ouverte du 18 au 25 de chaque mois."],
+      ["Que faut-il avoir validé avant ?", "Ton statut Ambassadeur du mois d'avant", ["Rien du tout", "10 filleules"], "Il faut le statut du mois d'avant, au moins 50 points et un solde suffisant."]
+    ],
     "parrainage": [
       ["Que faut-il prendre pour démarrer l'activité ?", "Un kit", ["Rien, c'est gratuit", "Un stock complet de parfums"], "Il faut prendre le kit. On le dit dès le début, avec son prix, et on peut parler de l'autofinancement."],
       ["Sous combien de temps fais-tu le suivi après une présentation ?", "48 h", ["2 semaines", "1 mois"], "Tu réponds aux questions, tu rassures et tu proposes de démarrer."],
