@@ -30,7 +30,9 @@
 
   /* ---- affichage ---- */
   const outils = (x) => gerer ? `${x.type === "image" ? `<button class="aj-m" data-aj="remplacer" data-id="aj_${esc(x.id)}">🔄 Remplacer</button>` : ""}<div class="aj-g"><button data-aj="haut" data-id="${esc(x.id)}" aria-label="Avancer">⬅️</button><button data-aj="bas" data-id="${esc(x.id)}" aria-label="Reculer">➡️</button><button data-aj="modif" data-id="${esc(x.id)}" aria-label="Modifier">✏️</button></div>` : "";
-  function injecter(){
+  window.AJ_IMAGE = c => { if (L.some(x => x.type === "masque" && x.cle === c)) return { masque: true }; const x = /^aj_/.test(c) ? L.find(y => "aj_" + y.id === c) : L.find(y => y.type === "remplace" && y.cle === c); if (!x) return /^aj_/.test(c) ? { masque: true } : null; const k = "aj_" + x.id; if (!BON[k]) BON[k] = x.mini; return { cle: k, mini: x.mini, titre: x.titre }; };
+  function injecter(){ dessiner(); document.dispatchEvent(new Event("aj-rendu")); }
+  function dessiner(){
     document.body.classList.toggle("admin", admin);
     document.querySelectorAll(".aj,.aj-b,.aj-m,.aj-acc").forEach(e => e.remove());
     const h = page(), masq = new Set(L.filter(x => x.type === "masque").map(x => x.cle));

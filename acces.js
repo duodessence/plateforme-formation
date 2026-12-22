@@ -40,6 +40,8 @@
   #accPanel .p{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--ligne);border-radius:12px;padding:10px 12px;margin:6px 0}
   #accPanel .p b{display:block}#accPanel .p span{font-size:12.5px;color:var(--gris)}
   #accPanel .p i{margin-left:auto;font-style:normal;font-size:18px}
+  #accPanel details.p{display:block}#accPanel summary{display:flex;gap:10px;align-items:center;cursor:pointer;list-style:none;min-height:44px}#accPanel summary::-webkit-details-marker{display:none}
+  #accPanel .bj{height:8px;border-radius:99px;background:#EADFC4;overflow:hidden;margin-top:6px}#accPanel .bj i{display:block;height:100%;margin:0;background:var(--or)}#accPanel .dt{font-size:13.5px;line-height:1.6;border-top:1px solid var(--ligne);margin-top:8px;padding-top:8px}#accPanel .dt b{display:inline}#accPanel .pt{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}#accPanel .pt span{background:var(--creme);border-radius:99px;padding:3px 9px;color:var(--encre)}
   #accPanel .sec{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--or);font-weight:700;margin:16px 0 6px}`;
   document.head.appendChild(css);
 
@@ -48,7 +50,7 @@
   document.body.prepend(gate); document.body.classList.add("locked");
 
   const panel = document.createElement("div"); panel.id = "accPanel";
-  panel.innerHTML = `<div class="in"><div style="display:flex;justify-content:space-between;align-items:center"><h2>👑 Qui a ouvert la plateforme</h2><button class="btn ghost" id="accX" style="padding:8px 12px">✕</button></div><p class="small" style="color:var(--gris);margin:0">Visible seulement par toi. Se met à jour tout seul.</p><div class="k" id="accK"></div><div id="accL"></div></div>`;
+  panel.innerHTML = `<div class="in"><div style="display:flex;justify-content:space-between;align-items:center"><h2>👑 Mon équipe</h2><button class="btn ghost" id="accX" style="padding:8px 12px">✕</button></div><p class="small" style="color:var(--gris);margin:0">Visible seulement par toi. Se met à jour tout seul. Touche un nom pour voir le détail.</p><div class="k" id="accK"></div><div id="accL"></div></div>`;
   document.body.appendChild(panel);
   panel.addEventListener("click", e => { if (e.target === panel || e.target.id === "accX") panel.classList.remove("open"); });
 
@@ -97,7 +99,11 @@
     const pas = M.filter(m => !m.formationVu).sort((a, b) => (a.nom || a.email || "").localeCompare(b.nom || b.email || ""));
     const sem = new Date(Date.now() - 7 * 864e5).toISOString();
     g("accK").innerHTML = `<div><b>${ont.length}</b><span>ont déjà ouvert la plateforme</span></div><div><b>${ont.filter(m => m.formationVu >= sem).length}</b><span>l'ont ouverte cette semaine</span></div>`;
-    const ligne = (m, vu) => `<div class="p"><div><b>${esc(m.nom || m.email || "Sans nom")}</b><span>${esc(m.email || "")}${vu ? " · dernière ouverture le " + frDate(m.formationVu) + " à " + frHeure(m.formationVu) + (m.formationNb ? " · " + m.formationNb + " ouverture" + (m.formationNb > 1 ? "s" : "") : "") : " · inscrite le " + frDate(m.depuis)}</span></div><i>${vu ? "✅" : "⏳"}</i></div>`;
+    const jrs = iso => Math.floor((Date.now() - new Date(iso)) / 864e5), P = m => window.PROGRES && m.formationOk === true ? PROGRES(m.formationLu) : null;
+    const etat = m => { const p = P(m), d = [m.formationVu, p && p.dern].filter(Boolean).sort().pop(); if (!p) return jrs(d) >= 14 ? ["💤", ""] : ["", ""]; if (p.n === p.t) return ["🏆", "a tout lu"]; if (jrs(d) >= 14) return ["💤", "pas revenue depuis " + jrs(d) + " jours"]; if (!p.n) return ["👋", "n'a pas encore coché de fiche"]; if (p.dem < p.demT && jrs(p.dern) >= 7) return ["🧩", "arrêtée au démarrage depuis " + jrs(p.dern) + " jours"]; return ["🌱", "avance bien"]; };
+    const ouverts = new Set([...document.querySelectorAll("#accL details[open]")].map(d => d.dataset.u));
+    const ligne = (m, vu) => { const nom = `<b>${esc(m.nom || m.email || "Sans nom")}</b>`; if (!vu) return `<div class="p"><div>${nom}<span>${esc(m.email || "")} · inscrite le ${frDate(m.depuis)}</span></div><i>⏳</i></div>`;
+      const p = P(m), [ic, et] = etat(m); return `<details class="p eq" data-u="${esc(m.uid)}"${ouverts.has(m.uid) ? " open" : ""}><summary><div style="flex:1;min-width:0">${nom}<span>${p ? `${p.n} fiche${p.n > 1 ? "s" : ""} sur ${p.t} · ${et}` : "n'a pas partagé ses fiches lues"}</span>${p ? `<div class="bj"><i style="width:${Math.round(p.n / p.t * 100)}%"></i></div>` : ""}</div><i>${ic || "✅"}</i></summary><div class="dt">${p ? `Démarrage : <b>${p.dem} étape${p.dem > 1 ? "s" : ""} sur ${p.demT}</b><br>${p.suiv ? `Prochaine fiche : <b>${esc(p.suiv)}</b><br>` : ""}${p.dern ? `Dernière fiche lue le ${frDate(p.dern)}<br>` : ""}` : ""}Dernière ouverture le ${frDate(m.formationVu)} à ${frHeure(m.formationVu)}${m.formationNb ? ` (${m.formationNb} fois en tout)` : ""}<br>${esc(m.email || "")}${p ? `<div class="pt">${p.parties.filter(x => x.n).map(x => `<span>${esc(x.t)} ${x.n}/${x.t2}</span>`).join("")}</div>` : ""}</div></details>`; };
     g("accL").innerHTML = (ont.length ? `<div class="sec">Ont ouvert la plateforme</div>` + ont.map(m => ligne(m, true)).join("") : "") +
       (pas.length ? `<div class="sec">Pas encore ouverte (à relancer)</div>` + pas.map(m => ligne(m, false)).join("") : "") +
       (!M.length ? `<p style="text-align:center;color:var(--gris)">Personne pour l'instant.</p>` : "");
@@ -106,7 +112,7 @@
   function modeAdmin(uid){
     document.body.classList.add("admin");
     const hdr = document.querySelector("header .in > div");
-    if (hdr && !g("adminBtn")) { const b = document.createElement("button"); b.id = "adminBtn"; b.type = "button"; b.textContent = "👑 Qui a ouvert la plateforme"; b.onclick = () => panel.classList.add("open"); hdr.appendChild(b); }
+    if (hdr && !g("adminBtn")) { const b = document.createElement("button"); b.id = "adminBtn"; b.type = "button"; b.textContent = "👑 Mon équipe"; b.onclick = () => panel.classList.add("open"); hdr.appendChild(b); }
     fs.collection("membres").onSnapshot(s => afficherListe(s.docs.map(d => ({ ...d.data(), uid: d.id })), uid), () => { g("accL").innerHTML = `<p style="color:var(--rouge)">Impossible de lire la liste pour l'instant.</p>`; });
   }
 
