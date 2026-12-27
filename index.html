@@ -123,6 +123,7 @@ body.sub .backbtn{display:block}
 .ctile b{font-family:"Playfair Display",serif;color:#173D27;font-size:16px;text-align:center;line-height:1.15;position:relative;z-index:1}
 .ctile .rule{width:44px;height:2px;background:linear-gradient(90deg,transparent,#C9A24B,transparent);margin-top:-3px}
 .ctile .leaf{position:absolute;right:-16px;bottom:-14px;width:78px;opacity:.2}
+.mini{border:2px solid var(--or);border-radius:16px;overflow:hidden;margin:4px 0 20px;line-height:1.5}.mini .m1{background:var(--vert);color:#FFF6DC;padding:14px 16px}.mini .m1>b{color:#E8C983}.mini ul{margin:8px 0 0;padding-left:18px}.mini li{margin:3px 0;color:inherit}.mini li b{color:inherit}.mini .m2{background:#FFF6E0;padding:14px 16px}.mini .m2>b{color:var(--vert)}.mini .m2 div{margin-top:5px}
 .phead{display:flex;justify-content:center;margin:2px 0 10px}.phead .cic{width:70px;height:70px}.phead .cic svg{width:36px;height:36px}
 .ptl{display:block;border-radius:18px;background:linear-gradient(160deg,#FFFDF7,#F4EAD3);border:1.5px solid #D2AE62;overflow:hidden;box-shadow:0 5px 14px rgba(120,90,30,.14);text-align:center;padding:6px 6px 12px;text-decoration:none}
 .ptl img{width:100%;aspect-ratio:1.15/1;object-fit:cover;border-radius:13px;display:block}
@@ -1087,18 +1088,32 @@ Tu recevras ensuite un e-mail de confirmation avec le lien pour te connecter.
 const findPage = id => { for (const r of FORMATION) { const i = r.pages.findIndex(p => p.id === id); if (i > -1) return [r, i]; } return [null, -1]; };
 /* Noël reste tout en bas du 26 décembre au 30 septembre, puis reprend sa place */
 const rangees = () => { const d = new Date(), j = (d.getMonth() + 1) * 100 + d.getDate(); return j >= 1226 || j < 1001 ? [...FORMATION.filter(r => r.id !== 'noel'), ...FORMATION.filter(r => r.id === 'noel')] : FORMATION; };
+/* encadré « En 1 minute » + « À faire maintenant » en haut de certaines fiches */
+const MINI = {
+  'notes-olfactives': [['<b>Notes de tête :</b> ce qu’on sent tout de suite.', '<b>Notes de cœur :</b> le caractère du parfum, après quelques minutes.', '<b>Notes de fond :</b> ce qui reste des heures après.'], 'Sens 3 échantillons, puis sens-les encore une heure après.'],
+  'explication-parfums': [['Ni copie, ni contrefaçon.', 'Des essences de chez Sozio, à Grasse.', 'Un extrait concentré à 30 %, donc il tient longtemps.'], 'Explique-le à voix haute en 30 secondes, sans lire.'],
+  'listes-parfums': [['Une liste par format, par marque ou par ordre alphabétique.', '<b>Jamais en public.</b> Sur les réseaux, seulement la liste « Sans noms de marques ».'], 'Enregistre la liste 70 ml sur ton téléphone.'],
+  'gammes': [['Chaque gamme a son bienfait.', 'Commence par « Choisir la bonne gamme », puis va voir les codes et les prix.'], 'Choisis 2 produits que tu utilises et prépare une phrase sur chacun.'],
+  'positions': [['Tes points du mois fixent ta position.', 'Ta position fixe ton pourcentage.', 'Premier palier : <b>Partner, 500 points, 4 %</b>.'], 'Regarde tes points et note combien il t’en manque.'],
+  'remuneration-plan': [['Ta marge va de 20 à 50 % selon la gamme.', 'Un parfum à 35 € = environ <b>17,50 € pour toi</b>.', 'Avec une équipe, tu touches la différence de pourcentage.'], 'Calcule ce que t’ont rapporté tes 3 dernières ventes.'],
+  'badge-coins': [['Tu les gagnes en validant un statut Ambassadeur.', 'Tu les utilises le mois suivant, <b>du 18 au 25</b>, avec 50 points minimum.'], 'Mets un rappel le 18 dans ton téléphone.'],
+  'scripts': [['Tout est prêt à copier, rangé par catégorie.', 'Remplace ce qui est entre crochets et mets tes mots.'], 'Copie un message et envoie-le à une personne aujourd’hui.'],
+  'vdi': [['Le plus simple pour démarrer : pas d’entreprise à créer.', 'Fiska s’occupe de l’URSSAF et de tes versements.', '10 € à l’inscription, puis 12 € par trimestre.'], 'Prépare ta carte d’identité et le bon pour pouvoir.'],
+  'cfe': [['Une taxe locale, à payer avant le <b>15 décembre</b>.', 'Même exonérée, il y a une déclaration à faire.', 'La première année, en auto-entrepreneur : avant le <b>31 décembre</b>.'], 'Regarde si tu es concernée. En VDI, demande à Fiska.']
+};
+const mini = p => { const m = MINI[p.id]; return m ? `<div class="mini"><div class="m1"><b>⏱️ En 1 minute</b><ul>${m[0].map(x => `<li>${x}</li>`).join('')}</ul></div><div class="m2"><b>👉 À faire maintenant</b><div>${m[1]}</div></div></div>` : ''; };
 function renderFormation(h) {
   const w = $('#fwrap');
   if (h.startsWith('f-')) {
     const [r, i] = findPage(h.slice(2)); if (!r) return renderFormation('');
     const p = r.pages[i];
     if (p.parent) {
-      w.innerHTML = `<div class="page">${phead(p)}${p.h}</div><div class="pnav"><a class="prev" href="#f-${p.parent}">‹ Tous les systèmes de vente</a></div>`;
+      w.innerHTML = `<div class="page">${phead(p)}${mini(p)}${p.h}</div><div class="pnav"><a class="prev" href="#f-${p.parent}">‹ Tous les systèmes de vente</a></div>`;
       w.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => { const t = b.previousElementSibling.textContent.trim(); try { await navigator.clipboard.writeText(t); toast('Texte copié'); } catch (e) { toast('Copie impossible ici'); } });
       return [p.t, '#f-' + p.parent];
     }
     const main = r.pages.filter(x => !x.parent), mi = main.indexOf(p), pv = main[mi - 1], nx = main[mi + 1];
-    w.innerHTML = `<div class="page">${phead(p)}${p.h}</div><div class="pnav">${pv ? `<a class="prev" href="#f-${pv.id}">‹ Précédent</a>` : ''}${nx ? `<a class="next" href="#f-${nx.id}">${r.id === 'demarrage' ? 'Étape suivante' : 'Suivant'} ›</a>` : `<a class="prev" href="${main.length > 1 ? '#r-' + r.id : '#formation'}">Retour</a>`}</div>`;
+    w.innerHTML = `<div class="page">${phead(p)}${mini(p)}${p.h}</div><div class="pnav">${pv ? `<a class="prev" href="#f-${pv.id}">‹ Précédent</a>` : ''}${nx ? `<a class="next" href="#f-${nx.id}">${r.id === 'demarrage' ? 'Étape suivante' : 'Suivant'} ›</a>` : `<a class="prev" href="${main.length > 1 ? '#r-' + r.id : '#formation'}">Retour</a>`}</div>`;
     w.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => { const t = b.previousElementSibling.textContent.trim(); try { await navigator.clipboard.writeText(t); toast('Texte copié'); } catch (e) { toast('Copie impossible ici'); } });
     return [p.t, main.length > 1 ? '#r-' + r.id : '#formation'];
   }
