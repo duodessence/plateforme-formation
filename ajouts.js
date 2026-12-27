@@ -41,6 +41,7 @@
       const n = L.filter(x => recent(x) && /^(image|texte|lien|remplace)$/.test(x.type)), P = {}; n.forEach(x => P[x.page] = (P[x.page] || 0) + 1);
       const noms = new Map(feuilles()), d = document.createElement("div"); d.className = "aj-acc key";
       const li = Object.keys(P).filter(k => noms.has(k)).map(k => `<a class="lnk" href="#${esc(k)}"><span>🆕</span>${noms.get(k)} (${P[k]})<i>›</i></a>`).join("");
+      if (admin) { const p = document.createElement("div"); p.className = "aj-b"; p.innerHTML = `<b>👑 Toi seule vois ceci</b><div class="bts"><button class="btn or" data-aj="partout" style="flex:1;min-height:52px;font-size:16px">➕ Ajouter des visuels</button></div>`; const s0 = document.querySelector("#v-home .srch"); if (s0) s0.after(p); }
       if (li) { d.innerHTML = `<b>🆕 Nouveau cette semaine</b>${li}`; const s = document.querySelector("#v-home .srch"); if (s) s.after(d); }
       return;
     }
@@ -66,7 +67,7 @@
       pg.appendChild(d);
       if (admin) { const cat = L.find(x => x.type === "cat" && "v-" + x.id === h);
         bar.innerHTML = `<b>👑 Ajouter sur cette page</b><div class="bts"><button class="btn" data-aj="image">🖼️ Des images</button><button class="btn" data-aj="texte">📝 Un texte</button><button class="btn" data-aj="lien">🔗 Un lien</button><button class="btn ghost" data-aj="gerer">${gerer ? "✅ J'ai fini" : "⚙️ Remplacer, ranger, modifier"}</button>${cat ? `<button class="btn ghost" data-aj="modif" data-id="${esc(cat.id)}">✏️ La catégorie</button>` : ""}</div>`; pg.appendChild(bar); }
-    } else if (admin && (h === "visuels" || /^v-/.test(h))) { bar.innerHTML = `<b>👑 Toi seule vois ceci</b><div class="bts"><button class="btn" data-aj="cat">📁 Nouvelle catégorie ici</button></div>`; sec.querySelector("#vwrap").appendChild(bar); }
+    } else if (admin && (h === "visuels" || /^v-/.test(h))) { bar.innerHTML = `<b>👑 Toi seule vois ceci</b><div class="bts"><button class="btn or" data-aj="partout">➕ Ajouter des visuels</button><button class="btn" data-aj="cat">📁 Nouvelle catégorie ici</button></div>`; sec.querySelector("#vwrap").appendChild(bar); }
     if (admin && erreur && bar.isConnected) bar.insertAdjacentHTML("beforeend", `<p class="small" style="color:var(--rouge)">${esc(erreur)}</p>`);
   }
   const apres = () => setTimeout(injecter, 0);
@@ -105,6 +106,12 @@
     image(){ const p = page(); fenetre("🖼️ Ajouter des images", `<label>Choisis une ou plusieurs photos</label><input type="file" name="f" accept="image/*" multiple>${champ("Titre", "titre", "")}<p class="small">Plusieurs photos ? Elles prennent le même titre avec un numéro.</p>`, async (f, er) => {
       const F = [...f.f.files]; if (!F.length) throw { moi: "Choisis au moins une photo." }; const t = exige(f.titre.value, "Écris un titre."); let o = fin(p);
       for (let i = 0; i < F.length; i++) { if (F[i]._ok) continue; er.textContent = `Image ${i + 1} sur ${F.length}…`; const g = await image(F[i]), id = nid(), b = fs.batch(); b.set(CI.doc(id), { src: g.src }); b.set(C.doc(id), { type: "image", page: p, titre: F.length > 1 ? t + " " + (i + 1) : t, mini: g.mini, ordre: o++, cree: new Date().toISOString() }); await b.commit(); F[i]._ok = true; } }); },
+    partout(){ let der = ""; try { der = localStorage.getItem("aj-derniere") || ""; } catch (e) {}
+      const T = feuilles(), G = g => T.filter(([k]) => k.startsWith(g)).map(([k, t]) => `<option value="${esc(k)}"${k === der ? " selected" : ""}>${esc(deci(t).replace(/^\S+ /, ""))}</option>`).join("");
+      fenetre("➕ Ajouter des visuels", `<label>1. Choisis une ou plusieurs photos</label><input type="file" name="f" accept="image/*" multiple><label>2. Où tu les ranges ?</label><select name="page"><option value="">Choisis la catégorie</option><optgroup label="Visuels">${G("v-")}</optgroup><optgroup label="Fiches de formation">${G("f-")}</optgroup></select>${champ("3. Titre (si tu veux)", "titre", "")}`, async (f, er) => {
+        const F = [...f.f.files]; if (!F.length) throw { moi: "Choisis au moins une photo." }; const p = f.page.value; if (!p) throw { moi: "Choisis où tu les ranges." };
+        const t = f.titre.value.trim() || deci((T.find(x => x[0] === p) || ["", "Visuel"])[1]).replace(/^\S+ /, "").split(" › ").pop(); let o = fin(p); try { localStorage.setItem("aj-derniere", p); } catch (e) {}
+        for (let i = 0; i < F.length; i++) { if (F[i]._ok) continue; er.textContent = `Image ${i + 1} sur ${F.length}…`; const g = await image(F[i]), id = nid(), b = fs.batch(); b.set(CI.doc(id), { src: g.src }); b.set(C.doc(id), { type: "image", page: p, titre: F.length > 1 ? t + " " + (i + 1) : t, mini: g.mini, ordre: o++, cree: new Date().toISOString() }); await b.commit(); F[i]._ok = true; } location.hash = "#" + p; }); },
     texte(){ const p = page(); fenetre("📝 Ajouter un texte", champ("Titre", "titre", "") + champ("Texte à copier", "texte", "", "area"), f => C.doc(nid()).set({ type: "texte", page: p, titre: exige(f.titre.value, "Écris un titre."), texte: exige(f.texte.value, "Écris le texte."), ordre: fin(p), cree: new Date().toISOString() })); },
     lien(){ const p = page(); fenetre("🔗 Ajouter un lien", champ("Titre", "titre", "") + champ("Lien (vidéo, document, site…)", "url", ""), f => C.doc(nid()).set({ type: "lien", page: p, titre: exige(f.titre.value, "Écris un titre."), url: lien(f.url.value), ordre: fin(p), cree: new Date().toISOString() })); },
     cat(){ const p = page() === "visuels" ? "visuels" : page().slice(2); fenetre("📁 Nouvelle catégorie", champ("Nom de la catégorie", "titre", ""), f => C.doc(nid()).set({ type: "cat", page: p, titre: exige(f.titre.value, "Écris un nom."), ordre: fin(p), cree: new Date().toISOString() })); },
