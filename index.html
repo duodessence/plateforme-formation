@@ -1085,6 +1085,8 @@ Tu recevras ensuite un e-mail de confirmation avec le lien pour te connecter.
 ];
 
 const findPage = id => { for (const r of FORMATION) { const i = r.pages.findIndex(p => p.id === id); if (i > -1) return [r, i]; } return [null, -1]; };
+/* Noël reste tout en bas du 26 décembre au 30 septembre, puis reprend sa place */
+const rangees = () => { const d = new Date(), j = (d.getMonth() + 1) * 100 + d.getDate(); return j >= 1226 || j < 1001 ? [...FORMATION.filter(r => r.id !== 'noel'), ...FORMATION.filter(r => r.id === 'noel')] : FORMATION; };
 function renderFormation(h) {
   const w = $('#fwrap');
   if (h.startsWith('f-')) {
@@ -1109,7 +1111,7 @@ function renderFormation(h) {
     return [r.t, '#formation'];
   }
   w.innerHTML = `<div class="welcome"><h2>Bienvenue dans l'univers Duo d'Essence</h2><p>Ici, on avance ensemble : entraide, partage et ambition. Chacun évolue à son rythme, et on est là pour t'accompagner, te former et te transmettre les outils pour développer ton activité.</p><p><b>Ton aventure commence maintenant !</b> Démarre, forme-toi, organise-toi et passe à l'action.</p><p class="sig">Émilie &amp; Cédric · Ensemble, allons plus loin !</p></div>` + calHTML() +
-    `<div class="stiles">${FORMATION.map(r => ctile(r.id, r.t, '#r-' + r.id)).join('')}</div>`;
+    `<div class="stiles">${rangees().map(r => ctile(r.id, r.t, '#r-' + r.id)).join('')}</div>`;
   return ['Plateforme formation', ''];
 }
 
@@ -1278,7 +1280,7 @@ render();
 </script>
 <script src="acces.js?v=3"></script>
 <script src="ajouts.js"></script>
-<script src="progres.js"></script>
+<script src="progres.js?v=2"></script>
 <script src="quiz.js"></script>
 </body>
 </html>
